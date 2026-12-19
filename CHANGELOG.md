@@ -3,6 +3,8 @@
 ## Unreleased
 * AgentMem A4 results (2026-12-19): P1-G, P1-R, P1-U met; G2 not met (search speed, plain 3-bit faithfulness); H3 met;
   the mean-removal prediction (§13) supported; extras X1 and X2. `results/a4/`, `docs/RESULTS.md`.
+* AgentMem A5 built (2026-12-19): deployment rule `experiments/agentmem_rule.py`, stage `experiments/stage_a5.py`
+  (re-analysis of A4, re-check depth sweep, diagnostic), tests, notebook; protocol §16 fixed first.
 
 ## 0.9.0 — 2026-12-19 (first public release)
 * Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), exact bit-packed storage, vector-search index,

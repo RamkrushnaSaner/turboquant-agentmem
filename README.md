@@ -39,6 +39,7 @@ Measured on Colab GPUs. Every number comes from a report in [`results/`](results
 | A2 | Phase 1 protocol | **pre-registered**: [`docs/AGENTMEM_P1_PROTOCOL.md`](docs/AGENTMEM_P1_PROTOCOL.md) |
 | A3 | 617,892 agent-step memories, 1,500 held-out bug reports, labels, and embeddings from two models | 22 / 22 checks pass |
 | A4 | Equal-budget experiment: 20 formats × 6 budgets × 2 embedding models | **P1-G met**: at ⅛ of the fp32 memory, TurboQuant 3-bit (keeps every memory) finds a useful past fix for 43.2 % of bug reports vs 38.5 % (8-bit) and 32.8 % (fp16); the second model agrees. Usefulness hardly depends on precision; search speed is the open gap (G2 not met) |
+| A5 | Deployment rule: which format, bit width and re-check depth for a given RAM budget | **built** — to run; rule and checks fixed in protocol §16 before any A5 number |
 
 ## Quick start
 ```bash
