@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+* AgentMem A4 results (2026-12-19): P1-G, P1-R, P1-U met; G2 not met (search speed, plain 3-bit faithfulness); H3 met;
+  the mean-removal prediction (§13) supported; extras X1 and X2. `results/a4/`, `docs/RESULTS.md`.
+
 ## 0.9.0 — 2026-12-19 (first public release)
 * Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), exact bit-packed storage, vector-search index,
   KV cache for 🤗 Transformers.

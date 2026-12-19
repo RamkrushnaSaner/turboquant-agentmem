@@ -322,3 +322,77 @@ closer to their question than random memories of the same repository for 96–98
 carry signal. Both embedding sets share a sizeable common direction (ρ = 0.31 and 0.53): by SPEC D5, a quantizer's error
 relative to what distinguishes memories is amplified by 1/(1 − ρ) = 1.45× (E1) and 2.12× (E2) — recorded as a
 prediction for A4 in protocol §13 before any compression result.
+
+## AgentMem A4 — the equal-budget experiment (2026-12-19, Tesla T4, code bc0476cb)
+**All 15 checks pass** (inputs verified; the 10 checks before the run, including the float-aware zero-calibration check of
+§15 D2; the 8-bit sanity check: Recall@5 vs exact 0.992–0.994 for E1 and 0.989–0.990 for E2). Every number below comes
+from `results/a4/report.json`. Hit@5 means within the repository, with the L1 label, averaged over the 1,295 questions
+that have a relevant memory, over 5 orders × 3 runs. Rules: protocol §10, §13, §14, §15.
+
+**Hit@5 by budget** (fraction of what fp32 needs for all 617,892 memories), E1 = Qwen3-Embedding-0.6B:
+| format (bytes / memory incl. id) | 1/32 | 1/16 | ⅛ | ¼ | ½ | 1 | memories kept at ⅛ (coverage) | Recall@5 vs exact |
+|---|---|---|---|---|---|---|---|---|
+| fp32 (4,104) | 0.135 | 0.198 | 0.259 | 0.328 | 0.385 | 0.439 | 12.5 % (0.563) | 1.000 |
+| fp16 (2,056) | 0.198 | 0.258 | 0.328 | 0.385 | 0.439 | 0.439 | 25 % (0.753) | 1.000 |
+| int8 (1,032) | 0.259 | 0.328 | 0.385 | 0.440 | 0.440 | 0.440 | 50 % (0.895) | 0.993 |
+| **TurboQuant 3 b** (396) | 0.343 | 0.398 | **0.432** | 0.432 | 0.432 | 0.432 | all (1.000) | 0.858 |
+| TurboQuant 3 b + re-check (396 in RAM) | 0.344 | 0.402 | 0.439 | 0.439 | 0.439 | 0.439 | all | 0.999 |
+| TurboQuant 3 b, mean removed (396) | 0.342 | 0.399 | 0.430 | 0.430 | 0.430 | 0.430 | all | 0.878 |
+| PQ 3 b (392) | 0.347 | 0.402 | 0.433 | 0.433 | 0.433 | 0.433 | all | 0.885 |
+| RaBitQ 3 b (412) | 0.340 | 0.400 | 0.434 | 0.434 | 0.434 | 0.434 | all | 0.924 |
+| binary (136) | 0.434 | 0.439 | 0.439 | 0.439 | 0.439 | 0.439 | all | 0.736 |
+| TurboQuant 4 b, 512 dims (268) — X2 | 0.385 | 0.438 | 0.444 | 0.444 | 0.444 | 0.444 | all | 0.768 |
+
+E2 (gte-modernbert) at ⅛: fp32 0.262, fp16 0.333, int8 0.378, TurboQuant 3 b 0.425; at budget 1 all formats are 0.416–0.432.
+
+| criterion | verdict | numbers |
+|---|---|---|
+| **P1-G** (go / no-go) | **MET** | E1, ⅛: TQ3 − int8 **+0.047** [+0.031, +0.063]; TQ3 − fp16 **+0.104** [+0.084, +0.125] |
+| P1-R (robustness) | **MET** | E2, ⅛: TQ3 − int8 +0.046 [+0.031, +0.062] |
+| P1-U (parity) | **MET** | budget 1: TQ3 0.4322 ≥ 0.97 × fp32 (0.4262); TQ3 + re-check 0.4394 = fp32 0.4394 |
+| G2 (faithfulness, size, speed) | **NOT MET** | Recall@5 vs exact 0.858 (needs 0.95); 10.56× smaller than fp32 (needs 8×: met); median search 212.8 ms on a T4 at batch 1 (needs ≤ 10 ms) |
+| G3 (measured bytes) | MET | 124 measured array sizes = the formulas |
+| H3 (vs trained quantizers, finding) | MET | gap to the best trained format at budget 1: 1 b 0.004 (RaBitQ), 2 b 0.009 (PQ), 3 b 0.002 (RaBitQ), 4 b 0.001 (PQ) |
+| §13 prediction (mean removal) | **supported** | Recall@5 gain, 2 b / 3 b: E1 +0.029 / +0.020, E2 +0.068 / +0.071 (all intervals above 0); mean gain E2 (ρ 0.53) ≈ 3× E1 (ρ 0.31); Hit@5 unchanged (−0.006 … +0.004) |
+
+**Extras (labelled, not criteria).**
+* **X1 — fragile questions** (94 questions with only 1–5 relevant memories). Capacity matters even more here. At ⅛, E1
+  Hit@5 is fp32 0.091, fp16 0.126, int8 0.170, TQ3 0.291: TQ3 − int8 +0.121 [+0.059, +0.185], TQ3 − fp16 +0.165
+  [+0.089, +0.243]. On E2 the differences are +0.138 [+0.072, +0.206] and +0.193 [+0.113, +0.275]. Precision matters a
+  little more here than on average. At budget 1, E1 scores fp32 0.309, TQ3 0.291 and binary 0.266, and the re-check
+  restores 0.309.
+* **X2 — shorter vectors, more bits** (Qwen3, Matryoshka 512 dimensions). At equal bytes, 512 × 4 b beats 1,024 × 2 b
+  by +0.017 [+0.004, +0.030] at every budget from ⅛ up (+0.013 at 1/32). 512 × 2 b vs 1,024 × 1 b differs by +0.012
+  [−0.001, +0.025], which is not significant except at 1/32. Truncating to 512 dimensions loses no usefulness (fp32
+  Hit@5 0.445 vs 0.439) but changes rankings (Recall@5 vs full exact 0.796).
+
+**Speed** (E1, all 617,892 memories, median per call). Colab T4 GPU:
+| method | batch 1 | batch 64 |
+|---|---|---|
+| exact fp16 matmul | 8.0 ms | 11.3 ms |
+| `TurboQuantIndex` 3 b | 212.8 ms | 230.5 ms |
+| + re-check from disk | 213.5 ms | — |
+
+CPU, one thread as measured, batch 1: exact NumPy 183 ms, FAISS SQ8 92 ms, FAISS RaBitQ 3 b 69 ms, FAISS PQ 3 b
+1,316 ms, `TurboQuantIndex` 3 b 17.4 s. Quantizing costs 1.2 µs per memory on the T4.
+
+**What it shows.**
+1. **At a tight budget, remembering more beats remembering more precisely** — whenever the more precise format can no
+   longer keep (almost) every memory: fp32 below budget 1, fp16 below ½, 8-bit below ¼. Once both keep everything they
+   are within about 1 point (at ¼: 8-bit 0.440 vs TurboQuant 3 b 0.432; the re-check closes the gap). Both models
+   agree, and the effect is strongest for the rare experiences. The gain comes from coverage: at ⅛, fp16 keeps a
+   relevant memory for 75 % of questions, 8-bit for 90 %, and TurboQuant for all.
+2. **Usefulness hardly depends on precision, but faithfulness does.** With no budget limit, every format, 1-bit sign
+   codes included, is within about 1–2 points of fp32 on Hit@1/5/10, MRR and nDCG. Agreement with exact search ranges
+   from 0.64 to 1.00. Questions have many relevant memories (median 31.5), and the embeddings' own ranking quality
+   (Hit@5 0.44 even with exact search) bounds what precision can add. So the format that keeps everything most cheaply
+   wins on usefulness. TurboQuant's case rests on no training, streaming insertion, near-parity with trained
+   quantizers (H3) and, with the re-check, exact-quality top results at the same RAM — not on unique usefulness.
+3. **The mean-removal prediction holds**, as ρ predicted: faithfulness improves about 3× more on E2 than on E1, with no
+   cost in usefulness.
+4. **The open gap is speed (G2).** `TurboQuantIndex` decodes every memory for every query: 27× slower than exact fp16
+   search on the GPU, and 250× slower than FAISS RaBitQ on the CPU. Plain 3-bit faithfulness (0.858) is also below
+   G2's 0.95; the re-check reaches 0.999. A lookup-table scorer over the packed codes is the first task of Phase 2.
+
+Limits: one task family (Python repository bug fixing, SWE-smith), retrieval only (not the agent's success), two
+embedding models, the L1 label (L2 / L3 agree in direction).

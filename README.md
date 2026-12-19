@@ -38,7 +38,7 @@ Measured on Colab GPUs. Every number comes from a report in [`results/`](results
 | A1 | Audit of the SWE-smith agent trajectories | 9 / 9 checks pass; the relevance label is validated (96.8 % of solved attempts edit their bug's file) |
 | A2 | Phase 1 protocol | **pre-registered**: [`docs/AGENTMEM_P1_PROTOCOL.md`](docs/AGENTMEM_P1_PROTOCOL.md) |
 | A3 | 617,892 agent-step memories, 1,500 held-out bug reports, labels, and embeddings from two models | 22 / 22 checks pass |
-| A4 | Equal-budget experiment: 20 formats × 6 budgets × 2 embedding models | **running**; rules frozen at the git tag [`phase1-preregistered`](../../tree/phase1-preregistered) |
+| A4 | Equal-budget experiment: 20 formats × 6 budgets × 2 embedding models | **P1-G met**: at ⅛ of the fp32 memory, TurboQuant 3-bit (keeps every memory) finds a useful past fix for 43.2 % of bug reports vs 38.5 % (8-bit) and 32.8 % (fp16); the second model agrees. Usefulness hardly depends on precision; search speed is the open gap (G2 not met) |
 
 ## Quick start
 ```bash
@@ -85,9 +85,9 @@ Requirements:
 | [`docs/AGENTMEM_P1_PROTOCOL.md`](docs/AGENTMEM_P1_PROTOCOL.md) | AgentMem Phase 1: hypotheses, data, labels, formats, budgets, metrics and criteria, fixed before running; dated clarifications and deviations |
 
 ## Pre-registration
-The AgentMem Phase 1 protocol was written before any compressed result existed. The tag `phase1-preregistered` marks
-the commit that froze the A4 rules. It was pushed while A4 was still running, so the git history shows the rules came
-before the results. Any later change is reported as a dated deviation next to the result it affects.
+The AgentMem Phase 1 protocol was written before any compressed result existed. The first commit (`23705be`, pushed
+2026-12-19 while A4 was still running) holds the frozen A4 rules; the results came in a later commit, so the git
+history shows the rules came before the results. Any later change is reported as a dated deviation next to the result it affects.
 
 ## Repository layout
 ```
