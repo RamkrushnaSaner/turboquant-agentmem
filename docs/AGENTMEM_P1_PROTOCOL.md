@@ -289,6 +289,10 @@ Recall@5 vs exact (whole memory), and the number of distinct attempts among the 
 * **k(b)**, used by the rule: the smallest k in the grid whose mean Recall@5 (over runs; whole memory) is **≥ 0.99 on
   both models**; 160 if none (flagged). For the Matryoshka option: the same on E1. The depth is chosen on faithfulness,
   never on Hit@5.
+* **The Matryoshka option is kept only if it earns its place:** A4's six budgets never make b\* = 2 (that needs 268–395
+  bytes per memory on E1), so the option is judged at equal bytes in the sweep: E1, Hit@5 within the repository,
+  512 × 4 b at its k minus 1,024 × 2 b at k(2). Kept if the interval lies above 0; otherwise dropped from the rule.
+  (Added 2026-12-19, still before any A5 number.)
 
 **C · Why exact search can lose — a diagnostic** (my hypothesis: exact search often fills the top 5 with near-duplicate
 steps of one attempt; quantization noise breaks these ties apart and reaches more attempts). Per model, budget 1, within
