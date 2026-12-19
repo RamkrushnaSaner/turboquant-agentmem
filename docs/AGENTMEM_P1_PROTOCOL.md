@@ -244,3 +244,68 @@ mean — one that really uses the other memories — fails, with 13,157 differin
 larger than float32's fails. All four are recorded as tests.
 
 **Also changed.** The supervisor no longer restarts a run after a failed check, because a restart gives the same answer.
+
+## 16 · A5 addendum — the deployment rule and its checks, fixed 2026-12-19 before any A5 number exists
+Written after A4's results (RESULTS.md, `results/a4/report.json`) and before A5 computes anything. **Everything in this
+section is exploratory:** the rule was designed after seeing A4, so A5 can show that it is consistent with A4's data and
+not fitted to noise, but only new data (Phase 2) can test it. The pre-registered decision of §10 stands whatever A5 shows:
+P1-G was met, so Phase 2 builds the store with TurboQuant as the default format.
+
+**The rule** (`experiments/agentmem_rule.choose_format`). Given n memories of dimension d, a RAM budget R in bytes
+(everything counted as in §14: fixed overheads plus per-memory bytes including the 8-byte id) and a float16 copy on disk:
+1. If n·(2d + 8) ≤ R: **fp16, exact search** — no compression.
+2. Otherwise **TurboQuant at b\*** = the largest b ∈ {4, 3, 2, 1} with d²·4 + 2ᵇ·4 + n·(b·d⁄8 + 12) ≤ R, re-checking the
+   top k(b\*) candidates against the float16 copy on disk (k from the sweep below).
+3. If no b fits: TurboQuant 1 bit on the memories that fit (in A4: a prefix of the attempt order; in deployment, Phase 3
+   decides which), re-checked as in 2.
+4. Option, off by default, **Matryoshka models only:** when b\* = 2, use d⁄2 dimensions at 4 bits instead (A4's X2:
+   +0.016 Hit@5, interval above 0, measured on Qwen3 only).
+Binary codes are not part of the rule: they beat TurboQuant 1 bit on E1 at 1/32 but lose on E2 (A4).
+
+**A · Re-analysis of A4's saved per-question results** (no re-run; the A4 units of `results/a4/`). Within the repository,
+L1, the 1,295 questions with a relevant memory; paired bootstrap as in §14 (2,000 resamples, seed 7).
+* **The rule at A4's six budgets, both models.** The rule's per-question Hit@5 at a budget is: A4's fp16 there (case 1);
+  the sweep's TurboQuant b\* at depth k(b\*) at budget 1 (case 2: a TurboQuant format that keeps every memory gives the
+  same answers at every budget where it does, checked below); A4's TurboQuant 1 bit there, without re-check (case 3: not
+  measured with re-check, reported as such). Reported: rule − fp16, rule − int8 and rule − the best A4 format at that
+  budget in hindsight (highest mean Hit@5; 512-dimension formats excluded), each with its interval; the same three on the
+  fragile questions of X1 (1–5 relevant memories).
+* **Split-half check of the hindsight winner.** 1,000 random halvings of the questions (seed 20261219): pick the format
+  with the highest mean Hit@5 on one half (among A4's formats and the rule), measure its Hit@5 minus the rule's on the
+  other half. Reported per budget and model: the mean of that held-out difference and its 2.5–97.5 % range over
+  halvings. **Reading:** the rule is as good as choosing in hindsight at a budget when the mean held-out difference is
+  ≤ 0.01 Hit@5.
+* **Exact against compressed at budget 1** (the E2 pattern seen in A4: TurboQuant 1 b 0.431 and 4 b 0.432 vs fp32 0.421).
+  Per model: TurboQuant 1, 2, 3, 4 b, binary and int8, each minus fp32; TurboQuant 2 and 3 b + re-check minus plain.
+  **Reading:** on a model, compressed search finds useful fixes more often than exact search only if all four TurboQuant
+  widths minus fp32 are > 0 and at least two of their intervals lie above 0; otherwise no difference is shown.
+
+**B · Re-check depth × bit width** (new measurement, GPU). Both models, budget 1 (every memory kept), whole memory and
+within the repository. TurboQuant b = 1, 2, 3, 4 × runs 0–2 (A4's rotation seeds), plus TurboQuant 4 b at d⁄2 dimensions
+(E1 only, Matryoshka option; re-check against the full-dimension float16 copy), plus exact search. For each unit, the
+top k candidates of its ranking are re-ranked by exact float64 score (ties: lower row) for **k ∈ {10, 20, 40, 80, 160}**,
+and also left as they are (k = 0, plain TurboQuant). Per question: L1 metrics as in §14 (whole memory and repository),
+Recall@5 vs exact (whole memory), and the number of distinct attempts among the top 5 (both scopes).
+* **k(b)**, used by the rule: the smallest k in the grid whose mean Recall@5 (over runs; whole memory) is **≥ 0.99 on
+  both models**; 160 if none (flagged). For the Matryoshka option: the same on E1. The depth is chosen on faithfulness,
+  never on Hit@5.
+
+**C · Why exact search can lose — a diagnostic** (my hypothesis: exact search often fills the top 5 with near-duplicate
+steps of one attempt; quantization noise breaks these ties apart and reaches more attempts). Per model, budget 1, within
+the repository: mean distinct attempts in the top 5, TurboQuant b (k = 0) − exact, with interval; and the per-question
+difference ΔHit@5 = TurboQuant b − exact, compared between questions where TurboQuant's top 5 holds more distinct
+attempts than exact's and the rest (difference of means, bootstrap interval). **Reading:** supported on a model when,
+for at least 3 of the 4 widths, both intervals lie above 0.
+
+**Checks** (a failure stops A5 or marks its report failed):
+1. A4's report is present, passed all its checks, is not synthetic and has code version `bc0476cb59f5eac9`.
+2. A3's inputs are read-only and every shard hash is verified (as in A4).
+3. The re-analysis reproduces A4's report: tables rebuilt from the saved units equal `report.json` (≤ 1e-6, every format,
+   budget, scope and metric).
+4. Re-checking from precomputed exact scores equals A4's `recheck` (identical; 50 questions × every depth).
+5. **The sweep reproduces A4** (checked after E1's first exact and TurboQuant 3 b units, before anything else; then for
+   every unit): exact search, plain TurboQuant (k = 0) and k = 20 at 2 and 3 bits give per-question metrics and Recall@5
+   identical to A4's budget-1 values for ≥ 99.5 % of (question, run) pairs, with means within 0.001.
+6. Recall@5 never decreases as k grows (per question, every unit).
+7. In A4's units, a TurboQuant format that keeps every memory at a budget gives identical per-question results there
+   and at budget 1.
