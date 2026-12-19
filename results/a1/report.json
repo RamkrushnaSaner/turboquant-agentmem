@@ -1,0 +1,1434 @@
+{
+ "splits": {
+  "tool": {
+   "rows": 24100,
+   "trajectories": 24100,
+   "duplicate_traj_ids": 0,
+   "repeated_ids": 0,
+   "repeated_ids_identical": 0,
+   "repeated_ids_different": 0,
+   "distinct_conversations": 24100,
+   "edited_task_file_resolved": 0.9703943564241934,
+   "edited_task_file_unresolved": 0.9090909090909091,
+   "viewed_task_file_resolved": 0.9906325893373424,
+   "no_edits_resolved": 0.0009251763617439575,
+   "steps_on_task_files_resolved": {
+    "n": 8647,
+    "mean": 0.25565083635361413,
+    "min": 0.0,
+    "max": 0.957983193277311,
+    "p50": 0.23684210526315788,
+    "p90": 0.42857142857142855,
+    "p99": 0.619870422535211
+   },
+   "agent_patch_matches_own_edits": 0.13827402633790978,
+   "tasks_with_several_attempts": 4675,
+   "tasks_with_differing_bug_reports": 873,
+   "instances": 10637,
+   "attempts_per_instance": {
+    "n": 10637,
+    "mean": 2.265676412522328,
+    "min": 1.0,
+    "max": 21.0,
+    "p50": 1.0,
+    "p90": 5.0,
+    "p99": 12.0
+   },
+   "resolved_rate": 0.39116182572614105,
+   "resolved_instances": 5497,
+   "models": {
+    "claude-3-7-sonnet-20250219": 17715,
+    "claude-3-5-sonnet-20241022": 5751,
+    "gpt-4o-2024-08-06": 634
+   },
+   "parse_rate": 1.0,
+   "parse_errors": {},
+   "formats": {
+    "tool_calls": 9116,
+    "text": 14984
+   },
+   "zero_step": 0,
+   "with_demo_messages": 0,
+   "steps": {
+    "n": 24100,
+    "mean": 31.585477178423236,
+    "min": 3.0,
+    "max": 151.0,
+    "p50": 26.0,
+    "p90": 61.0,
+    "p99": 84.0
+   },
+   "steps_total": 761210,
+   "steps_resolved_total": 247079,
+   "joined_to_tasks": 0.9307053941908714,
+   "instance_id_parses": 1.0,
+   "task_text_matches": 0.8667785539326862,
+   "resolved_patch_empty": 0.24207064813832607,
+   "resolved_patch_overlaps_task": 0.030878859857482184,
+   "resolved_patch_disjoint": 0.9691211401425178,
+   "repos": 128
+  },
+  "xml": {
+   "rows": 26076,
+   "trajectories": 23821,
+   "duplicate_traj_ids": 2255,
+   "repeated_ids": 2156,
+   "repeated_ids_identical": 2156,
+   "repeated_ids_different": 0,
+   "distinct_conversations": 23821,
+   "edited_task_file_resolved": 0.9684040838259,
+   "edited_task_file_unresolved": 0.905562347188264,
+   "viewed_task_file_resolved": 0.9872111767866738,
+   "no_edits_resolved": 0.0007522837184309511,
+   "steps_on_task_files_resolved": {
+    "n": 9305,
+    "mean": 0.2678282051680574,
+    "min": 0.0,
+    "max": 0.957983193277311,
+    "p50": 0.25,
+    "p90": 0.4444444444444444,
+    "p99": 0.64
+   },
+   "agent_patch_matches_own_edits": 0.1574396876307349,
+   "tasks_with_several_attempts": 2911,
+   "tasks_with_differing_bug_reports": 952,
+   "instances": 13501,
+   "attempts_per_instance": {
+    "n": 13501,
+    "mean": 1.764387823124213,
+    "min": 1.0,
+    "max": 22.0,
+    "p50": 1.0,
+    "p90": 3.0,
+    "p99": 14.0
+   },
+   "resolved_rate": 0.4202174551866001,
+   "resolved_instances": 7270,
+   "models": {
+    "claude-3-7-sonnet-20250219": 16208,
+    "claude-3-5-sonnet-20241022": 7085,
+    "gpt-4o-2024-08-06": 528
+   },
+   "parse_rate": 1.0,
+   "parse_errors": {},
+   "formats": {
+    "text": 23821
+   },
+   "zero_step": 0,
+   "with_demo_messages": 0,
+   "steps": {
+    "n": 23821,
+    "mean": 30.291171655262165,
+    "min": 3.0,
+    "max": 151.0,
+    "p50": 25.0,
+    "p90": 59.0,
+    "p99": 83.0
+   },
+   "steps_total": 721566,
+   "steps_resolved_total": 255228,
+   "joined_to_tasks": 0.9400528945048486,
+   "instance_id_parses": 1.0,
+   "task_text_matches": 0.7286872568777242,
+   "resolved_patch_empty": 0.283016983016983,
+   "resolved_patch_overlaps_task": 0.02332062188325022,
+   "resolved_patch_disjoint": 0.9766793781167498,
+   "repos": 128
+  },
+  "ticks": {
+   "rows": 25826,
+   "trajectories": 25826,
+   "duplicate_traj_ids": 0,
+   "repeated_ids": 0,
+   "repeated_ids_identical": 0,
+   "repeated_ids_different": 0,
+   "distinct_conversations": 23571,
+   "edited_task_file_resolved": 0.9684040838259,
+   "edited_task_file_unresolved": 0.9062523973916379,
+   "viewed_task_file_resolved": 0.9872111767866738,
+   "no_edits_resolved": 0.0007522837184309511,
+   "steps_on_task_files_resolved": {
+    "n": 9305,
+    "mean": 0.26782820516805744,
+    "min": 0.0,
+    "max": 0.957983193277311,
+    "p50": 0.25,
+    "p90": 0.4444444444444444,
+    "p99": 0.64
+   },
+   "agent_patch_matches_own_edits": 0.152,
+   "tasks_with_several_attempts": 2715,
+   "tasks_with_differing_bug_reports": 756,
+   "instances": 13500,
+   "attempts_per_instance": {
+    "n": 13500,
+    "mean": 1.746,
+    "min": 1.0,
+    "max": 21.0,
+    "p50": 1.0,
+    "p90": 3.0,
+    "p99": 14.0
+   },
+   "resolved_rate": 0.4215773620126427,
+   "resolved_instances": 7255,
+   "models": {
+    "claude-3-7-sonnet-20250219": 16208,
+    "gpt-4o-2024-08-06": 475,
+    "claude-3-5-sonnet-20241022": 6888
+   },
+   "parse_rate": 1.0,
+   "parse_errors": {},
+   "formats": {
+    "text": 23571
+   },
+   "zero_step": 0,
+   "with_demo_messages": 0,
+   "steps": {
+    "n": 23571,
+    "mean": 30.46404480081456,
+    "min": 3.0,
+    "max": 151.0,
+    "p50": 25.0,
+    "p90": 59.0,
+    "p99": 83.0
+   },
+   "steps_total": 718068,
+   "steps_resolved_total": 254524,
+   "joined_to_tasks": 0.9477748080268126,
+   "instance_id_parses": 1.0,
+   "task_text_matches": 0.7280116519451231,
+   "resolved_patch_empty": 0.28237898762201874,
+   "resolved_patch_overlaps_task": 0.023173951305368142,
+   "resolved_patch_disjoint": 0.9768260486946319,
+   "repos": 128
+  },
+  "train": {
+   "rows": 26076,
+   "trajectories": 23821,
+   "duplicate_traj_ids": 2255,
+   "repeated_ids": 2156,
+   "repeated_ids_identical": 2156,
+   "repeated_ids_different": 0,
+   "distinct_conversations": 23821,
+   "edited_task_file_resolved": 0.9684040838259,
+   "edited_task_file_unresolved": 0.905562347188264,
+   "viewed_task_file_resolved": 0.9872111767866738,
+   "no_edits_resolved": 0.0007522837184309511,
+   "steps_on_task_files_resolved": {
+    "n": 9305,
+    "mean": 0.2678282051680574,
+    "min": 0.0,
+    "max": 0.957983193277311,
+    "p50": 0.25,
+    "p90": 0.4444444444444444,
+    "p99": 0.64
+   },
+   "agent_patch_matches_own_edits": 0.1574396876307349,
+   "tasks_with_several_attempts": 2911,
+   "tasks_with_differing_bug_reports": 952,
+   "instances": 13501,
+   "attempts_per_instance": {
+    "n": 13501,
+    "mean": 1.764387823124213,
+    "min": 1.0,
+    "max": 22.0,
+    "p50": 1.0,
+    "p90": 3.0,
+    "p99": 14.0
+   },
+   "resolved_rate": 0.4202174551866001,
+   "resolved_instances": 7270,
+   "models": {
+    "claude-3-7-sonnet-20250219": 16208,
+    "claude-3-5-sonnet-20241022": 7085,
+    "gpt-4o-2024-08-06": 528
+   },
+   "parse_rate": 1.0,
+   "parse_errors": {},
+   "formats": {
+    "text": 23821
+   },
+   "zero_step": 0,
+   "with_demo_messages": 0,
+   "steps": {
+    "n": 23821,
+    "mean": 30.291171655262165,
+    "min": 3.0,
+    "max": 151.0,
+    "p50": 25.0,
+    "p90": 59.0,
+    "p99": 83.0
+   },
+   "steps_total": 721566,
+   "steps_resolved_total": 255228,
+   "joined_to_tasks": 0.9400528945048486,
+   "instance_id_parses": 1.0,
+   "task_text_matches": 0.7286872568777242,
+   "resolved_patch_empty": 0.283016983016983,
+   "resolved_patch_overlaps_task": 0.02332062188325022,
+   "resolved_patch_disjoint": 0.9766793781167498,
+   "repos": 128
+  }
+ },
+ "overlap": {
+  "tool|xml": {
+   "shared_instances": 10637,
+   "share_of_tool": 1.0,
+   "share_of_xml": 0.7878675653655285
+  },
+  "tool|train": {
+   "shared_instances": 10637,
+   "share_of_tool": 1.0,
+   "share_of_train": 0.7878675653655285
+  },
+  "ticks|tool": {
+   "shared_instances": 10636,
+   "share_of_ticks": 0.7878518518518518,
+   "share_of_tool": 0.9999059885306008
+  },
+  "ticks|xml": {
+   "shared_instances": 13500,
+   "share_of_ticks": 1.0,
+   "share_of_xml": 0.999925931412488
+  },
+  "ticks|train": {
+   "shared_instances": 13500,
+   "share_of_ticks": 1.0,
+   "share_of_train": 0.999925931412488
+  },
+  "train|xml": {
+   "shared_instances": 13501,
+   "share_of_train": 1.0,
+   "share_of_xml": 1.0
+  }
+ },
+ "label": {
+  "tool": {
+   "tasks": 4862,
+   "repos": 124,
+   "with_relevant": 0.8811188811188811,
+   "with_relevant_3": 0.644179350061703,
+   "relevant": {
+    "n": 4862,
+    "mean": 5.854792266556973,
+    "min": 0.0,
+    "max": 45.0,
+    "p50": 4.0,
+    "p90": 14.0,
+    "p99": 31.0
+   },
+   "same_repo_others": {
+    "n": 4862,
+    "mean": 70.84821061291649,
+    "min": 0.0,
+    "max": 212.0,
+    "p50": 57.0,
+    "p90": 137.0,
+    "p99": 212.0
+   },
+   "share_given_same_repo": 0.17116677184197038,
+   "tasks_with_identical_patch_relevant": 16,
+   "no_files": 0
+  },
+  "xml": {
+   "tasks": 6634,
+   "repos": 124,
+   "with_relevant": 0.9178474525173349,
+   "with_relevant_3": 0.7321374736207417,
+   "relevant": {
+    "n": 6634,
+    "mean": 7.8417244498040395,
+    "min": 0.0,
+    "max": 51.0,
+    "p50": 5.0,
+    "p90": 19.0,
+    "p99": 36.0
+   },
+   "same_repo_others": {
+    "n": 6634,
+    "mean": 148.77117877600242,
+    "min": 0.0,
+    "max": 642.0,
+    "p50": 95.0,
+    "p90": 235.0,
+    "p99": 642.0
+   },
+   "share_given_same_repo": 0.14730342436892507,
+   "tasks_with_identical_patch_relevant": 16,
+   "no_files": 0
+  },
+  "ticks": {
+   "tasks": 6634,
+   "repos": 124,
+   "with_relevant": 0.9178474525173349,
+   "with_relevant_3": 0.7321374736207417,
+   "relevant": {
+    "n": 6634,
+    "mean": 7.8417244498040395,
+    "min": 0.0,
+    "max": 51.0,
+    "p50": 5.0,
+    "p90": 19.0,
+    "p99": 36.0
+   },
+   "same_repo_others": {
+    "n": 6634,
+    "mean": 148.77117877600242,
+    "min": 0.0,
+    "max": 642.0,
+    "p50": 95.0,
+    "p90": 235.0,
+    "p99": 642.0
+   },
+   "share_given_same_repo": 0.14730342436892507,
+   "tasks_with_identical_patch_relevant": 16,
+   "no_files": 0
+  },
+  "train": {
+   "tasks": 6634,
+   "repos": 124,
+   "with_relevant": 0.9178474525173349,
+   "with_relevant_3": 0.7321374736207417,
+   "relevant": {
+    "n": 6634,
+    "mean": 7.8417244498040395,
+    "min": 0.0,
+    "max": 51.0,
+    "p50": 5.0,
+    "p90": 19.0,
+    "p99": 36.0
+   },
+   "same_repo_others": {
+    "n": 6634,
+    "mean": 148.77117877600242,
+    "min": 0.0,
+    "max": 642.0,
+    "p50": 95.0,
+    "p90": 235.0,
+    "p99": 642.0
+   },
+   "share_given_same_repo": 0.14730342436892507,
+   "tasks_with_identical_patch_relevant": 16,
+   "no_files": 0
+  }
+ },
+ "tasks": {
+  "rows": 59136,
+  "duplicate_ids": 0,
+  "rows_per_file": [
+   3696,
+   3696,
+   3696,
+   3696,
+   3696,
+   3696,
+   7392,
+   7392,
+   7392,
+   7392,
+   7392
+  ],
+  "instances": 59136,
+  "repos": 222,
+  "empty_problem_statement": 18033,
+  "duplicate_statement_groups": 278,
+  "tasks_in_duplicate_statements": 587,
+  "duplicate_patch_groups": 47,
+  "files_per_task": {
+   "n": 59136,
+   "mean": 1.1074641504329004,
+   "min": 1.0,
+   "max": 31.0,
+   "p50": 1.0,
+   "p90": 1.0,
+   "p99": 3.0
+  },
+  "no_files": 0,
+  "statement_chars": {
+   "n": 59136,
+   "mean": 789.0802895021645,
+   "min": 0.0,
+   "max": 31241.0,
+   "p50": 934.0,
+   "p90": 1423.0,
+   "p99": 2075.0
+  }
+ },
+ "lengths": {
+  "tool": {
+   "step_chars": {
+    "n": 32000,
+    "mean": 3041.5840625,
+    "min": 6.0,
+    "max": 101972.0,
+    "p50": 1408.0,
+    "p90": 7287.100000000002,
+    "p99": 19509.24999999996
+   },
+   "thought_chars": {
+    "n": 32000,
+    "mean": 53.38746875,
+    "min": 0.0,
+    "max": 3163.0,
+    "p50": 0.0,
+    "p90": 134.0,
+    "p99": 817.0199999999968
+   },
+   "action_chars": {
+    "n": 32000,
+    "mean": 704.7664375,
+    "min": 6.0,
+    "max": 32320.0,
+    "p50": 206.0,
+    "p90": 2046.1000000000022,
+    "p99": 6049.129999999979
+   },
+   "thought_action_chars": {
+    "n": 32000,
+    "mean": 758.15390625,
+    "min": 6.0,
+    "max": 32320.0,
+    "p50": 228.0,
+    "p90": 2132.0,
+    "p99": 6084.029999999995
+   },
+   "thought_action_obs1000_chars": {
+    "n": 32000,
+    "mean": 1386.0653125,
+    "min": 6.0,
+    "max": 32381.0,
+    "p50": 1129.0,
+    "p90": 2855.0,
+    "p99": 6947.109999999982
+   },
+   "ta_obs1000_over_2000": 0.17928125,
+   "ta_obs1000_over_4000": 0.05003125,
+   "observation_chars": {
+    "n": 32000,
+    "mean": 2283.43015625,
+    "min": 0.0,
+    "max": 100268.0,
+    "p50": 812.0,
+    "p90": 5270.0,
+    "p99": 18815.349999999944
+   },
+   "over_2000": 0.38909375,
+   "over_8000": 0.0895625,
+   "task_chars": {
+    "n": 24100,
+    "mean": 1484.2999585062241,
+    "min": 33.0,
+    "max": 114507.0,
+    "p50": 1334.0,
+    "p90": 2098.0,
+    "p99": 5135.0
+   }
+  },
+  "xml": {
+   "step_chars": {
+    "n": 32000,
+    "mean": 3042.59040625,
+    "min": 29.0,
+    "max": 101860.0,
+    "p50": 1404.0,
+    "p90": 7105.0,
+    "p99": 19623.029999999995
+   },
+   "thought_chars": {
+    "n": 32000,
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p99": 0.0
+   },
+   "action_chars": {
+    "n": 32000,
+    "mean": 747.81653125,
+    "min": 29.0,
+    "max": 22934.0,
+    "p50": 244.0,
+    "p90": 2048.0,
+    "p99": 5886.019999999997
+   },
+   "thought_action_chars": {
+    "n": 32000,
+    "mean": 747.81653125,
+    "min": 29.0,
+    "max": 22934.0,
+    "p50": 244.0,
+    "p90": 2048.0,
+    "p99": 5886.019999999997
+   },
+   "thought_action_obs1000_chars": {
+    "n": 32000,
+    "mean": 1369.2415,
+    "min": 29.0,
+    "max": 22997.0,
+    "p50": 1164.0,
+    "p90": 2735.100000000002,
+    "p99": 6679.019999999997
+   },
+   "ta_obs1000_over_2000": 0.170875,
+   "ta_obs1000_over_4000": 0.0449375,
+   "observation_chars": {
+    "n": 32000,
+    "mean": 2294.773875,
+    "min": 0.0,
+    "max": 100268.0,
+    "p50": 788.0,
+    "p90": 5165.0,
+    "p99": 18933.0
+   },
+   "over_2000": 0.38403125,
+   "over_8000": 0.08703125,
+   "task_chars": {
+    "n": 23821,
+    "mean": 1676.312455396499,
+    "min": 33.0,
+    "max": 114507.0,
+    "p50": 1339.0,
+    "p90": 2204.0,
+    "p99": 9054.399999999969
+   }
+  },
+  "ticks": {
+   "step_chars": {
+    "n": 32000,
+    "mean": 2942.02103125,
+    "min": 16.0,
+    "max": 101435.0,
+    "p50": 1345.0,
+    "p90": 7058.300000000007,
+    "p99": 18953.089999999986
+   },
+   "thought_chars": {
+    "n": 32000,
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p99": 0.0
+   },
+   "action_chars": {
+    "n": 32000,
+    "mean": 700.0901875,
+    "min": 16.0,
+    "max": 37855.0,
+    "p50": 168.0,
+    "p90": 2039.1000000000022,
+    "p99": 5770.009999999998
+   },
+   "thought_action_chars": {
+    "n": 32000,
+    "mean": 700.0901875,
+    "min": 16.0,
+    "max": 37855.0,
+    "p50": 168.0,
+    "p90": 2039.1000000000022,
+    "p99": 5770.009999999998
+   },
+   "thought_action_obs1000_chars": {
+    "n": 32000,
+    "mean": 1320.94790625,
+    "min": 16.0,
+    "max": 37922.0,
+    "p50": 1094.0,
+    "p90": 2730.0,
+    "p99": 6620.039999999994
+   },
+   "ta_obs1000_over_2000": 0.16903125,
+   "ta_obs1000_over_4000": 0.044375,
+   "observation_chars": {
+    "n": 32000,
+    "mean": 2241.93084375,
+    "min": 0.0,
+    "max": 100269.0,
+    "p50": 789.0,
+    "p90": 5238.100000000002,
+    "p99": 18289.0
+   },
+   "over_2000": 0.37428125,
+   "over_8000": 0.08628125,
+   "task_chars": {
+    "n": 23571,
+    "mean": 1669.43252301557,
+    "min": 33.0,
+    "max": 114507.0,
+    "p50": 1335.0,
+    "p90": 2130.0,
+    "p99": 9063.0
+   }
+  },
+  "train": {
+   "step_chars": {
+    "n": 32000,
+    "mean": 3084.57853125,
+    "min": 29.0,
+    "max": 101857.0,
+    "p50": 1431.0,
+    "p90": 7325.200000000004,
+    "p99": 19213.01
+   },
+   "thought_chars": {
+    "n": 32000,
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p99": 0.0
+   },
+   "action_chars": {
+    "n": 32000,
+    "mean": 758.57684375,
+    "min": 29.0,
+    "max": 75561.0,
+    "p50": 246.0,
+    "p90": 2058.100000000002,
+    "p99": 5761.039999999994
+   },
+   "thought_action_chars": {
+    "n": 32000,
+    "mean": 758.57684375,
+    "min": 29.0,
+    "max": 75561.0,
+    "p50": 246.0,
+    "p90": 2058.100000000002,
+    "p99": 5761.039999999994
+   },
+   "thought_action_obs1000_chars": {
+    "n": 32000,
+    "mean": 1383.32059375,
+    "min": 29.0,
+    "max": 75630.0,
+    "p50": 1170.0,
+    "p90": 2749.0,
+    "p99": 6624.009999999998
+   },
+   "ta_obs1000_over_2000": 0.1741875,
+   "ta_obs1000_over_4000": 0.04553125,
+   "observation_chars": {
+    "n": 32000,
+    "mean": 2326.0016875,
+    "min": 0.0,
+    "max": 100269.0,
+    "p50": 803.0,
+    "p90": 5415.100000000002,
+    "p99": 18534.049999999992
+   },
+   "over_2000": 0.3889375,
+   "over_8000": 0.088875,
+   "task_chars": {
+    "n": 23821,
+    "mean": 1676.312455396499,
+    "min": 33.0,
+    "max": 114507.0,
+    "p50": 1339.0,
+    "p90": 2204.0,
+    "p99": 9054.399999999969
+   }
+  }
+ },
+ "identical_conversations": {
+  "tool|xml": {
+   "share_of_tool": 0.6217427385892116,
+   "share_of_xml": 0.62902481004156
+  },
+  "tool|train": {
+   "share_of_tool": 0.6217427385892116,
+   "share_of_train": 0.62902481004156
+  },
+  "ticks|tool": {
+   "share_of_ticks": 0.0,
+   "share_of_tool": 0.0
+  },
+  "ticks|xml": {
+   "share_of_ticks": 0.0,
+   "share_of_xml": 0.0
+  },
+  "ticks|train": {
+   "share_of_ticks": 0.0,
+   "share_of_train": 0.0
+  },
+  "train|xml": {
+   "share_of_train": 1.0,
+   "share_of_xml": 1.0
+  }
+ },
+ "examples": {
+  "tool": [
+   {
+    "traj_id": "django-money__django-money.835c1ab8.func_pm_ctrl_shuffle__viqnyl9u.8qa84d2e",
+    "resolved": true,
+    "format": "tool_calls",
+    "n_steps": 24,
+    "task": "# MoneyWidget decompress method breaks form validation with disabled fields\n\nI've discovered an issue with the `MoneyWidget` class in the forms/widgets.py file. When a form field using this widget is disabled, validation fails unexpectedly.\n\n## Steps to reproduce\n\n1. Create a model with a MoneyField \u2026 [1275 more chars]",
+    "steps": [
+     {
+      "thought": "I'll help you implement the necessary changes to fix the issue with the `MoneyWidget` class. Let's follow the steps you outlined.\n\n## Step 1: Find and read relevant code\n\nFirst, let's locate the `MoneyWidget` class in the forms/widgets.py file:",
+      "action": "find /testbed -name \"widgets.py\" | grep -i forms",
+      "observation": "OBSERVATION:\n/testbed/djmoney/forms/widgets.py"
+     },
+     {
+      "thought": "Now, let's examine the content of this file, focusing on the `MoneyWidget` class:",
+      "action": "str_replace_editor view /testbed/djmoney/forms/widgets.py",
+      "observation": "OBSERVATION:\nHere's the result of running `cat -n` on /testbed/djmoney/forms/widgets.py:\r\n     1\tfrom django.forms import MultiWidget, Select, TextInput\r\n     2\t\r\n     3\tfrom ..settings import CURRENCY_CHOICES\r\n     4\t\r\n     5\t\r\n     6\t__all__ = (\"MoneyWidget\",)\r\n     7\t\r\n     8\t\r\n     9\tclass Money \u2026 [861 more chars]"
+     },
+     {
+      "thought": "I've found the issue! In the `decompress` method of the `MoneyWidget` class, there's a `return` statement at line 26 that immediately returns `[None, self.default_currency]` regardless of the input value. The code after this line (which would handle the case when `value is not None`) is unreachable. \u2026 [75 more chars]",
+      "action": "find /testbed -name \"*.py\" | xargs grep -l \"MoneyField\" | head -5",
+      "observation": "OBSERVATION:\n/testbed/djmoney/admin.py\r\n/testbed/djmoney/contrib/django_rest_framework/__init__.py\r\n/testbed/djmoney/contrib/django_rest_framework/fields.py\r\n/testbed/djmoney/serializers.py\r\n/testbed/djmoney/models/managers.py"
+     }
+    ],
+    "last_step": {
+     "thought": "",
+     "action": "submit",
+     "observation": ""
+    }
+   },
+   {
+    "traj_id": "marshmallow-code__apispec.8b421526.func_pm_remove_assign__kdkrbg6a.8qa84d2e",
+    "resolved": true,
+    "format": "tool_calls",
+    "n_steps": 21,
+    "task": "# Summary field not being set when using path() method\n\n## Description\n\nWhen using the `path()` method in APISpec to define a path with a summary, the summary field is not being set in the resulting OpenAPI specification. This issue affects both OpenAPI 2.0 and 3.0.0 specifications.\n\nThe `descriptio \u2026 [1056 more chars]",
+    "steps": [
+     {
+      "thought": "I'll help you implement the necessary changes to fix the issue where the summary field is not being set when using the path() method in APISpec. Let's follow the steps you outlined.\n\n## Step 1: Find and read code relevant to the PR description\n\nFirst, let's explore the repository structure to locate \u2026 [20 more chars]",
+      "action": "find /testbed -type f -name \"*.py\" | grep -v \"__pycache__\" | sort",
+      "observation": "OBSERVATION:\n/testbed/docs/conf.py\r\n/testbed/src/apispec/__init__.py\r\n/testbed/src/apispec/core.py\r\n/testbed/src/apispec/exceptions.py\r\n/testbed/src/apispec/ext/__init__.py\r\n/testbed/src/apispec/ext/marshmallow/__init__.py\r\n/testbed/src/apispec/ext/marshmallow/common.py\r\n/testbed/src/apispec/ext/mar \u2026 [615 more chars]"
+     },
+     {
+      "thought": "Based on the PR description, we need to look at the `path()` method in APISpec. Let's first check the `__init__.py` file to understand the package structure and then look at the core module where the APISpec class is likely defined:",
+      "action": "str_replace_editor view /testbed/src/apispec/__init__.py",
+      "observation": "OBSERVATION:\nHere's the result of running `cat -n` on /testbed/src/apispec/__init__.py:\r\n     1\t\"\"\"Contains main apispec classes: `APISpec` and `BasePlugin`\"\"\"\r\n     2\t\r\n     3\timport typing\r\n     4\t\r\n     5\tfrom .core import APISpec\r\n     6\tfrom .plugin import BasePlugin\r\n     7\t\r\n     8\t__all__ =  \u2026 [685 more chars]"
+     },
+     {
+      "thought": "Now, let's look at the core module where the APISpec class is defined:",
+      "action": "str_replace_editor view /testbed/src/apispec/core.py",
+      "observation": "OBSERVATION:\n<NOTE>This file is too large to display entirely. Showing abbreviated version. Please use `str_replace_editor view` with the `view_range` parameter to show selected lines next.</NOTE>\r\n     1 \"\"\"Core apispec classes and functions.\"\"\"\r\n     2 \r\n     3 from __future__ import annotations\r\n \u2026 [7905 more chars]"
+     }
+    ],
+    "last_step": {
+     "thought": "",
+     "action": "submit",
+     "observation": ""
+    }
+   }
+  ],
+  "xml": [
+   {
+    "traj_id": "django__channels.a144b4b8.lm_rewrite__9vzepjtr.pzdcbn3s",
+    "resolved": true,
+    "format": "text",
+    "n_steps": 15,
+    "task": "OriginValidator doesn't work with wildcard (*) in allowed_origins\n\nDescription\n\nOriginValidator is not properly handling wildcard (*) in allowed_origins. When a request comes with no origin and the allowed_origins list contains \"*\", the validator incorrectly rejects the connection.\n\nThe validator sh \u2026 [973 more chars]",
+    "steps": [
+     {
+      "thought": "",
+      "action": "I'll help you implement the necessary changes to fix the issue with the `OriginValidator` not properly handling wildcard (*) in allowed_origins. Let's follow the steps you outlined.\n\n## Step 1: Find and read relevant code\n\nFirst, let's explore the repository structure to locate the `OriginValidator` \u2026 [165 more chars]",
+      "observation": "OBSERVATION:\n/testbed/channels/__init__.py\r\n/testbed/channels/apps.py\r\n/testbed/channels/auth.py\r\n/testbed/channels/consumer.py\r\n/testbed/channels/db.py\r\n/testbed/channels/exceptions.py\r\n/testbed/channels/generic/__init__.py\r\n/testbed/channels/generic/http.py\r\n/testbed/channels/generic/websocket.py\r \u2026 [1032 more chars]"
+     },
+     {
+      "thought": "",
+      "action": "Based on the PR description, we need to look at the `OriginValidator` class in the channels.security.websocket module. Let's examine this file:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/channels/security/websocket.py</parameter>\n</function>",
+      "observation": "OBSERVATION:\nHere's the result of running `cat -n` on /testbed/channels/security/websocket.py:\r\n     1\tfrom urllib.parse import urlparse\r\n     2\t\r\n     3\tfrom django.conf import settings\r\n     4\tfrom django.http.request import is_same_domain\r\n     5\t\r\n     6\tfrom ..generic.websocket import AsyncWebs \u2026 [6714 more chars]"
+     },
+     {
+      "thought": "",
+      "action": "Now, let's also look at the test file for this module to understand how it's being tested:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/tests/security/test_websocket.py</parameter>\n</function>",
+      "observation": "OBSERVATION:\nHere's the result of running `cat -n` on /testbed/tests/security/test_websocket.py:\r\n     1\timport pytest\r\n     2\t\r\n     3\tfrom channels.generic.websocket import AsyncWebsocketConsumer\r\n     4\tfrom channels.security.websocket import OriginValidator\r\n     5\tfrom channels.testing import W \u2026 [4433 more chars]"
+     }
+    ],
+    "last_step": {
+     "thought": "",
+     "action": "<function=submit>\n</function>",
+     "observation": ""
+    }
+   },
+   {
+    "traj_id": "python-hyper__h11.bed0dd4a.lm_rewrite__rtb2uk8p.cyxzi7lx",
+    "resolved": true,
+    "format": "text",
+    "n_steps": 19,
+    "task": "# Connection state not properly validated when starting a new cycle\n\nI've found an issue with the `start_next_cycle()` method in the `ConnectionState` class. The method is supposed to reset the connection state to start a new request/response cycle, but it doesn't properly validate the current state \u2026 [1460 more chars]",
+    "steps": [
+     {
+      "thought": "",
+      "action": "I'll help you implement the necessary changes to fix the issue described in the PR description. Let's start by exploring the repository structure to find the relevant code.\n\n<function=bash>\n<parameter=command>find /testbed -type f -name \"*.py\" | grep -v \"__pycache__\" | sort</parameter>\n</function>",
+      "observation": "OBSERVATION:\n/testbed/bench/benchmarks/__init__.py\r\n/testbed/bench/benchmarks/benchmarks.py\r\n/testbed/docs/source/_examples/myclient.py\r\n/testbed/docs/source/conf.py\r\n/testbed/docs/source/make-state-diagrams.py\r\n/testbed/examples/basic-client.py\r\n/testbed/examples/trio-server.py\r\n/testbed/fuzz/afl-s \u2026 [710 more chars]"
+     },
+     {
+      "thought": "",
+      "action": "Based on the PR description, we need to focus on the `ConnectionState` class and its `start_next_cycle()` method. Let's first look at the `_state.py` file since it's likely to contain the state-related code:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/ \u2026 [37 more chars]",
+      "observation": "OBSERVATION:\nHere's the result of running `cat -n` on /testbed/h11/_state.py:\r\n     1\t################################################################\r\n     2\t# The core state machine\r\n     3\t################################################################\r\n     4\t#\r\n     5\t# Rule 1: everything that \u2026 [16221 more chars]"
+     },
+     {
+      "thought": "",
+      "action": "Now let's look at the `_connection.py` file to understand how the `ConnectionState` class is used:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/h11/_connection.py</parameter>\n</function>",
+      "observation": "OBSERVATION:\n<NOTE>This file is too large to display entirely. Showing abbreviated version. Please use `str_replace_editor view` with the `view_range` parameter to show selected lines next.</NOTE>\r\n     1 # This contains the main Connection class. Everything in h11 revolves around\r\n     2 # this.\r\n  \u2026 [9688 more chars]"
+     }
+    ],
+    "last_step": {
+     "thought": "",
+     "action": "Now let's submit again:\n\n<function=submit>\n</function>",
+     "observation": ""
+    }
+   }
+  ],
+  "ticks": [
+   {
+    "traj_id": "mahmoud__boltons.3bfcfdd0.lm_rewrite__or6ab7bk.cb713a4o",
+    "resolved": false,
+    "format": "text",
+    "n_steps": 21,
+    "task": "Vertical HTML table rendering broken when using headers\n\nI've discovered an issue with the Table class in tableutils.py when rendering HTML tables with a vertical orientation.\n\nMinimal example:\n```python\nfrom boltons.tableutils import Table\n\n# Create a table from a dictionary\ndata_dict = {'id': 1, ' \u2026 [1217 more chars]",
+    "steps": [
+     {
+      "thought": "",
+      "action": "I'll help you implement the necessary changes to fix the vertical HTML table rendering issue in the repository. Let's follow the steps you outlined.\n\n## Step 1: Find and read relevant code\n\nFirst, let's explore the repository structure to locate the `tableutils.py` file mentioned in the PR descripti \u2026 [56 more chars]",
+      "observation": "OBSERVATION:\n/testbed/boltons/tableutils.py"
+     },
+     {
+      "thought": "",
+      "action": "Great! I found the file. Let's examine its content, focusing on the `Table` class and particularly the methods related to HTML rendering and vertical orientation.\n\n```\nstr_replace_editor view /testbed/boltons/tableutils.py\n```",
+      "observation": "OBSERVATION:\n<NOTE>This file is too large to display entirely. Showing abbreviated version. Please use `str_replace_editor view` with the `view_range` parameter to show selected lines next.</NOTE>\r\n     1 # Copyright (c) 2013, Mahmoud Hashemi\r\n     2 #\r\n     3 # Redistribution and use in source and  \u2026 [11841 more chars]"
+     },
+     {
+      "thought": "",
+      "action": "Based on the PR description, the issue is with the `_add_vertical_html_lines` method in the `Table` class. Let's examine this method specifically:\n\n```\nstr_replace_editor view /testbed/boltons/tableutils.py  --view_range 534 586\n```",
+      "observation": "OBSERVATION:\nHere's the result of running `cat -n` on /testbed/boltons/tableutils.py:\r\n   534\t    def _add_vertical_html_lines(self, lines, headers, max_depth):\r\n   535\t        \"\"\"Generate HTML for a table with a vertical orientation, where headers\r\n   536\t        are displayed in the first column r \u2026 [2781 more chars]"
+     }
+    ],
+    "last_step": {
+     "thought": "",
+     "action": "\n\n```\nsubmit\n```",
+     "observation": ""
+    }
+   },
+   {
+    "traj_id": "andialbrecht__sqlparse.e57923b3.combine_file__kep88kh8.cb713a4o",
+    "resolved": false,
+    "format": "text",
+    "n_steps": 20,
+    "task": "# Output formatting issues with Python and PHP formatters\n\nI'm having issues with the output formatters in sqlparse. The Python and PHP output formatters seem to be generating incorrect output.\n\n## Python formatter issues\n\nWhen I try to format a simple SQL query with the Python output formatter, I'm \u2026 [1539 more chars]",
+    "steps": [
+     {
+      "thought": "",
+      "action": "I'll help you implement the necessary changes to fix the output formatting issues with Python and PHP formatters in sqlparse. Let's start by exploring the repository structure to find the relevant code.\n\n```\nfind /testbed -type f -name \"*.py\" | grep -v \"__pycache__\" | sort\n```",
+      "observation": "OBSERVATION:\n/testbed/docs/source/conf.py\r\n/testbed/examples/column_defs_lowlevel.py\r\n/testbed/examples/extract_table_names.py\r\n/testbed/sqlparse/__init__.py\r\n/testbed/sqlparse/__main__.py\r\n/testbed/sqlparse/cli.py\r\n/testbed/sqlparse/engine/__init__.py\r\n/testbed/sqlparse/engine/filter_stack.py\r\n/tes \u2026 [904 more chars]"
+     },
+     {
+      "thought": "",
+      "action": "Based on the PR description, we need to focus on the output formatters for Python and PHP. Let's first look at the output.py file, which is likely to contain the formatting logic.\n\n```\nstr_replace_editor view /testbed/sqlparse/filters/output.py\n```",
+      "observation": "OBSERVATION:\nHere's the result of running `cat -n` on /testbed/sqlparse/filters/output.py:\r\n     1\t#\r\n     2\t# Copyright (C) 2009-2020 the sqlparse authors and contributors\r\n     3\t# <see AUTHORS file>\r\n     4\t#\r\n     5\t# This module is part of python-sqlparse and is released under\r\n     6\t# the BSD \u2026 [4293 more chars]"
+     },
+     {
+      "thought": "",
+      "action": "Now that we've found the relevant code, let's also check how these formatters are registered and used in the codebase.\n\n```\nstr_replace_editor view /testbed/sqlparse/formatter.py\n```",
+      "observation": "OBSERVATION:\nHere's the result of running `cat -n` on /testbed/sqlparse/formatter.py:\r\n     1\t#\r\n     2\t# Copyright (C) 2009-2020 the sqlparse authors and contributors\r\n     3\t# <see AUTHORS file>\r\n     4\t#\r\n     5\t# This module is part of python-sqlparse and is released under\r\n     6\t# the BSD Lice \u2026 [9229 more chars]"
+     }
+    ],
+    "last_step": {
+     "thought": "",
+     "action": "\n\n```\nsubmit\n```",
+     "observation": ""
+    }
+   }
+  ],
+  "train": [
+   {
+    "traj_id": "django__channels.a144b4b8.lm_rewrite__9vzepjtr.pzdcbn3s",
+    "resolved": true,
+    "format": "text",
+    "n_steps": 15,
+    "task": "OriginValidator doesn't work with wildcard (*) in allowed_origins\n\nDescription\n\nOriginValidator is not properly handling wildcard (*) in allowed_origins. When a request comes with no origin and the allowed_origins list contains \"*\", the validator incorrectly rejects the connection.\n\nThe validator sh \u2026 [973 more chars]",
+    "steps": [
+     {
+      "thought": "",
+      "action": "I'll help you implement the necessary changes to fix the issue with the `OriginValidator` not properly handling wildcard (*) in allowed_origins. Let's follow the steps you outlined.\n\n## Step 1: Find and read relevant code\n\nFirst, let's explore the repository structure to locate the `OriginValidator` \u2026 [165 more chars]",
+      "observation": "OBSERVATION:\n/testbed/channels/__init__.py\r\n/testbed/channels/apps.py\r\n/testbed/channels/auth.py\r\n/testbed/channels/consumer.py\r\n/testbed/channels/db.py\r\n/testbed/channels/exceptions.py\r\n/testbed/channels/generic/__init__.py\r\n/testbed/channels/generic/http.py\r\n/testbed/channels/generic/websocket.py\r \u2026 [1032 more chars]"
+     },
+     {
+      "thought": "",
+      "action": "Based on the PR description, we need to look at the `OriginValidator` class in the channels.security.websocket module. Let's examine this file:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/channels/security/websocket.py</parameter>\n</function>",
+      "observation": "OBSERVATION:\nHere's the result of running `cat -n` on /testbed/channels/security/websocket.py:\r\n     1\tfrom urllib.parse import urlparse\r\n     2\t\r\n     3\tfrom django.conf import settings\r\n     4\tfrom django.http.request import is_same_domain\r\n     5\t\r\n     6\tfrom ..generic.websocket import AsyncWebs \u2026 [6714 more chars]"
+     },
+     {
+      "thought": "",
+      "action": "Now, let's also look at the test file for this module to understand how it's being tested:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/tests/security/test_websocket.py</parameter>\n</function>",
+      "observation": "OBSERVATION:\nHere's the result of running `cat -n` on /testbed/tests/security/test_websocket.py:\r\n     1\timport pytest\r\n     2\t\r\n     3\tfrom channels.generic.websocket import AsyncWebsocketConsumer\r\n     4\tfrom channels.security.websocket import OriginValidator\r\n     5\tfrom channels.testing import W \u2026 [4433 more chars]"
+     }
+    ],
+    "last_step": {
+     "thought": "",
+     "action": "<function=submit>\n</function>",
+     "observation": ""
+    }
+   },
+   {
+    "traj_id": "python-hyper__h11.bed0dd4a.lm_rewrite__rtb2uk8p.cyxzi7lx",
+    "resolved": true,
+    "format": "text",
+    "n_steps": 19,
+    "task": "# Connection state not properly validated when starting a new cycle\n\nI've found an issue with the `start_next_cycle()` method in the `ConnectionState` class. The method is supposed to reset the connection state to start a new request/response cycle, but it doesn't properly validate the current state \u2026 [1460 more chars]",
+    "steps": [
+     {
+      "thought": "",
+      "action": "I'll help you implement the necessary changes to fix the issue described in the PR description. Let's start by exploring the repository structure to find the relevant code.\n\n<function=bash>\n<parameter=command>find /testbed -type f -name \"*.py\" | grep -v \"__pycache__\" | sort</parameter>\n</function>",
+      "observation": "OBSERVATION:\n/testbed/bench/benchmarks/__init__.py\r\n/testbed/bench/benchmarks/benchmarks.py\r\n/testbed/docs/source/_examples/myclient.py\r\n/testbed/docs/source/conf.py\r\n/testbed/docs/source/make-state-diagrams.py\r\n/testbed/examples/basic-client.py\r\n/testbed/examples/trio-server.py\r\n/testbed/fuzz/afl-s \u2026 [710 more chars]"
+     },
+     {
+      "thought": "",
+      "action": "Based on the PR description, we need to focus on the `ConnectionState` class and its `start_next_cycle()` method. Let's first look at the `_state.py` file since it's likely to contain the state-related code:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/ \u2026 [37 more chars]",
+      "observation": "OBSERVATION:\nHere's the result of running `cat -n` on /testbed/h11/_state.py:\r\n     1\t################################################################\r\n     2\t# The core state machine\r\n     3\t################################################################\r\n     4\t#\r\n     5\t# Rule 1: everything that \u2026 [16221 more chars]"
+     },
+     {
+      "thought": "",
+      "action": "Now let's look at the `_connection.py` file to understand how the `ConnectionState` class is used:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/h11/_connection.py</parameter>\n</function>",
+      "observation": "OBSERVATION:\n<NOTE>This file is too large to display entirely. Showing abbreviated version. Please use `str_replace_editor view` with the `view_range` parameter to show selected lines next.</NOTE>\r\n     1 # This contains the main Connection class. Everything in h11 revolves around\r\n     2 # this.\r\n  \u2026 [9688 more chars]"
+     }
+    ],
+    "last_step": {
+     "thought": "",
+     "action": "Now let's submit again:\n\n<function=submit>\n</function>",
+     "observation": ""
+    }
+   }
+  ]
+ },
+ "meta": {
+  "traj_files_expected": 32,
+  "traj_files_done": 32,
+  "task_files_expected": 11,
+  "task_files_done": 11,
+  "rows_vs_metadata": {
+   "tasks/data/train-00000-of-00011.parquet": [
+    3696,
+    3696
+   ],
+   "tasks/data/train-00001-of-00011.parquet": [
+    3696,
+    3696
+   ],
+   "tasks/data/train-00002-of-00011.parquet": [
+    3696,
+    3696
+   ],
+   "tasks/data/train-00003-of-00011.parquet": [
+    3696,
+    3696
+   ],
+   "tasks/data/train-00004-of-00011.parquet": [
+    3696,
+    3696
+   ],
+   "tasks/data/train-00005-of-00011.parquet": [
+    3696,
+    3696
+   ],
+   "tasks/data/train-00006-of-00011.parquet": [
+    7392,
+    7392
+   ],
+   "tasks/data/train-00007-of-00011.parquet": [
+    7392,
+    7392
+   ],
+   "tasks/data/train-00008-of-00011.parquet": [
+    7392,
+    7392
+   ],
+   "tasks/data/train-00009-of-00011.parquet": [
+    7392,
+    7392
+   ],
+   "tasks/data/train-00010-of-00011.parquet": [
+    7392,
+    7392
+   ],
+   "traj/data/tool-00000-of-00008.parquet": [
+    3013,
+    3013
+   ],
+   "traj/data/tool-00001-of-00008.parquet": [
+    3013,
+    3013
+   ],
+   "traj/data/tool-00002-of-00008.parquet": [
+    3013,
+    3013
+   ],
+   "traj/data/tool-00003-of-00008.parquet": [
+    3013,
+    3013
+   ],
+   "traj/data/tool-00004-of-00008.parquet": [
+    3012,
+    3012
+   ],
+   "traj/data/tool-00005-of-00008.parquet": [
+    3012,
+    3012
+   ],
+   "traj/data/tool-00006-of-00008.parquet": [
+    3012,
+    3012
+   ],
+   "traj/data/tool-00007-of-00008.parquet": [
+    3012,
+    3012
+   ],
+   "traj/data/xml-00000-of-00008.parquet": [
+    3260,
+    3260
+   ],
+   "traj/data/xml-00001-of-00008.parquet": [
+    3260,
+    3260
+   ],
+   "traj/data/xml-00002-of-00008.parquet": [
+    3260,
+    3260
+   ],
+   "traj/data/xml-00003-of-00008.parquet": [
+    3260,
+    3260
+   ],
+   "traj/data/xml-00004-of-00008.parquet": [
+    3259,
+    3259
+   ],
+   "traj/data/xml-00005-of-00008.parquet": [
+    3259,
+    3259
+   ],
+   "traj/data/xml-00006-of-00008.parquet": [
+    3259,
+    3259
+   ],
+   "traj/data/xml-00007-of-00008.parquet": [
+    3259,
+    3259
+   ],
+   "traj/data/ticks-00000-of-00008.parquet": [
+    3229,
+    3229
+   ],
+   "traj/data/ticks-00001-of-00008.parquet": [
+    3229,
+    3229
+   ],
+   "traj/data/ticks-00002-of-00008.parquet": [
+    3228,
+    3228
+   ],
+   "traj/data/ticks-00003-of-00008.parquet": [
+    3228,
+    3228
+   ],
+   "traj/data/ticks-00004-of-00008.parquet": [
+    3228,
+    3228
+   ],
+   "traj/data/ticks-00005-of-00008.parquet": [
+    3228,
+    3228
+   ],
+   "traj/data/ticks-00006-of-00008.parquet": [
+    3228,
+    3228
+   ],
+   "traj/data/ticks-00007-of-00008.parquet": [
+    3228,
+    3228
+   ],
+   "traj/data/train-00000-of-00008.parquet": [
+    3260,
+    3260
+   ],
+   "traj/data/train-00001-of-00008.parquet": [
+    3260,
+    3260
+   ],
+   "traj/data/train-00002-of-00008.parquet": [
+    3260,
+    3260
+   ],
+   "traj/data/train-00003-of-00008.parquet": [
+    3260,
+    3260
+   ],
+   "traj/data/train-00004-of-00008.parquet": [
+    3259,
+    3259
+   ],
+   "traj/data/train-00005-of-00008.parquet": [
+    3259,
+    3259
+   ],
+   "traj/data/train-00006-of-00008.parquet": [
+    3259,
+    3259
+   ],
+   "traj/data/train-00007-of-00008.parquet": [
+    3259,
+    3259
+   ]
+  },
+  "sha_vs_earlier": {
+   "tasks/data/train-00000-of-00011.parquet": [
+    "c9078e71de617fcb1c6e2719b79f09890e93c3e88a61c5ee9cd7bb79850d714d",
+    "c9078e71de617fcb1c6e2719b79f09890e93c3e88a61c5ee9cd7bb79850d714d"
+   ],
+   "tasks/data/train-00001-of-00011.parquet": [
+    "3e8af6d9125bfbc5835386e8f992f054de6cda6f57bf0cb7ac3a038f0e11502e",
+    "3e8af6d9125bfbc5835386e8f992f054de6cda6f57bf0cb7ac3a038f0e11502e"
+   ],
+   "tasks/data/train-00002-of-00011.parquet": [
+    "e17367bdd0fc87fe3bede13f64f0f74c79d71a61a90ff4b444b201ab21d50f5a",
+    "e17367bdd0fc87fe3bede13f64f0f74c79d71a61a90ff4b444b201ab21d50f5a"
+   ],
+   "tasks/data/train-00003-of-00011.parquet": [
+    "dc8d53b2452eb970fde590546a11f830afee293a7cb8a908ca2c6b93d9a445b4",
+    "dc8d53b2452eb970fde590546a11f830afee293a7cb8a908ca2c6b93d9a445b4"
+   ],
+   "tasks/data/train-00004-of-00011.parquet": [
+    "b6e9c84aaf149e11a417bb25e66ffccf6f793596bbd6f706fb2ae5a88fd7b360",
+    "b6e9c84aaf149e11a417bb25e66ffccf6f793596bbd6f706fb2ae5a88fd7b360"
+   ],
+   "tasks/data/train-00005-of-00011.parquet": [
+    "e9e3025562ae112f6fb80d53c83971e8d418b271641481ca8715881c9cb274f1",
+    "e9e3025562ae112f6fb80d53c83971e8d418b271641481ca8715881c9cb274f1"
+   ],
+   "tasks/data/train-00006-of-00011.parquet": [
+    "78dba1970cbd3c466466043e83ed1d0505b45e0e3f1cad0234d40cbbce6fedbd",
+    "78dba1970cbd3c466466043e83ed1d0505b45e0e3f1cad0234d40cbbce6fedbd"
+   ],
+   "tasks/data/train-00007-of-00011.parquet": [
+    "27aa219993d814884296b4798a19bbf8ddbf636e3c0b47578cbaa1fb780a74c2",
+    "27aa219993d814884296b4798a19bbf8ddbf636e3c0b47578cbaa1fb780a74c2"
+   ],
+   "tasks/data/train-00008-of-00011.parquet": [
+    "e3cd42eae5ba5e0543341cf1a4a3f5ea1b0647408883709c6ee5725d20b3ae73",
+    "e3cd42eae5ba5e0543341cf1a4a3f5ea1b0647408883709c6ee5725d20b3ae73"
+   ],
+   "tasks/data/train-00009-of-00011.parquet": [
+    "74dcce80661ef5bbb700709f05e1b23f5934fbd9fece160201c6aa0a86aa9d61",
+    "74dcce80661ef5bbb700709f05e1b23f5934fbd9fece160201c6aa0a86aa9d61"
+   ],
+   "tasks/data/train-00010-of-00011.parquet": [
+    "360c6b5b058dd7404c874d5691482a9be86a77e889008a71a51f55eaee6d3086",
+    "360c6b5b058dd7404c874d5691482a9be86a77e889008a71a51f55eaee6d3086"
+   ],
+   "traj/data/tool-00000-of-00008.parquet": [
+    "ac76e9efe75978f83d4daec98a55604587dd58b0f1509364893b8778cbf5b487",
+    "ac76e9efe75978f83d4daec98a55604587dd58b0f1509364893b8778cbf5b487"
+   ],
+   "traj/data/tool-00001-of-00008.parquet": [
+    "2d3a4fcdb89bf4ec4485a1abc41d92645a446d115705cbe882dd5fe148afec3a",
+    "2d3a4fcdb89bf4ec4485a1abc41d92645a446d115705cbe882dd5fe148afec3a"
+   ],
+   "traj/data/tool-00002-of-00008.parquet": [
+    "13a95587cfc2fac8e2d6130b25167c02362add1cf969888574328a49dc8ad319",
+    "13a95587cfc2fac8e2d6130b25167c02362add1cf969888574328a49dc8ad319"
+   ],
+   "traj/data/tool-00003-of-00008.parquet": [
+    "677831f640fb14e5b7bc02fd2aa729c05cd2068750777eaf877084de03157594",
+    "677831f640fb14e5b7bc02fd2aa729c05cd2068750777eaf877084de03157594"
+   ],
+   "traj/data/tool-00004-of-00008.parquet": [
+    "e41ffbd3f9d1571917ac5b9f4d0108ded4799d9776f597a054203467135a5715",
+    "e41ffbd3f9d1571917ac5b9f4d0108ded4799d9776f597a054203467135a5715"
+   ],
+   "traj/data/tool-00005-of-00008.parquet": [
+    "487a3a6bc8d00c4d2e6ace23da10a82c03349ada8b0f6758d5abf8c7f7fa61d4",
+    "487a3a6bc8d00c4d2e6ace23da10a82c03349ada8b0f6758d5abf8c7f7fa61d4"
+   ],
+   "traj/data/tool-00006-of-00008.parquet": [
+    "c20d2fc45e67af5d5c6d4c91ca7dfeac69cbaf40442bc2bfe7bac528a99e4b59",
+    "c20d2fc45e67af5d5c6d4c91ca7dfeac69cbaf40442bc2bfe7bac528a99e4b59"
+   ],
+   "traj/data/tool-00007-of-00008.parquet": [
+    "29b684a990ec25345e9c7ade1b8287a6e41fa7fbabd4734f45420ed29280c868",
+    "29b684a990ec25345e9c7ade1b8287a6e41fa7fbabd4734f45420ed29280c868"
+   ],
+   "traj/data/xml-00000-of-00008.parquet": [
+    "094264cf8d9803a669b8d663b52bb8f2be3feab4b160e82ec5f6deea725de6b3",
+    "094264cf8d9803a669b8d663b52bb8f2be3feab4b160e82ec5f6deea725de6b3"
+   ],
+   "traj/data/xml-00001-of-00008.parquet": [
+    "e5232aa06727b748f111a47382e85364b710aa02485962e12d4795a26e46be2c",
+    "e5232aa06727b748f111a47382e85364b710aa02485962e12d4795a26e46be2c"
+   ],
+   "traj/data/xml-00002-of-00008.parquet": [
+    "74d7f8f34f27204ed849182e1c8be796cd760291d697acad4e4bc820b7a00732",
+    "74d7f8f34f27204ed849182e1c8be796cd760291d697acad4e4bc820b7a00732"
+   ],
+   "traj/data/xml-00003-of-00008.parquet": [
+    "f7e4fd065ee320493cc9b9ee89997955bd1e61826c888dfa1b56dce463b5b2af",
+    "f7e4fd065ee320493cc9b9ee89997955bd1e61826c888dfa1b56dce463b5b2af"
+   ],
+   "traj/data/xml-00004-of-00008.parquet": [
+    "38ffb17191935937e74ea34ecec686f7d7d407d5a273554a6d53a693a2fb118d",
+    "38ffb17191935937e74ea34ecec686f7d7d407d5a273554a6d53a693a2fb118d"
+   ],
+   "traj/data/xml-00005-of-00008.parquet": [
+    "f94b7e7a6869b0c92b5e9181919dc7f376fb12d4a085aa7c2680a4f676038a7c",
+    "f94b7e7a6869b0c92b5e9181919dc7f376fb12d4a085aa7c2680a4f676038a7c"
+   ],
+   "traj/data/xml-00006-of-00008.parquet": [
+    "6006adc2b0dcc0d76e22d51a58dd1970fe4d1ee2c93434c4f7db1009aa9d25ff",
+    "6006adc2b0dcc0d76e22d51a58dd1970fe4d1ee2c93434c4f7db1009aa9d25ff"
+   ],
+   "traj/data/xml-00007-of-00008.parquet": [
+    "bb3abe6b680abc935d78686549392c31ecb851304e26897c84f23935de7ca80e",
+    "bb3abe6b680abc935d78686549392c31ecb851304e26897c84f23935de7ca80e"
+   ],
+   "traj/data/ticks-00000-of-00008.parquet": [
+    "4c8932359650337d396c9b3019f312f97f2db7761b7e1324cc23ce54d4b56090",
+    "4c8932359650337d396c9b3019f312f97f2db7761b7e1324cc23ce54d4b56090"
+   ],
+   "traj/data/ticks-00001-of-00008.parquet": [
+    "3af8307e3e198602b152fab538c68131c1f49b8c8ee6c400c6143ad92751903d",
+    "3af8307e3e198602b152fab538c68131c1f49b8c8ee6c400c6143ad92751903d"
+   ],
+   "traj/data/ticks-00002-of-00008.parquet": [
+    "7dde9b3e7f3ff47d467a7992fa8db5ba704eee4145eb6046204f8b3a8b3c7e76",
+    "7dde9b3e7f3ff47d467a7992fa8db5ba704eee4145eb6046204f8b3a8b3c7e76"
+   ],
+   "traj/data/ticks-00003-of-00008.parquet": [
+    "f77f88efc19c01f5507c7e0d4569c89f705b0d589d7a6650b871e5cac93b0b9f",
+    "f77f88efc19c01f5507c7e0d4569c89f705b0d589d7a6650b871e5cac93b0b9f"
+   ],
+   "traj/data/ticks-00004-of-00008.parquet": [
+    "5ceadc30c5d093b9f6e62cb84dc18e88d11679f946306d1e13a8b20eff744c8d",
+    "5ceadc30c5d093b9f6e62cb84dc18e88d11679f946306d1e13a8b20eff744c8d"
+   ],
+   "traj/data/ticks-00005-of-00008.parquet": [
+    "aa63a55a5b960dc745904b56082078d0facccd2209e6b5017b8a9fbbe92064e1",
+    "aa63a55a5b960dc745904b56082078d0facccd2209e6b5017b8a9fbbe92064e1"
+   ],
+   "traj/data/ticks-00006-of-00008.parquet": [
+    "5522d7404a3a575300951bcfc0fd7f9da0984f47beba5a0d983a571ac60154a0",
+    "5522d7404a3a575300951bcfc0fd7f9da0984f47beba5a0d983a571ac60154a0"
+   ],
+   "traj/data/ticks-00007-of-00008.parquet": [
+    "61085c94ea66d31dc93e958afa32938a280ebe7265ea8796f419dab1171ec316",
+    "61085c94ea66d31dc93e958afa32938a280ebe7265ea8796f419dab1171ec316"
+   ],
+   "traj/data/train-00000-of-00008.parquet": [
+    "b2ed3306388214a938193f22bcc945dfed299f5c61009a6c7594a1af38ebf081",
+    "b2ed3306388214a938193f22bcc945dfed299f5c61009a6c7594a1af38ebf081"
+   ],
+   "traj/data/train-00001-of-00008.parquet": [
+    "abf72854ab2a0888247a31849c1b675d91a62ed09b80c3dd8e355622fdf9bfa1",
+    "abf72854ab2a0888247a31849c1b675d91a62ed09b80c3dd8e355622fdf9bfa1"
+   ],
+   "traj/data/train-00002-of-00008.parquet": [
+    "cffb5eb4ff84a9674fef2e625fea5b55bdb8d4e83f5ccc3fc43d0b664410047d",
+    "cffb5eb4ff84a9674fef2e625fea5b55bdb8d4e83f5ccc3fc43d0b664410047d"
+   ],
+   "traj/data/train-00003-of-00008.parquet": [
+    "c1dcee885ae25b31a842df1e85c2fb02a3599c5ec990a3378f7796dbf223bb7b",
+    "c1dcee885ae25b31a842df1e85c2fb02a3599c5ec990a3378f7796dbf223bb7b"
+   ],
+   "traj/data/train-00004-of-00008.parquet": [
+    "4311a9a790b941453a0a32002b1ad800046474902f357a4efb1a306186213ed1",
+    "4311a9a790b941453a0a32002b1ad800046474902f357a4efb1a306186213ed1"
+   ],
+   "traj/data/train-00005-of-00008.parquet": [
+    "c96df2b712f864e706e54cff3563514237a7f736e96e2dd668f0023bf3e98ab8",
+    "c96df2b712f864e706e54cff3563514237a7f736e96e2dd668f0023bf3e98ab8"
+   ],
+   "traj/data/train-00006-of-00008.parquet": [
+    "a4ad14f62d59933e193f7d81a34915a2a0d674fbfc0544eb531c7626038c2181",
+    "a4ad14f62d59933e193f7d81a34915a2a0d674fbfc0544eb531c7626038c2181"
+   ],
+   "traj/data/train-00007-of-00008.parquet": [
+    "608c84a92487b648fa528219488cd32fe02d33563f68f29f863b43efa5d8fc4d",
+    "608c84a92487b648fa528219488cd32fe02d33563f68f29f863b43efa5d8fc4d"
+   ]
+  },
+  "version": "fdde27f73a163e73",
+  "revisions": {
+   "trajectories": "08e109b4a59eaeebf80e4675cd125d42e7ac99a4",
+   "tasks": "ea6d7173829c7ec8fa16c22055699ff2e9188091"
+  },
+  "synthetic": false
+ },
+ "checks": [
+  {
+   "check": "every pinned trajectory file audited",
+   "ours": "32/32",
+   "expected": "32",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "every pinned task file read",
+   "ours": "11/11",
+   "expected": "11",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "rows read = rows in each file's metadata",
+   "ours": "all equal",
+   "expected": "all equal",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "conversations split into steps (every split)",
+   "ours": "1.00000",
+   "expected": "\u2265 0.999",
+   "pass": true,
+   "note": "lowest split; failures are counted with their error, never guessed"
+  },
+  {
+   "check": "repeated trajectory ids are exact copies (identical conversation)",
+   "ours": "0 ids with different content",
+   "expected": "0",
+   "pass": true,
+   "note": "4510 repeated rows in all; exact copies are counted once downstream (A1 first run: 'ids unique' failed with 4,510 \u2014 A1b)"
+  },
+  {
+   "check": "solved attempts edit a file of their task's bug patch (label check, M2)",
+   "ours": "0.968",
+   "expected": "\u2265 0.8",
+   "pass": true,
+   "note": "lowest split; files edited with the editor tool, shell edits not seen"
+  },
+  {
+   "check": "instance ids parse into repo / commit / variant",
+   "ours": "1.00000",
+   "expected": "\u2265 0.999",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "task ids unique in the task dataset",
+   "ours": 0,
+   "expected": 0,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "data files identical to those audited in earlier sessions",
+   "ours": "identical",
+   "expected": "identical",
+   "pass": true,
+   "note": "43 files compared"
+  }
+ ],
+ "all_pass": true,
+ "seconds": 375.8,
+ "sessions": 1,
+ "figures": [
+  "/content/drive/MyDrive/turboquant_project/results/figures/a1_overview.png"
+ ]
+}

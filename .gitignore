@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local state written by the notebooks and tests
+results/tests_passed.json
+results/last_test_summary.txt
+results/*_synthetic/
+results/**/*.lock
+
+# Large or re-downloadable artefacts (the notebooks download or rebuild them)
+data_local/
+hf_data/
+hf_models/
+results/a1/partials/
+results/a3/corpus/
+results/a3/emb/
+results/a4/*/units/
+*.parquet
+*.safetensors
+
+# Secrets: never commit tokens
+.env
+*.token

@@ -1,0 +1,274 @@
+{
+ "stage": "7b",
+ "environment": {
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "numpy": "2.4.6",
+  "scipy": "1.16.3",
+  "cuda_available": true,
+  "turboquant": "0.7.0-stage7",
+  "matmul_allow_tf32": false,
+  "gpu": "Tesla T4",
+  "gpu_memory_gb": 15.64,
+  "compute_capability": "7.5"
+ },
+ "device": "cuda",
+ "synthetic": false,
+ "timing": {
+  "glove200": {
+   "d": 200,
+   "n": 100000,
+   "db_sha256": "76af4138eec938fdd9eb9c0eba4e9361ad9d7a646c518db88d2794b01b7e3c5e",
+   "mse": {
+    "setup_s": 0.0027986239999790996,
+    "quantize_s": 0.006360367000013412,
+    "quantize_pack_s": 0.012207162999970933,
+    "quantize_runs": [
+     0.006390694999993229,
+     0.006360367000013412,
+     0.006341518999988693,
+     0.006349996999972518,
+     0.006384932999992543
+    ],
+    "quantize_pack_runs": [
+     0.012184673999968254,
+     0.012209434999988389,
+     0.012210659999993823,
+     0.012204209999993054,
+     0.012207162999970933
+    ],
+    "n": 100000,
+    "per_vector_us": 0.12207162999970933
+   },
+   "prod": {
+    "setup_s": 0.0039842709999788894,
+    "quantize_s": 0.014883948999965924,
+    "quantize_pack_s": 0.024722555999971974,
+    "quantize_runs": [
+     0.014883948999965924,
+     0.014906714999995074,
+     0.014862263999987135,
+     0.014880408999999872,
+     0.015177042999994228
+    ],
+    "quantize_pack_runs": [
+     0.02495830399999477,
+     0.02470605799999248,
+     0.024730486999999357,
+     0.024722555999971974,
+     0.024663476000000628
+    ],
+    "n": 100000,
+    "per_vector_us": 0.24722555999971976
+   },
+   "rotation_flops": 8000000000.0,
+   "cpu": {
+    "threads": 2,
+    "rabitq_train_s": 0.16031793700000208,
+    "rabitq_encode_s": 3.033744619999993,
+    "pq_faiss_train_s": 30.563878058,
+    "pq_faiss_encode_s": 0.9251572350000288
+   },
+   "stage7": {
+    "mse_s": 0.01619632600022669,
+    "prod_s": 0.03623061999996935,
+    "db_sha256": "76af4138eec938fdd9eb9c0eba4e9361ad9d7a646c518db88d2794b01b7e3c5e",
+    "rabitq_s": 4.129412323000452,
+    "faiss_threads": 1
+   }
+  },
+  "dbpedia1536": {
+   "d": 1536,
+   "n": 100000,
+   "db_sha256": "cdd42897dbdb0aa994093c3e11125cab638cae5130c5f9f268bb78f37bdd1d17",
+   "mse": {
+    "setup_s": 0.4090156740001021,
+    "quantize_s": 0.13482220900004904,
+    "quantize_pack_s": 0.16889954199996282,
+    "quantize_runs": [
+     0.13249090399995112,
+     0.13464846299996225,
+     0.13505685000006906,
+     0.13482220900004904,
+     0.13606853799990404
+    ],
+    "quantize_pack_runs": [
+     0.16899040399994192,
+     0.16889954199996282,
+     0.1694271479999543,
+     0.1672190239999054,
+     0.16853351399993244
+    ],
+    "n": 100000,
+    "per_vector_us": 1.6889954199996282
+   },
+   "prod": {
+    "setup_s": 0.5166959949999637,
+    "quantize_s": 0.39758968000001005,
+    "quantize_pack_s": 0.46482061599999724,
+    "quantize_runs": [
+     0.39503434300002027,
+     0.39758968000001005,
+     0.39691200200002186,
+     0.39856234900003074,
+     0.4012189490000537
+    ],
+    "quantize_pack_runs": [
+     0.463988535999988,
+     0.46368835800001307,
+     0.46482061599999724,
+     0.46575234900001306,
+     0.46577320799997324
+    ],
+    "n": 100000,
+    "per_vector_us": 4.648206159999972
+   },
+   "rotation_flops": 471859200000.0,
+   "cpu": {
+    "threads": 2,
+    "rabitq_train_s": 4.585566858999982,
+    "rabitq_encode_s": 32.90750665100006
+   },
+   "stage7": {
+    "mse_s": 0.7107603149997885,
+    "prod_s": 1.2635181989999182,
+    "db_sha256": "cdd42897dbdb0aa994093c3e11125cab638cae5130c5f9f268bb78f37bdd1d17",
+    "rabitq_s": 50.03179094999996,
+    "faiss_threads": 1
+   }
+  },
+  "dbpedia3072": {
+   "d": 3072,
+   "n": 100000,
+   "db_sha256": "b98cb515265826fa6edb60749b0d5bb9fd7bf6c9dc0525b28bcf8ae13208de27",
+   "mse": {
+    "setup_s": 2.65778896300003,
+    "quantize_s": 0.5533247350000465,
+    "quantize_pack_s": 0.6198646880000069,
+    "quantize_runs": [
+     0.5481942249999747,
+     0.5499599629999921,
+     0.5533247350000465,
+     0.5571142550001014,
+     0.5562400840000237
+    ],
+    "quantize_pack_runs": [
+     0.6205332099999623,
+     0.6150075310000602,
+     0.6192883370000573,
+     0.6198646880000069,
+     0.6233146840000927
+    ],
+    "n": 100000,
+    "per_vector_us": 6.198646880000069
+   },
+   "prod": {
+    "setup_s": 3.037808585999983,
+    "quantize_s": 1.64863050200006,
+    "quantize_pack_s": 1.8227116389999765,
+    "quantize_runs": [
+     1.6215067939999699,
+     1.6359486389999347,
+     1.64863050200006,
+     1.6574368829999457,
+     1.6697019480000108
+    ],
+    "quantize_pack_runs": [
+     1.7917234720000579,
+     1.8091597709999405,
+     1.8227116389999765,
+     1.8362442310000233,
+     1.8412716259999797
+    ],
+    "n": 100000,
+    "per_vector_us": 18.227116389999765
+   },
+   "rotation_flops": 1887436800000.0,
+   "cpu": {
+    "threads": 2,
+    "rabitq_train_s": 20.09305342899995,
+    "rabitq_encode_s": 75.67137856600004
+   },
+   "stage7": {
+    "mse_s": 4.528326890999779,
+    "prod_s": 5.897743751999769,
+    "db_sha256": "b98cb515265826fa6edb60749b0d5bb9fd7bf6c9dc0525b28bcf8ae13208de27",
+    "rabitq_s": 118.38417234999952,
+    "faiss_threads": 1
+   }
+  }
+ },
+ "checks": [
+  {
+   "check": "[glove200] same data as Stage 7 (database checksum)",
+   "ours": true,
+   "expected": true,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "[glove200] timing split is consistent (quantize \u2264 quantize + pack)",
+   "ours": true,
+   "expected": true,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "[glove200] FAISS uses every CPU core",
+   "ours": 2,
+   "expected": 2,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "[dbpedia1536] same data as Stage 7 (database checksum)",
+   "ours": true,
+   "expected": true,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "[dbpedia1536] timing split is consistent (quantize \u2264 quantize + pack)",
+   "ours": true,
+   "expected": true,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "[dbpedia1536] FAISS uses every CPU core",
+   "ours": 2,
+   "expected": 2,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "[dbpedia3072] same data as Stage 7 (database checksum)",
+   "ours": true,
+   "expected": true,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "[dbpedia3072] timing split is consistent (quantize \u2264 quantize + pack)",
+   "ours": true,
+   "expected": true,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "[dbpedia3072] FAISS uses every CPU core",
+   "ours": 2,
+   "expected": 2,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "check": "quantize time grows like d\u00b2 (dense rotation): d = 3072 vs 1536",
+   "ours": "\u00d74.10",
+   "expected": "\u00d74 (2.5\u20136)",
+   "pass": true,
+   "note": "the work is 2\u00b7n\u00b7d\u00b2 FLOPs"
+  }
+ ],
+ "all_pass": true
+}

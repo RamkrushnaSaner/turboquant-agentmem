@@ -1,0 +1,207 @@
+{
+  "stage": 1,
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "numpy": "2.4.6",
+    "scipy": "1.16.3",
+    "cuda_available": true,
+    "turboquant": "0.1.0-stage1",
+    "gpu": "Tesla T4",
+    "gpu_memory_gb": 15.64,
+    "compute_capability": "7.5"
+  },
+  "device_used": "cuda",
+  "seconds": 3.8,
+  "all_pass": true,
+  "checks": [
+    {
+      "check": "b=1 centroid \u00d7 \u221ad (d=4096)",
+      "ours": 0.7979,
+      "paper": 0.7979,
+      "pass": true,
+      "note": "paper: \u00b1\u221a(2/(\u03c0d)) for large d"
+    },
+    {
+      "check": "b=2 centroids \u00d7 \u221ad (d=4096)",
+      "ours": [
+        0.4528,
+        1.5103
+      ],
+      "paper": [
+        0.453,
+        1.51
+      ],
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "D_mse b=1 (d=4096; d=128 shown in note)",
+      "ours": 0.3633,
+      "paper": 0.36,
+      "pass": true,
+      "note": "d=128: 0.36089; Thm1 bound 0.6802; Thm3 lower 0.2500"
+    },
+    {
+      "check": "D_mse b=2 (d=4096; d=128 shown in note)",
+      "ours": 0.11744,
+      "paper": 0.117,
+      "pass": true,
+      "note": "d=128: 0.11600; Thm1 bound 0.1700; Thm3 lower 0.0625"
+    },
+    {
+      "check": "D_mse b=3 (d=4096; d=128 shown in note)",
+      "ours": 0.03453,
+      "paper": 0.03,
+      "pass": true,
+      "note": "d=128: 0.03397; Thm1 bound 0.0425; Thm3 lower 0.0156"
+    },
+    {
+      "check": "D_mse b=4 (d=4096; d=128 shown in note)",
+      "ours": 0.0095,
+      "paper": 0.009,
+      "pass": true,
+      "note": "d=128: 0.00931; Thm1 bound 0.0106; Thm3 lower 0.0039"
+    },
+    {
+      "check": "index entropy b=4 (d=128)",
+      "ours": 3.774,
+      "paper": 3.8,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "index entropy b=4 (d=4096)",
+      "ours": 3.766,
+      "paper": 3.8,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "Thm3 \u2264 D_mse \u2264 Thm1, b=1 (d=128)",
+      "ours": 0.360889,
+      "paper": [
+        0.25,
+        0.680175
+      ],
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "Thm3 \u2264 D_mse \u2264 Thm1, b=2 (d=128)",
+      "ours": 0.116,
+      "paper": [
+        0.0625,
+        0.170044
+      ],
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "Thm3 \u2264 D_mse \u2264 Thm1, b=3 (d=128)",
+      "ours": 0.033966,
+      "paper": [
+        0.015625,
+        0.042511
+      ],
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "Thm3 \u2264 D_mse \u2264 Thm1, b=4 (d=128)",
+      "ours": 0.009315,
+      "paper": [
+        0.003906,
+        0.010628
+      ],
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "Thm3 \u2264 D_mse \u2264 Thm1, b=5 (d=128)",
+      "ours": 0.002451,
+      "paper": [
+        0.000977,
+        0.002657
+      ],
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "Thm3 \u2264 D_mse \u2264 Thm1, b=6 (d=128)",
+      "ours": 0.00063,
+      "paper": [
+        0.000244,
+        0.000664
+      ],
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "KS: sampled coordinate ~ f_X (d=128)",
+      "ours": 0.2011,
+      "paper": "> 0.001",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "KS: (\u03a0 e1)_0 over 3000 rotations ~ f_X (d=32)",
+      "ours": 0.6439,
+      "paper": "> 0.001",
+      "pass": true,
+      "note": "Haar property needed by Theorem 1 (ASSUMPTIONS A1)"
+    },
+    {
+      "check": "orthogonality \u2016\u03a0\u1d40\u03a0\u2212I\u2016\u221e (d=1536, fp64)",
+      "ours": "1.3e-15",
+      "paper": "< 1e-12",
+      "pass": true,
+      "note": ""
+    }
+  ],
+  "codebooks_d128": {
+    "1": [
+      -0.07066157273809201,
+      0.07066157273809201
+    ],
+    "2": [
+      -0.13304152024864968,
+      -0.03999159519714021,
+      0.03999159519714021,
+      0.13304152024864968
+    ],
+    "3": [
+      -0.18839718596429952,
+      -0.11813976699077222,
+      -0.06658560804298361,
+      -0.02160431064052218,
+      0.02160431064052218,
+      0.06658560804298361,
+      0.11813976699077222,
+      0.18839718596429952
+    ],
+    "4": [
+      -0.2376638267443802,
+      -0.180835963729122,
+      -0.14180519675867043,
+      -0.11028836902618591,
+      -0.08282845728679614,
+      -0.05777229876127789,
+      -0.0341515706943224,
+      -0.011302496587291152,
+      0.011302496587291152,
+      0.0341515706943224,
+      0.05777229876127789,
+      0.08282845728679614,
+      0.11028836902618591,
+      0.14180519675867043,
+      0.180835963729122,
+      0.2376638267443802
+    ]
+  },
+  "figures": [
+    "/content/drive/MyDrive/turboquant_project/results/figures/stage1_lemma1_density.png",
+    "/content/drive/MyDrive/turboquant_project/results/figures/stage1_codebooks.png",
+    "/content/drive/MyDrive/turboquant_project/results/figures/stage1_distortion_bounds.png"
+  ]
+}

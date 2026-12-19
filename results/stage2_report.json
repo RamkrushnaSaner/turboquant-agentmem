@@ -1,0 +1,221 @@
+{
+  "stage": 2,
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "numpy": "2.4.6",
+    "scipy": "1.16.3",
+    "cuda_available": true,
+    "turboquant": "0.2.0-stage2",
+    "matmul_allow_tf32": false,
+    "gpu": "Tesla T4",
+    "gpu_memory_gb": 15.64,
+    "compute_capability": "7.5"
+  },
+  "device_used": "cuda",
+  "seconds": 40.3,
+  "all_pass": true,
+  "checks": [
+    {
+      "check": "D_mse random inputs d=128 b=1",
+      "ours": 0.36123,
+      "paper_or_prediction": 0.36089,
+      "pass": true,
+      "note": "d\u00b7C=0.36089, \u00b12.1e-04"
+    },
+    {
+      "check": "D_mse random inputs d=128 b=2",
+      "ours": 0.11613,
+      "paper_or_prediction": 0.116,
+      "pass": true,
+      "note": "d\u00b7C=0.11600, \u00b11.1e-04"
+    },
+    {
+      "check": "D_mse random inputs d=128 b=3",
+      "ours": 0.03392,
+      "paper_or_prediction": 0.03397,
+      "pass": true,
+      "note": "d\u00b7C=0.03397, \u00b14.4e-05"
+    },
+    {
+      "check": "D_mse random inputs d=128 b=4",
+      "ours": 0.00931,
+      "paper_or_prediction": 0.00931,
+      "pass": true,
+      "note": "d\u00b7C=0.00931, \u00b11.6e-05"
+    },
+    {
+      "check": "D_mse random inputs d=1536 b=1",
+      "ours": 0.36338,
+      "paper_or_prediction": 0.36317,
+      "pass": true,
+      "note": "d\u00b7C=0.36317, \u00b11.4e-04; paper 0.36"
+    },
+    {
+      "check": "D_mse random inputs d=1536 b=2",
+      "ours": 0.11745,
+      "paper_or_prediction": 0.11736,
+      "pass": true,
+      "note": "d\u00b7C=0.11736, \u00b17.2e-05; paper 0.117"
+    },
+    {
+      "check": "D_mse random inputs d=1536 b=3",
+      "ours": 0.03455,
+      "paper_or_prediction": 0.0345,
+      "pass": true,
+      "note": "d\u00b7C=0.03450, \u00b13.1e-05; paper 0.03"
+    },
+    {
+      "check": "D_mse random inputs d=1536 b=4",
+      "ours": 0.00951,
+      "paper_or_prediction": 0.00949,
+      "pass": true,
+      "note": "d\u00b7C=0.00949, \u00b11.2e-05; paper 0.009"
+    },
+    {
+      "check": "D_mse fixed input 'basis e1' b=1 (3000 quantizers)",
+      "ours": 0.35887,
+      "paper_or_prediction": 0.35839,
+      "pass": true,
+      "note": "\u00b17.9e-04"
+    },
+    {
+      "check": "D_mse fixed input 'basis e1' b=2 (3000 quantizers)",
+      "ours": 0.11407,
+      "paper_or_prediction": 0.11453,
+      "pass": true,
+      "note": "\u00b13.8e-04"
+    },
+    {
+      "check": "D_mse fixed input 'basis e1' b=3 (3000 quantizers)",
+      "ours": 0.03342,
+      "paper_or_prediction": 0.03339,
+      "pass": true,
+      "note": "\u00b11.6e-04"
+    },
+    {
+      "check": "D_mse fixed input 'basis e1' b=4 (3000 quantizers)",
+      "ours": 0.00911,
+      "paper_or_prediction": 0.00913,
+      "pass": true,
+      "note": "\u00b15.1e-05"
+    },
+    {
+      "check": "D_mse fixed input '2 outlier channels' b=1 (3000 quantizers)",
+      "ours": 0.35764,
+      "paper_or_prediction": 0.35839,
+      "pass": true,
+      "note": "\u00b17.8e-04"
+    },
+    {
+      "check": "D_mse fixed input '2 outlier channels' b=2 (3000 quantizers)",
+      "ours": 0.11426,
+      "paper_or_prediction": 0.11453,
+      "pass": true,
+      "note": "\u00b13.8e-04"
+    },
+    {
+      "check": "D_mse fixed input '2 outlier channels' b=3 (3000 quantizers)",
+      "ours": 0.03342,
+      "paper_or_prediction": 0.03339,
+      "pass": true,
+      "note": "\u00b11.6e-04"
+    },
+    {
+      "check": "D_mse fixed input '2 outlier channels' b=4 (3000 quantizers)",
+      "ours": 0.00911,
+      "paper_or_prediction": 0.00913,
+      "pass": true,
+      "note": "\u00b15.3e-05"
+    },
+    {
+      "check": "inner-product factor E<y,x\u0303>/<y,x> b=1 (d=64)",
+      "ours": 0.6424,
+      "paper_or_prediction": 0.6416,
+      "pass": true,
+      "note": "\u00b11.1e-03"
+    },
+    {
+      "check": "inner-product factor E<y,x\u0303>/<y,x> b=2 (d=64)",
+      "ours": 0.8869,
+      "paper_or_prediction": 0.8855,
+      "pass": true,
+      "note": "\u00b11.3e-03"
+    },
+    {
+      "check": "inner-product factor E<y,x\u0303>/<y,x> b=3 (d=64)",
+      "ours": 0.9681,
+      "paper_or_prediction": 0.9666,
+      "pass": true,
+      "note": "\u00b18.3e-04"
+    },
+    {
+      "check": "inner-product factor E<y,x\u0303>/<y,x> b=4 (d=64)",
+      "ours": 0.9906,
+      "paper_or_prediction": 0.9909,
+      "pass": true,
+      "note": "\u00b14.6e-04"
+    },
+    {
+      "check": "b=1 factor at d=4096 vs paper 2/\u03c0",
+      "ours": 0.6367,
+      "paper_or_prediction": 0.63662,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "check": "fp32 vs fp64: fraction of indices that differ (b=4)",
+      "ours": "3.9e-07",
+      "paper_or_prediction": "< 1e-4",
+      "pass": true,
+      "note": ""
+    }
+  ],
+  "data": {
+    "random_inputs": {
+      "d128_b1": 0.36122652976214886,
+      "d128_b2": 0.11612705434784294,
+      "d128_b3": 0.033922200659941885,
+      "d128_b4": 0.009306635369081051,
+      "d1536_b1": 0.3633839509859681,
+      "d1536_b2": 0.11744990609399975,
+      "d1536_b3": 0.0345524638555944,
+      "d1536_b4": 0.009513342230813578
+    },
+    "worst_case": {
+      "basis e1_b1": 0.3588671047240496,
+      "basis e1_b2": 0.11406684214497606,
+      "basis e1_b3": 0.03341703296266496,
+      "basis e1_b4": 0.009109145799186081,
+      "2 outlier channels_b1": 0.3576406714419524,
+      "2 outlier channels_b2": 0.11425633468975624,
+      "2 outlier channels_b3": 0.03341702832405766,
+      "2 outlier channels_b4": 0.00911067063935722
+    },
+    "single_instance_relative_sd_d128": {
+      "1": 0.081,
+      "2": 0.13,
+      "3": 0.176,
+      "4": 0.229
+    },
+    "timing_ms": {
+      "d128_n100000": {
+        "quant": 3.34,
+        "dequant": 3.04
+      },
+      "d1536_n100000": {
+        "quant": 139.57,
+        "dequant": 136.59
+      },
+      "d3072_n100000": {
+        "quant": 545.79,
+        "dequant": 509.64
+      }
+    },
+    "peak_memory_gb": 4.04
+  },
+  "figures": [
+    "/content/drive/MyDrive/turboquant_project/results/figures/stage2_theorem1.png",
+    "/content/drive/MyDrive/turboquant_project/results/figures/stage2_inner_product_bias.png"
+  ]
+}

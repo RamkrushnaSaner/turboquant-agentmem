@@ -1,0 +1,350 @@
+{
+  "stage": 4,
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "numpy": "2.4.6",
+    "scipy": "1.16.3",
+    "cuda_available": true,
+    "turboquant": "0.4.0-stage4",
+    "matmul_allow_tf32": false,
+    "gpu": "Tesla T4",
+    "gpu_memory_gb": 15.64,
+    "compute_capability": "7.5"
+  },
+  "device_used": "cuda",
+  "seconds": 99.6,
+  "all_pass": true,
+  "checks": [
+    {
+      "check": "unbiased E<y,x\u0303>  b=1, <y,x>=0.0  (2000 quantizers)",
+      "ours": -0.0,
+      "expected": 0.0,
+      "pass": true,
+      "note": "\u00b13.5e-03"
+    },
+    {
+      "check": "unbiased E<y,x\u0303>  b=1, <y,x>=0.5  (2000 quantizers)",
+      "ours": 0.5058,
+      "expected": 0.5,
+      "pass": true,
+      "note": "\u00b13.1e-03"
+    },
+    {
+      "check": "unbiased E<y,x\u0303>  b=1, <y,x>=0.9  (2000 quantizers)",
+      "ours": 0.9024,
+      "expected": 0.9,
+      "pass": true,
+      "note": "\u00b12.5e-03"
+    },
+    {
+      "check": "unbiased E<y,x\u0303>  b=2, <y,x>=0.0  (2000 quantizers)",
+      "ours": -0.0024,
+      "expected": 0.0,
+      "pass": true,
+      "note": "\u00b12.1e-03"
+    },
+    {
+      "check": "unbiased E<y,x\u0303>  b=2, <y,x>=0.5  (2000 quantizers)",
+      "ours": 0.4998,
+      "expected": 0.5,
+      "pass": true,
+      "note": "\u00b12.1e-03"
+    },
+    {
+      "check": "unbiased E<y,x\u0303>  b=2, <y,x>=0.9  (2000 quantizers)",
+      "ours": 0.8982,
+      "expected": 0.9,
+      "pass": true,
+      "note": "\u00b11.9e-03"
+    },
+    {
+      "check": "unbiased E<y,x\u0303>  b=3, <y,x>=0.0  (2000 quantizers)",
+      "ours": -0.0013,
+      "expected": 0.0,
+      "pass": true,
+      "note": "\u00b11.2e-03"
+    },
+    {
+      "check": "unbiased E<y,x\u0303>  b=3, <y,x>=0.5  (2000 quantizers)",
+      "ours": 0.5017,
+      "expected": 0.5,
+      "pass": true,
+      "note": "\u00b11.2e-03"
+    },
+    {
+      "check": "unbiased E<y,x\u0303>  b=3, <y,x>=0.9  (2000 quantizers)",
+      "ours": 0.8995,
+      "expected": 0.9,
+      "pass": true,
+      "note": "\u00b11.1e-03"
+    },
+    {
+      "check": "unbiased E<y,x\u0303>  b=4, <y,x>=0.0  (2000 quantizers)",
+      "ours": -0.0007,
+      "expected": 0.0,
+      "pass": true,
+      "note": "\u00b16.3e-04"
+    },
+    {
+      "check": "unbiased E<y,x\u0303>  b=4, <y,x>=0.5  (2000 quantizers)",
+      "ours": 0.4989,
+      "expected": 0.5,
+      "pass": true,
+      "note": "\u00b16.4e-04"
+    },
+    {
+      "check": "unbiased E<y,x\u0303>  b=4, <y,x>=0.9  (2000 quantizers)",
+      "ours": 0.9006,
+      "expected": 0.9,
+      "pass": true,
+      "note": "\u00b16.4e-04"
+    },
+    {
+      "check": "d\u00b7D_prod d=128 b=1 (30 quantizers)",
+      "ours": 1.546,
+      "expected": 1.563,
+      "pass": true,
+      "note": "\u00b17.9e-03; Thm2 \u2264 4.274, Thm3 \u2265 0.2500"
+    },
+    {
+      "check": "d\u00b7D_prod d=128 b=2 (30 quantizers)",
+      "ours": 0.5633,
+      "expected": 0.5641,
+      "pass": true,
+      "note": "\u00b12.5e-03; Thm2 \u2264 1.068, Thm3 \u2265 0.0625"
+    },
+    {
+      "check": "d\u00b7D_prod d=128 b=3 (30 quantizers)",
+      "ours": 0.1818,
+      "expected": 0.1813,
+      "pass": true,
+      "note": "\u00b18.8e-04; Thm2 \u2264 0.267, Thm3 \u2265 0.0156"
+    },
+    {
+      "check": "d\u00b7D_prod d=128 b=4 (30 quantizers)",
+      "ours": 0.0529,
+      "expected": 0.0531,
+      "pass": true,
+      "note": "\u00b13.1e-04; Thm2 \u2264 0.067, Thm3 \u2265 0.0039"
+    },
+    {
+      "check": "d\u00b7D_prod d=1536 b=1 (20 quantizers)",
+      "ours": 1.5662,
+      "expected": 1.5701,
+      "pass": true,
+      "note": "\u00b18.1e-03; Thm2 \u2264 4.274, Thm3 \u2265 0.2500; paper 1.57 = (\u03c0/2)\u00d7rounded D_mse (E5)"
+    },
+    {
+      "check": "d\u00b7D_prod d=1536 b=2 (20 quantizers)",
+      "ours": 0.5709,
+      "expected": 0.5702,
+      "pass": true,
+      "note": "\u00b13.4e-03; Thm2 \u2264 1.068, Thm3 \u2265 0.0625; paper 0.56 = (\u03c0/2)\u00d7rounded D_mse (E5)"
+    },
+    {
+      "check": "d\u00b7D_prod d=1536 b=3 (20 quantizers)",
+      "ours": 0.1854,
+      "expected": 0.1843,
+      "pass": true,
+      "note": "\u00b11.0e-03; Thm2 \u2264 0.267, Thm3 \u2265 0.0156; paper 0.18 = (\u03c0/2)\u00d7rounded D_mse (E5)"
+    },
+    {
+      "check": "d\u00b7D_prod d=1536 b=4 (20 quantizers)",
+      "ours": 0.0541,
+      "expected": 0.0542,
+      "pass": true,
+      "note": "\u00b13.6e-04; Thm2 \u2264 0.067, Thm3 \u2265 0.0039; paper 0.047 = (\u03c0/2)\u00d7rounded D_mse (E5)"
+    },
+    {
+      "check": "b=2, <y,x>=0.8: TurboQuant_prod mean",
+      "ours": 0.8022,
+      "expected": 0.8,
+      "pass": true,
+      "note": "\u00b11.9e-03"
+    },
+    {
+      "check": "b=2, <y,x>=0.8: TurboQuant_mse mean (biased, D1)",
+      "ours": 0.7079,
+      "expected": 0.7084,
+      "pass": true,
+      "note": "\u00b19.9e-04"
+    }
+  ],
+  "data": {
+    "d_prod": {
+      "d128_b1": {
+        "measured": 1.5459597910132035,
+        "se": 0.007918385640094602,
+        "d3": 1.5629838267948966
+      },
+      "d128_b2": {
+        "measured": 0.5632906544981714,
+        "se": 0.0024839342088779606,
+        "d3": 0.5640630352074647
+      },
+      "d128_b3": {
+        "measured": 0.18181152012148255,
+        "se": 0.0008777214916680619,
+        "d3": 0.18130623374715732
+      },
+      "d128_b4": {
+        "measured": 0.05287337946469723,
+        "se": 0.00031160164729801364,
+        "d3": 0.05308819267808271
+      },
+      "d1536_b1": {
+        "measured": 1.5661900719678663,
+        "se": 0.00811487240900746,
+        "d3": 1.5701452851282298
+      },
+      "d1536_b2": {
+        "measured": 0.5708594424789574,
+        "se": 0.0034364885962219305,
+        "d3": 0.5702343122663595
+      },
+      "d1536_b3": {
+        "measured": 0.18539976176862394,
+        "se": 0.0010159825629566194,
+        "d3": 0.18426924582578097
+      },
+      "d1536_b4": {
+        "measured": 0.05408913193581492,
+        "se": 0.0003592488082241135,
+        "d3": 0.05416847085419833
+      }
+    },
+    "o2_crossover": {
+      "d128_b2": {
+        "0.0": {
+          "prod": 0.5622267127037048,
+          "mse": 0.10153479874134064
+        },
+        "0.3": {
+          "prod": 0.5541679859161377,
+          "mse": 0.2604947090148926
+        },
+        "0.6": {
+          "prod": 0.5231744050979614,
+          "mse": 0.7377808094024658
+        },
+        "0.9": {
+          "prod": 0.46730583906173706,
+          "mse": 1.533508539199829
+        }
+      },
+      "d128_b3": {
+        "0.0": {
+          "prod": 0.18247905373573303,
+          "mse": 0.03256605565547943
+        },
+        "0.3": {
+          "prod": 0.18004296720027924,
+          "mse": 0.049281585961580276
+        },
+        "0.6": {
+          "prod": 0.17531274259090424,
+          "mse": 0.10053257644176483
+        },
+        "0.9": {
+          "prod": 0.16902194917201996,
+          "mse": 0.18663328886032104
+        }
+      },
+      "d128_b4": {
+        "0.0": {
+          "prod": 0.052868347615003586,
+          "mse": 0.009001918137073517
+        },
+        "0.3": {
+          "prod": 0.0526338592171669,
+          "mse": 0.011399475857615471
+        },
+        "0.6": {
+          "prod": 0.052334751933813095,
+          "mse": 0.0186312273144722
+        },
+        "0.9": {
+          "prod": 0.05208607763051987,
+          "mse": 0.03070828691124916
+        }
+      },
+      "d1536_b2": {
+        "0.0": {
+          "prod": 0.5808237791061401,
+          "mse": 0.10173945128917694
+        },
+        "0.3": {
+          "prod": 0.5758443921804428,
+          "mse": 2.0014867186546326
+        },
+        "0.6": {
+          "prod": 0.5454241186380386,
+          "mse": 7.695561647415161
+        },
+        "0.9": {
+          "prod": 0.4851570725440979,
+          "mse": 17.18248987197876
+        }
+      },
+      "d1536_b3": {
+        "0.0": {
+          "prod": 0.18298345059156418,
+          "mse": 0.033494872972369194
+        },
+        "0.3": {
+          "prod": 0.18146581202745438,
+          "mse": 0.2037370651960373
+        },
+        "0.6": {
+          "prod": 0.17825239151716232,
+          "mse": 0.7092946618795395
+        },
+        "0.9": {
+          "prod": 0.17372428625822067,
+          "mse": 1.5486969351768494
+        }
+      },
+      "d1536_b4": {
+        "0.0": {
+          "prod": 0.053409816697239876,
+          "mse": 0.009680529590696096
+        },
+        "0.3": {
+          "prod": 0.05366968363523483,
+          "mse": 0.0236864872276783
+        },
+        "0.6": {
+          "prod": 0.05439779721200466,
+          "mse": 0.0657643061131239
+        },
+        "0.9": {
+          "prod": 0.05557956174015999,
+          "mse": 0.13593097776174545
+        }
+      }
+    },
+    "timing_ms": {
+      "d128_n100000": {
+        "quant": 9.35,
+        "dequant": 5.19,
+        "scores_64_queries": 3.63
+      },
+      "d1536_n100000": {
+        "quant": 384.09,
+        "dequant": 252.03,
+        "scores_64_queries": 30.87
+      },
+      "d3072_n100000": {
+        "quant": 1473.3,
+        "dequant": 966.96,
+        "scores_64_queries": 62.16
+      }
+    },
+    "peak_memory_gb": 6.08
+  },
+  "figures": [
+    "/content/drive/MyDrive/turboquant_project/results/figures/stage4_fig2_analogue.png",
+    "/content/drive/MyDrive/turboquant_project/results/figures/stage4_fig3_analogue.png"
+  ]
+}

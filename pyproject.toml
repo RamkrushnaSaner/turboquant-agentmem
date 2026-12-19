@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "turboquant-agentmem"
+version = "0.9.0"
+description = "Independent, test-verified implementation of TurboQuant (arXiv:2504.19874) and research on compressed long-term memory for AI agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Ramkrushna Saner" }]
+keywords = ["vector quantization", "TurboQuant", "KV cache", "nearest neighbour search", "agent memory"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Intended Audience :: Science/Research",
+]
+dependencies = ["torch>=2.4", "numpy>=1.26", "scipy>=1.11"]
+
+[project.optional-dependencies]
+experiments = [
+    "transformers==5.25.0", "accelerate", "faiss-cpu>=1.13.1", "pyarrow", "matplotlib", "h5py",
+    "huggingface_hub", "rouge-score==0.1.2", "rouge==1.0.1", "fuzzywuzzy==0.18.0", "jieba==0.42.1",
+]
+dev = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/RamkrushnaSaner/turboquant-agentmem"
+Paper = "https://arxiv.org/abs/2504.19874"
+
+[tool.setuptools.packages.find]
+include = ["turboquant*", "experiments*"]
+
+[tool.setuptools.package-data]
+experiments = ["longbench_official/*.json", "longbench_official/LICENSE", "longbench_official/NOTICE.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::scipy.integrate.IntegrationWarning"]

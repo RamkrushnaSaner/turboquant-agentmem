@@ -1,0 +1,16 @@
+# Exact versions used by the GitHub test run (CPU). torch is installed from PyTorch's CPU index in the workflow.
+numpy==2.5.3
+scipy==1.18.1
+transformers==5.25.0
+tokenizers==0.23.3
+huggingface_hub==2.5.0
+accelerate
+faiss-cpu==1.16.0
+pyarrow==26.0.1
+matplotlib==3.11.2
+h5py==3.16.0
+rouge-score==0.1.2
+rouge==1.0.1
+fuzzywuzzy==0.18.0
+jieba==0.42.1
+pytest==9.1.1

@@ -1,0 +1,500 @@
+{
+ "corpus": {
+  "version": "a3-corpus-1",
+  "split": "xml",
+  "seed": 20261211,
+  "n_queries_target": 1500,
+  "revisions": {
+   "trajectories": "08e109b4a59eaeebf80e4675cd125d42e7ac99a4",
+   "tasks": "ea6d7173829c7ec8fa16c22055699ff2e9188091"
+  },
+  "counts": {
+   "rows": 26076,
+   "conversations": 23821,
+   "steps": 721566,
+   "parse_failures": 0,
+   "copies_removed": 2255,
+   "attempts_in_tasks": 22393,
+   "attempts_not_in_tasks": 1428,
+   "tasks": 12389,
+   "groups": 12250,
+   "groups_with_several_tasks": 25,
+   "held_out_tasks": 1502,
+   "questions": 1500,
+   "memory_rows": 617892,
+   "memory_attempts": 19708,
+   "memory_tasks": 10887,
+   "memory_repos": 128,
+   "memory_rows_solved": 214907
+  },
+  "expected": {
+   "conversations": 23821,
+   "steps": 721566
+  },
+  "split_integrity": {
+   "no_task_on_both_sides": true,
+   "no_group_on_both_sides": true,
+   "one_question_per_group": true,
+   "questions_held_out": true,
+   "seeded_redraw_identical": true
+  },
+  "labels": {
+   "L1": {
+    "coverage": 0.8633333333333333,
+    "median_per_question": 31.5,
+    "p90_per_question": 171.0,
+    "total": 99159
+   },
+   "L2": {
+    "coverage": 0.868,
+    "median_per_question": 152.0,
+    "p90_per_question": 533.4000000000046,
+    "total": 341668
+   },
+   "L3": {
+    "coverage": 0.946,
+    "median_per_question": 91.5,
+    "p90_per_question": 533.5000000000007,
+    "total": 327821
+   }
+  },
+  "label_check": {
+   "questions_recomputed": 200,
+   "mismatches": [],
+   "n_mismatch": 0
+  },
+  "memory_chars": {
+   "p50": 1170.0,
+   "p90": 2849.0,
+   "p99": 6798.0,
+   "max": 75631
+  },
+  "query_chars": {
+   "p50": 1336.5,
+   "p99": 3153.8799999999983
+  },
+  "identical_memory_texts": 66675,
+  "memory_sha": "f84413e9f42033e3",
+  "queries_sha": "963df51748de09bc",
+  "parse_errors": {
+   "data/xml-00000-of-00008.parquet": {},
+   "data/xml-00001-of-00008.parquet": {},
+   "data/xml-00002-of-00008.parquet": {},
+   "data/xml-00003-of-00008.parquet": {},
+   "data/xml-00004-of-00008.parquet": {},
+   "data/xml-00005-of-00008.parquet": {},
+   "data/xml-00006-of-00008.parquet": {},
+   "data/xml-00007-of-00008.parquet": {}
+  },
+  "data_sha": {
+   "traj/data/xml-00000-of-00008.parquet": "094264cf8d9803a669b8d663b52bb8f2be3feab4b160e82ec5f6deea725de6b3",
+   "traj/data/xml-00001-of-00008.parquet": "e5232aa06727b748f111a47382e85364b710aa02485962e12d4795a26e46be2c",
+   "traj/data/xml-00002-of-00008.parquet": "74d7f8f34f27204ed849182e1c8be796cd760291d697acad4e4bc820b7a00732",
+   "traj/data/xml-00003-of-00008.parquet": "f7e4fd065ee320493cc9b9ee89997955bd1e61826c888dfa1b56dce463b5b2af",
+   "traj/data/xml-00004-of-00008.parquet": "38ffb17191935937e74ea34ecec686f7d7d407d5a273554a6d53a693a2fb118d",
+   "traj/data/xml-00005-of-00008.parquet": "f94b7e7a6869b0c92b5e9181919dc7f376fb12d4a085aa7c2680a4f676038a7c",
+   "traj/data/xml-00006-of-00008.parquet": "6006adc2b0dcc0d76e22d51a58dd1970fe4d1ee2c93434c4f7db1009aa9d25ff",
+   "traj/data/xml-00007-of-00008.parquet": "bb3abe6b680abc935d78686549392c31ecb851304e26897c84f23935de7ca80e",
+   "tasks/data/train-00000-of-00011.parquet": "c9078e71de617fcb1c6e2719b79f09890e93c3e88a61c5ee9cd7bb79850d714d",
+   "tasks/data/train-00001-of-00011.parquet": "3e8af6d9125bfbc5835386e8f992f054de6cda6f57bf0cb7ac3a038f0e11502e",
+   "tasks/data/train-00002-of-00011.parquet": "e17367bdd0fc87fe3bede13f64f0f74c79d71a61a90ff4b444b201ab21d50f5a",
+   "tasks/data/train-00003-of-00011.parquet": "dc8d53b2452eb970fde590546a11f830afee293a7cb8a908ca2c6b93d9a445b4",
+   "tasks/data/train-00004-of-00011.parquet": "b6e9c84aaf149e11a417bb25e66ffccf6f793596bbd6f706fb2ae5a88fd7b360",
+   "tasks/data/train-00005-of-00011.parquet": "e9e3025562ae112f6fb80d53c83971e8d418b271641481ca8715881c9cb274f1",
+   "tasks/data/train-00006-of-00011.parquet": "78dba1970cbd3c466466043e83ed1d0505b45e0e3f1cad0234d40cbbce6fedbd",
+   "tasks/data/train-00007-of-00011.parquet": "27aa219993d814884296b4798a19bbf8ddbf636e3c0b47578cbaa1fb780a74c2",
+   "tasks/data/train-00008-of-00011.parquet": "e3cd42eae5ba5e0543341cf1a4a3f5ea1b0647408883709c6ee5725d20b3ae73",
+   "tasks/data/train-00009-of-00011.parquet": "74dcce80661ef5bbb700709f05e1b23f5934fbd9fece160201c6aa0a86aa9d61",
+   "tasks/data/train-00010-of-00011.parquet": "360c6b5b058dd7404c874d5691482a9be86a77e889008a71a51f55eaee6d3086"
+  },
+  "a1_sha": {
+   "traj/data/xml-00000-of-00008.parquet": "094264cf8d9803a669b8d663b52bb8f2be3feab4b160e82ec5f6deea725de6b3",
+   "traj/data/xml-00001-of-00008.parquet": "e5232aa06727b748f111a47382e85364b710aa02485962e12d4795a26e46be2c",
+   "traj/data/xml-00002-of-00008.parquet": "74d7f8f34f27204ed849182e1c8be796cd760291d697acad4e4bc820b7a00732",
+   "traj/data/xml-00003-of-00008.parquet": "f7e4fd065ee320493cc9b9ee89997955bd1e61826c888dfa1b56dce463b5b2af",
+   "traj/data/xml-00004-of-00008.parquet": "38ffb17191935937e74ea34ecec686f7d7d407d5a273554a6d53a693a2fb118d",
+   "traj/data/xml-00005-of-00008.parquet": "f94b7e7a6869b0c92b5e9181919dc7f376fb12d4a085aa7c2680a4f676038a7c",
+   "traj/data/xml-00006-of-00008.parquet": "6006adc2b0dcc0d76e22d51a58dd1970fe4d1ee2c93434c4f7db1009aa9d25ff",
+   "traj/data/xml-00007-of-00008.parquet": "bb3abe6b680abc935d78686549392c31ecb851304e26897c84f23935de7ca80e",
+   "tasks/data/train-00000-of-00011.parquet": "c9078e71de617fcb1c6e2719b79f09890e93c3e88a61c5ee9cd7bb79850d714d",
+   "tasks/data/train-00001-of-00011.parquet": "3e8af6d9125bfbc5835386e8f992f054de6cda6f57bf0cb7ac3a038f0e11502e",
+   "tasks/data/train-00002-of-00011.parquet": "e17367bdd0fc87fe3bede13f64f0f74c79d71a61a90ff4b444b201ab21d50f5a",
+   "tasks/data/train-00003-of-00011.parquet": "dc8d53b2452eb970fde590546a11f830afee293a7cb8a908ca2c6b93d9a445b4",
+   "tasks/data/train-00004-of-00011.parquet": "b6e9c84aaf149e11a417bb25e66ffccf6f793596bbd6f706fb2ae5a88fd7b360",
+   "tasks/data/train-00005-of-00011.parquet": "e9e3025562ae112f6fb80d53c83971e8d418b271641481ca8715881c9cb274f1",
+   "tasks/data/train-00006-of-00011.parquet": "78dba1970cbd3c466466043e83ed1d0505b45e0e3f1cad0234d40cbbce6fedbd",
+   "tasks/data/train-00007-of-00011.parquet": "27aa219993d814884296b4798a19bbf8ddbf636e3c0b47578cbaa1fb780a74c2",
+   "tasks/data/train-00008-of-00011.parquet": "e3cd42eae5ba5e0543341cf1a4a3f5ea1b0647408883709c6ee5725d20b3ae73",
+   "tasks/data/train-00009-of-00011.parquet": "74dcce80661ef5bbb700709f05e1b23f5934fbd9fece160201c6aa0a86aa9d61",
+   "tasks/data/train-00010-of-00011.parquet": "360c6b5b058dd7404c874d5691482a9be86a77e889008a71a51f55eaee6d3086"
+  },
+  "seconds": 89.0
+ },
+ "models": {
+  "qwen3-0.6b": {
+   "fingerprint": "5373c43f27f6a4635c5a1eb834eb31a5",
+   "spec": {
+    "key": "qwen3-0.6b",
+    "repo": "Qwen/Qwen3-Embedding-0.6B",
+    "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "pooling": "last",
+    "padding_side": "left",
+    "dim": 1024,
+    "query_prefix": "Instruct: Given a bug report for a software repository, retrieve past agent steps that help fix it\nQuery:",
+    "doc_prefix": "",
+    "max_tokens": 2048
+   },
+   "reference": {
+    "n": 48,
+    "finite": true,
+    "mean": 0.9999999999926666,
+    "min": 0.9999999999683928,
+    "p01": 0.9999999999728783,
+    "pass": true,
+    "appends_eos": true,
+    "truncated_in_sample": 4,
+    "sentence_transformers": {
+     "available": true,
+     "n": 48,
+     "finite": true,
+     "mean": 0.999999999993415,
+     "min": 0.9999999999679083,
+     "p01": 0.9999999999734743
+    }
+   },
+   "precision": {
+    "precision": "fp16",
+    "reason": "fp16 agrees with float32",
+    "tried": {
+     "fp16": {
+      "n": 2000,
+      "finite": true,
+      "mean": 0.9999977764909944,
+      "min": 0.9999781725108652,
+      "p01": 0.9999954523784444,
+      "pass": true
+     }
+    },
+    "seconds": 417.7,
+    "gpu": "Tesla T4",
+    "n_texts": 2000
+   },
+   "runs": [
+    {
+     "when": "2026-12-16 09:15",
+     "gpu": "Tesla T4",
+     "queries": {
+      "shards_new": 0
+     },
+     "memory": {
+      "shards_new": 51,
+      "seconds": 2228.8,
+      "tokens": 24977974,
+      "fallback_rows": 0,
+      "oom_events": 0
+     }
+    },
+    {
+     "when": "2026-12-17 07:49",
+     "gpu": "Tesla T4",
+     "queries": {
+      "shards_new": 0
+     },
+     "memory": {
+      "shards_new": 0
+     }
+    }
+   ],
+   "final": {
+    "memory": {
+     "finite": true,
+     "max_norm_deviation": 9.08970832824707e-05,
+     "rho": 0.30910944404777857,
+     "rows": 617892.0,
+     "seconds": 23860.05,
+     "chars": 862805924.0,
+     "tokens": 227432411.0,
+     "truncated": 2220.0,
+     "fallback_rows": 0.0,
+     "oom_events": 0.0,
+     "precisions": [
+      "fp16"
+     ],
+     "rows_expected": 617892,
+     "rows_stored": 617892
+    },
+    "queries": {
+     "finite": true,
+     "max_norm_deviation": 4.6133995056152344e-05,
+     "rho": 0.3125856210740571,
+     "rows": 1500.0,
+     "seconds": 52.47,
+     "chars": 2116456.0,
+     "tokens": 520257.0,
+     "truncated": 3.0,
+     "fallback_rows": 0.0,
+     "oom_events": 0.0,
+     "precisions": [
+      "fp16"
+     ],
+     "rows_expected": 1500,
+     "rows_stored": 1500
+    },
+    "repeat": {
+     "n": 250,
+     "finite": true,
+     "mean": 0.9999969943273392,
+     "min": 0.9999888532912122,
+     "p01": 0.9999939939058802,
+     "gpu": "Tesla T4",
+     "min_needed": 0.9999
+    },
+    "signal": {
+     "questions": 1295,
+     "relevant_mean": 0.5407062633617504,
+     "random_same_repo_mean": 0.3862758322342022,
+     "share_relevant_closer": 0.962934362934363
+    },
+    "seconds": 112.4
+   }
+  },
+  "gte-modernbert": {
+   "fingerprint": "ed8aaddedffa5a099babd67e8994e813",
+   "spec": {
+    "key": "gte-modernbert",
+    "repo": "Alibaba-NLP/gte-modernbert-base",
+    "revision": "e7f32e3c00f91d699e8c43b53106206bcc72bb22",
+    "pooling": "cls",
+    "padding_side": "right",
+    "dim": 768,
+    "query_prefix": "",
+    "doc_prefix": "",
+    "max_tokens": 2048
+   },
+   "reference": {
+    "n": 48,
+    "finite": true,
+    "mean": 0.9999999999987415,
+    "min": 0.99999999999336,
+    "p01": 0.9999999999946017,
+    "pass": true,
+    "appends_eos": false,
+    "truncated_in_sample": 4,
+    "sentence_transformers": {
+     "available": true,
+     "n": 48,
+     "finite": true,
+     "mean": 0.999999999999193,
+     "min": 0.9999999999978173,
+     "p01": 0.9999999999980826
+    }
+   },
+   "precision": {
+    "precision": "fp16",
+    "reason": "fp16 agrees with float32",
+    "tried": {
+     "fp16": {
+      "n": 2000,
+      "finite": true,
+      "mean": 0.9999989341622977,
+      "min": 0.9999882693809476,
+      "p01": 0.9999970616571957,
+      "pass": true
+     }
+    },
+    "seconds": 141.2,
+    "gpu": "Tesla T4",
+    "n_texts": 2000
+   },
+   "runs": [
+    {
+     "when": "2026-12-17 09:18",
+     "gpu": "Tesla T4",
+     "queries": {
+      "shards_new": 0
+     },
+     "memory": {
+      "shards_new": 128,
+      "seconds": 5293.2,
+      "tokens": 158972149,
+      "fallback_rows": 0,
+      "oom_events": 0
+     }
+    }
+   ],
+   "final": {
+    "memory": {
+     "finite": true,
+     "max_norm_deviation": 0.0001417398452758789,
+     "rho": 0.5293920836142235,
+     "rows": 617892.0,
+     "seconds": 9198.16,
+     "chars": 862805924.0,
+     "tokens": 261228784.0,
+     "truncated": 4799.0,
+     "fallback_rows": 0.0,
+     "oom_events": 0.0,
+     "precisions": [
+      "fp16"
+     ],
+     "rows_expected": 617892,
+     "rows_stored": 617892
+    },
+    "queries": {
+     "finite": true,
+     "max_norm_deviation": 0.00011551380157470703,
+     "rho": 0.47280599249863864,
+     "rows": 1500.0,
+     "seconds": 17.33,
+     "chars": 2116456.0,
+     "tokens": 554640.0,
+     "truncated": 5.0,
+     "fallback_rows": 0.0,
+     "oom_events": 0.0,
+     "precisions": [
+      "fp16"
+     ],
+     "rows_expected": 1500,
+     "rows_stored": 1500
+    },
+    "repeat": {
+     "n": 250,
+     "finite": true,
+     "mean": 0.9999999807532803,
+     "min": 0.9999999700049661,
+     "p01": 0.999999972607861,
+     "gpu": "Tesla T4",
+     "min_needed": 0.9999
+    },
+    "signal": {
+     "questions": 1295,
+     "relevant_mean": 0.6658323032055122,
+     "random_same_repo_mean": 0.5589153907013676,
+     "share_relevant_closer": 0.9776061776061776
+    },
+    "seconds": 39.9
+   }
+  }
+ },
+ "checks": [
+  {
+   "check": "data files identical to those audited in A1b",
+   "pass": true,
+   "detail": "19 / 19 files identical"
+  },
+  {
+   "check": "conversations and steps as counted in A1b",
+   "pass": true,
+   "detail": "23,821 conversations, 721,566 steps (A1b: 23821, 721566)"
+  },
+  {
+   "check": "every conversation parses",
+   "pass": true,
+   "detail": "0 failures"
+  },
+  {
+   "check": "questions drawn: 1500",
+   "pass": true,
+   "detail": "1500 questions, 1502 tasks held out"
+  },
+  {
+   "check": "split integrity (no task or group on both sides; one question per group; seeded redraw identical)",
+   "pass": true,
+   "detail": "no_task_on_both_sides=True, no_group_on_both_sides=True, one_question_per_group=True, questions_held_out=True, seeded_redraw_identical=True"
+  },
+  {
+   "check": "labels recomputed row by row agree",
+   "pass": true,
+   "detail": "200 questions \u00d7 3 labels, 0 mismatches"
+  },
+  {
+   "check": "label sanity: \u2265 60 % of questions have a relevant memory (L1)",
+   "pass": true,
+   "detail": "coverage 0.863"
+  },
+  {
+   "check": "qwen3-0.6b: batched pipeline = model card's code (float32, min cosine \u2265 0.9999)",
+   "pass": true,
+   "detail": "min 1.0000000 over 48 texts"
+  },
+  {
+   "check": "qwen3-0.6b: precision fp16 agrees with float32",
+   "pass": true,
+   "detail": "fp16 agrees with float32 (fp16: mean 0.999998, min 0.999978)"
+  },
+  {
+   "check": "qwen3-0.6b: every memory and question embedded exactly once",
+   "pass": true,
+   "detail": "memories 617,892 / 617,892, questions 1,500 / 1,500"
+  },
+  {
+   "check": "qwen3-0.6b: all vectors finite, |norm \u2212 1| \u2264 1e-3",
+   "pass": true,
+   "detail": "largest deviation 9.1e-05"
+  },
+  {
+   "check": "qwen3-0.6b: one precision for all shards",
+   "pass": true,
+   "detail": "memories ['fp16'], questions ['fp16']"
+  },
+  {
+   "check": "qwen3-0.6b: re-embedding 250 texts gives the same vectors (min cosine \u2265 0.9999)",
+   "pass": true,
+   "detail": "min 0.999989 (on Tesla T4)"
+  },
+  {
+   "check": "qwen3-0.6b: rows recomputed in float32 after overflow \u2264 0.1 %",
+   "pass": true,
+   "detail": "0 rows (0.000 %)"
+  },
+  {
+   "check": "gte-modernbert: batched pipeline = model card's code (float32, min cosine \u2265 0.9999)",
+   "pass": true,
+   "detail": "min 1.0000000 over 48 texts"
+  },
+  {
+   "check": "gte-modernbert: precision fp16 agrees with float32",
+   "pass": true,
+   "detail": "fp16 agrees with float32 (fp16: mean 0.999999, min 0.999988)"
+  },
+  {
+   "check": "gte-modernbert: every memory and question embedded exactly once",
+   "pass": true,
+   "detail": "memories 617,892 / 617,892, questions 1,500 / 1,500"
+  },
+  {
+   "check": "gte-modernbert: all vectors finite, |norm \u2212 1| \u2264 1e-3",
+   "pass": true,
+   "detail": "largest deviation 1.4e-04"
+  },
+  {
+   "check": "gte-modernbert: one precision for all shards",
+   "pass": true,
+   "detail": "memories ['fp16'], questions ['fp16']"
+  },
+  {
+   "check": "gte-modernbert: re-embedding 250 texts gives the same vectors (min cosine \u2265 0.9999)",
+   "pass": true,
+   "detail": "min 1.000000 (on Tesla T4)"
+  },
+  {
+   "check": "gte-modernbert: rows recomputed in float32 after overflow \u2264 0.1 %",
+   "pass": true,
+   "detail": "0 rows (0.000 %)"
+  }
+ ],
+ "all_pass": true,
+ "synthetic": false,
+ "version": "d7d3d6c7f332b7ab",
+ "device": {
+  "device": "cuda",
+  "name": "Tesla T4",
+  "memory_gb": 15.6,
+  "bf16_native": false,
+  "capability": "7.5"
+ },
+ "seconds": 5422.2,
+ "figures": [
+  "results/figures/a3_overview.png"
+ ]
+}
