@@ -121,9 +121,8 @@ def test_rule_cases_and_options():
     assert R.choose_format(n, d, R.fp16_bytes(n, d))["format"] == "fp16"
     just = R.tq_bytes(n, d, 2)
     assert R.choose_format(n, d, just)["format"] == "tq2" and R.choose_format(n, d, just - 1)["format"] == "tq1"
-    m = R.choose_format(n, d, just, matryoshka=True, matryoshka_depth=40)
-    assert m["format"] == "tq4@512" and m["recheck"] == 40 and m["ram_used"] <= just
-    assert R.choose_format(n, d, R.tq_bytes(n, d, 3), matryoshka=True)["format"] == "tq3"     # only replaces 2 bits
+    assert R.choose_format(n, d, just)["recheck"] == 40 and R.choose_format(n, d, just)["ram_used"] <= just
+    assert R.RECHECK_DEPTH == {1: 80, 2: 40, 3: 20, 4: 10}                            # A5's measured k(b)
     assert R.choose_format(n, d, just, disk_copy=False)["recheck"] == 0
     assert R.choose_format(n, d, just, depths={1: 5, 2: 7, 3: 9, 4: 11})["recheck"] == 7
     tiny = R.choose_format(n, d, 1000)

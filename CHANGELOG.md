@@ -5,6 +5,9 @@
   the mean-removal prediction (§13) supported; extras X1 and X2. `results/a4/`, `docs/RESULTS.md`.
 * AgentMem A5 built (2026-12-19): deployment rule `experiments/agentmem_rule.py`, stage `experiments/stage_a5.py`
   (re-analysis of A4, re-check depth sweep, diagnostic), tests, notebook; protocol §16 fixed first.
+* AgentMem A5 results (2026-12-21): re-check depths k(b) = 80 / 40 / 20 / 10 for 1–4 bits; the rule matches choosing
+  in hindsight (held-out regret ≤ 0.01) in 11 of 12 cells; Matryoshka option dropped. `RECHECK_DEPTH` set from the run.
+  Phase 1 conclusions: `docs/AGENTMEM_P1_CONCLUSIONS.md`. `results/a5/`.
 
 ## 0.9.0 — 2026-12-19 (first public release)
 * Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), exact bit-packed storage, vector-search index,

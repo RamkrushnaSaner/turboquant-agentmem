@@ -23,6 +23,7 @@ results/a1/partials/
 results/a3/corpus/
 results/a3/emb/
 results/a4/*/units/
+results/a5/*/units/
 *.parquet
 *.safetensors
 

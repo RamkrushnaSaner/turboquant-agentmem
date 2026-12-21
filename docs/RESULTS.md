@@ -396,3 +396,40 @@ CPU, one thread as measured, batch 1: exact NumPy 183 ms, FAISS SQ8 92 ms, FAISS
 
 Limits: one task family (Python repository bug fixing, SWE-smith), retrieval only (not the agent's success), two
 embedding models, the L1 label (L2 / L3 agree in direction).
+
+## AgentMem A5 — the deployment rule (2026-12-21, Tesla T4, code 8d199faf, exploratory: protocol §16)
+**All 12 checks pass.** A4's report and code are version bc0476cb; A4's tables rebuilt from its saved units equal its
+report (largest difference 0); re-checking from precomputed scores equals A4's re-check; **the sweep reproduces A4**
+(41 comparisons, 100 % of answers identical); Recall@5 never falls as the re-check depth grows. The 29 sweep units took
+392 s. An independent re-analysis of `results/a5/per_question.npz`, with code written separately from the stage,
+reproduces every point estimate (largest difference 2e-8), the depths and the rule's picks. Its intervals differ by at
+most 0.0014 (0.011 on the 94 fragile questions), as expected from another bootstrap seed.
+
+**Re-check depth k(b)**, the smallest k with Recall@5 ≥ 0.99 on both models: **1 bit 80, 2 bits 40, 3 bits 20,
+4 bits 10** (Recall@5 at k(b), Qwen3 / gte: 0.9995 / 0.9939, 0.9997 / 0.9935, 0.9994 / 0.9941, 0.9979 / 0.9902). With
+re-check at k(b), every width gives exact search's Hit@5 within 0.0021.
+
+**The rule** (fp16 if everything fits; else the widest TurboQuant that keeps every memory, re-checked at k(b); else
+1 bit on what fits). Its pick at A4's budgets, both models: 1/32 1 bit (keeps 86.8 % / 85.6 %), 1/16 1 bit, ⅛ 3 bits,
+¼ and ½ 4 bits, 1 fp16. Its Hit@5 (within the repository, L1):
+* vs 8-bit at 1/32, 1/16 and ⅛: +0.158, +0.112, +0.054 on Qwen3 and +0.158, +0.089, +0.043 on gte (all intervals above
+  0); ties from ¼ up;
+* vs fp16 at 1/32 to ¼: +0.045 to +0.219 (all intervals above 0); within 0.003 at ½ and 1;
+* **held-out regret** against the best A4 format chosen on the other half of the questions: ≤ 0.01 in 11 of 12 cells
+  (−0.006 to +0.004); the exception is Qwen3 at 1/32, +0.017 [+0.001, +0.030], where binary codes keep more memories
+  than 1-bit TurboQuant.
+* At 1/16 of the fp32 RAM, the rule matches exact search over all memories: 0.4394 vs 0.4394 (Qwen3), 0.4206 vs 0.4208
+  (gte).
+
+**Exact vs compressed at budget 1: no difference shown on either model** (§16's reading). Qwen3: 1 and 2 bits are below
+exact (−0.012 [−0.024, −0.001], −0.012 [−0.022, −0.003]), 3 and 4 bits not different; gte: only 4 bits differs (+0.011
+[+0.002, +0.021]). A4's apparent gte advantage of compressed search does not hold up.
+
+**Diagnostic (distinct attempts in the top 5): not supported** (both intervals above 0 for 1 of 4 widths on gte, 0 on
+Qwen3; 3 needed). Exact search's top 5 comes from ≤ 2 attempts for 34.4 % (Qwen3) / 23.2 % (gte) of the bug reports;
+on gte, compressed search spreads it more (1 bit: +0.102 attempts [+0.070, +0.135]).
+
+**Matryoshka option dropped:** 512 dims × 4 bits − 1,024 × 2 bits, both re-checked at 40: +0.0005 [+0.0000, +0.0015].
+
+Conclusions of Phase 1 and the Phase 2 brief: [`AGENTMEM_P1_CONCLUSIONS.md`](AGENTMEM_P1_CONCLUSIONS.md). After the run,
+`agentmem_rule.RECHECK_DEPTH` was set to the measured k(b) and the dropped option removed.

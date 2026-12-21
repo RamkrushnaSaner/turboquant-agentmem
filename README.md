@@ -39,7 +39,7 @@ Measured on Colab GPUs. Every number comes from a report in [`results/`](results
 | A2 | Phase 1 protocol | **pre-registered**: [`docs/AGENTMEM_P1_PROTOCOL.md`](docs/AGENTMEM_P1_PROTOCOL.md) |
 | A3 | 617,892 agent-step memories, 1,500 held-out bug reports, labels, and embeddings from two models | 22 / 22 checks pass |
 | A4 | Equal-budget experiment: 20 formats × 6 budgets × 2 embedding models | **P1-G met**: at ⅛ of the fp32 memory, TurboQuant 3-bit (keeps every memory) finds a useful past fix for 43.2 % of bug reports vs 38.5 % (8-bit) and 32.8 % (fp16); the second model agrees. Usefulness hardly depends on precision; search speed is the open gap (G2 not met) |
-| A5 | Deployment rule: which format, bit width and re-check depth for a given RAM budget | **built** — to run; rule and checks fixed in protocol §16 before any A5 number |
+| A5 | Deployment rule: which format, bit width and re-check depth for a given RAM budget | **keep every memory compressed, re-check from disk**: at 1/16 of the fp32 RAM, 1-bit TurboQuant with the top 80 re-checked matches exact search over all memories (0.4394 vs 0.4394; fp16 0.258, 8-bit 0.328). [Phase 1 conclusions](docs/AGENTMEM_P1_CONCLUSIONS.md) |
 
 ## Quick start
 ```bash
@@ -84,6 +84,7 @@ Requirements:
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | stages, verification gates and status |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | what each experiment showed, including the mismatches |
 | [`docs/AGENTMEM_P1_PROTOCOL.md`](docs/AGENTMEM_P1_PROTOCOL.md) | AgentMem Phase 1: hypotheses, data, labels, formats, budgets, metrics and criteria, fixed before running; dated clarifications and deviations |
+| [`docs/AGENTMEM_P1_CONCLUSIONS.md`](docs/AGENTMEM_P1_CONCLUSIONS.md) | AgentMem Phase 1: what it shows, the deployment rule, what it does not show, the Phase 2 brief |
 
 ## Pre-registration
 The AgentMem Phase 1 protocol was written before any compressed result existed. The first commit (`23705be`, pushed
