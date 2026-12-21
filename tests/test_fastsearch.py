@@ -28,12 +28,21 @@ requires_kernels = pytest.mark.skipif(not KERNELS_OK, reason="needs Triton (GPU,
 DEV = "cuda" if CUDA else "cpu"
 
 
-def index_of(n=500, d=64, b=2, seed=0, device="cpu"):
+def index_of(n=500, d=64, b=2, seed=0, device="cpu", unit=False):
     g = torch.Generator().manual_seed(seed)
     X = torch.randn(n, d, generator=g) * (torch.rand(n, 1, generator=g) + 0.5)
+    if unit:
+        X = X / X.norm(dim=1, keepdim=True)
     idx = TurboQuantIndex(d, b, "mse", seed=seed + 1, device=device, max_chunk_elements=64 * d)   # several chunks
     idx.add(X.to(device))
     return idx, X
+
+
+def rel_err(s, ref, Q, X) -> float:
+    """Largest |score − float64| / (‖q‖·‖x‖). The protocol's limit of 2e-5 is stated for the real, unit-length
+    embeddings (scores ≤ 1); scaled by ‖q‖·‖x‖ it means the same for test vectors of any length."""
+    scale = Q.double().cpu().norm(dim=1)[:, None] * X.double().cpu().norm(dim=1)[None, :]
+    return float(((s.double().cpu() - ref) / scale.clamp_min(1e-30)).abs().max())
 
 
 def float64_reference(idx, Q):
@@ -71,34 +80,34 @@ def test_codes_from_an_index_are_its_codes_and_bytes_match_the_formula(b):
 # ---------------------------------------------------------------------------------- scores
 @pytest.mark.parametrize("b", [1, 2, 3, 4])
 def test_pytorch_scores_equal_the_library_and_float64(b):
-    idx, _ = index_of(b=b, seed=b)
+    idx, X = index_of(b=b, seed=b)
     Q = torch.randn(5, 64, generator=torch.Generator().manual_seed(9))
     C = FS.from_index(idx)
     s = FS.scores(C, Q, backend="torch")
     assert torch.allclose(s, idx.scores(Q), atol=1e-5)
-    assert (s.double() - float64_reference(idx, Q)).abs().max() <= 2e-5
+    assert rel_err(s, float64_reference(idx, Q), Q, X) <= 2e-5
 
 
 @requires_kernels
 @pytest.mark.parametrize("b", [1, 2, 3, 4])
 @pytest.mark.parametrize("m", [1, 3, 16, 37])
 def test_triton_kernels_equal_float64(b, m):
-    idx, _ = index_of(n=333, b=b, seed=10 + b, device=DEV)             # n not a multiple of any block
+    idx, X = index_of(n=333, b=b, seed=10 + b, device=DEV)             # n not a multiple of any block
     C = FS.from_index(idx)
     Q = torch.randn(m, 64, generator=torch.Generator().manual_seed(m)).to(DEV)
     ref = float64_reference(idx, Q)
     for bn, nw in ((64, 2), (128, 4)):
         s = FS.scores(C, Q, backend="triton", block_n=bn, num_warps=nw)     # m < 16: one question per program
-        assert s.shape == (m, 333) and (s.double().cpu() - ref).abs().max() <= 2e-5, (b, m, bn)
+        assert s.shape == (m, 333) and rel_err(s, ref, Q, X) <= 2e-5, (b, m, bn)
 
 
 @requires_kernels
 def test_batches_fall_back_to_one_row_per_program_if_the_batch_kernel_cannot_compile(monkeypatch):
-    idx, _ = index_of(n=200, b=2, seed=3, device=DEV)
+    idx, X = index_of(n=200, b=2, seed=3, device=DEV)
     C = FS.from_index(idx)
     Q = torch.randn(17, 64, generator=torch.Generator().manual_seed(4)).to(DEV)
     monkeypatch.setattr(FS, "GEMM_ERROR", "simulated")
-    assert (FS.scores(C, Q, backend="triton").double().cpu() - float64_reference(idx, Q)).abs().max() <= 2e-5
+    assert rel_err(FS.scores(C, Q, backend="triton"), float64_reference(idx, Q), Q, X) <= 2e-5
 
 
 @requires_kernels
@@ -221,12 +230,25 @@ def test_a_real_run_needs_a_gpu_and_the_expected_versions(results, monkeypatch):
         B1.run(synthetic=False, log=lambda *a: None)
 
 
+def realistic_size_check(device, n=50_000):
+    """d = 1,024 like Qwen3. Unit-length vectors, as the real embeddings: the protocol's absolute limit, against
+    float64. Then vectors of any length: the same limit relative to ‖q‖·‖x‖ (2026-12-21: an absolute limit on
+    vectors ~1,000× longer failed on plain float32 rounding, 9.3e-5 on scores up to 75 — the PyTorch path differs from
+    float64 by as much)."""
+    for unit in (True, False):
+        idx, X = index_of(n=n, d=1024, b=3, seed=7, device=device, unit=unit)
+        C = FS.from_index(idx)
+        Q = torch.randn(20, 1024, generator=torch.Generator().manual_seed(1)).to(device)
+        if unit:
+            Q = Q / Q.norm(dim=1, keepdim=True)
+        ref = float64_reference(idx, Q)
+        for m in (1, 20):
+            s = FS.scores(C, Q[:m], backend="triton")
+            if unit:
+                assert (s.double().cpu() - ref[:m]).abs().max() <= 2e-5
+            assert rel_err(s, ref[:m], Q[:m], X) <= 2e-5
+
+
 @requires_cuda
 def test_kernels_on_this_gpu_at_a_realistic_size():
-    idx, _ = index_of(n=50_000, d=1024, b=3, seed=7, device="cuda")
-    C = FS.from_index(idx)
-    Q = torch.randn(20, 1024, device="cuda")
-    ref = FS.scores(C, Q, backend="torch")
-    for m in (1, 20):
-        s = FS.scores(C, Q[:m], backend="triton")
-        assert (s - ref[:m]).abs().max() <= 2e-5
+    realistic_size_check("cuda")
