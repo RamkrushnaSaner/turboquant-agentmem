@@ -244,7 +244,8 @@ def test_evaluate_matches_direct_computation(device, variant):
     edges = s41.c_bin_edges(T, 5)
     out = s41.evaluate(q, X, Y, T, edges, (-1e3, 1e3), query_chunk=4)
     Xt = q.dequant(q.quant(X))
-    E = (Y @ Xt.T - T).double().cpu()
+    # same 4-query chunks as evaluate: a float32 matmul over 15 rows can round differently from 4 rows on some CPUs
+    E = torch.cat([Y[s:s + 4] @ Xt.T - T[s:s + 4] for s in range(0, Y.shape[0], 4)]).double().cpu()
     inv = 1 / (Y.norm(dim=1).double().cpu()[:, None] * X.norm(dim=1).double().cpu()[None, :])
     assert out["mean_error"] == pytest.approx(E.mean().item(), rel=1e-9, abs=1e-12)
     assert out["mean_en2"] == pytest.approx(((E * inv) ** 2).mean().item(), rel=1e-9)
