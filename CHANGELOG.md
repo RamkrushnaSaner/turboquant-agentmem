@@ -8,6 +8,8 @@
 * AgentMem A5 results (2026-12-21): re-check depths k(b) = 80 / 40 / 20 / 10 for 1–4 bits; the rule matches choosing
   in hindsight (held-out regret ≤ 0.01) in 11 of 12 cells; Matryoshka option dropped. `RECHECK_DEPTH` set from the run.
   Phase 1 conclusions: `docs/AGENTMEM_P1_CONCLUSIONS.md`. `results/a5/`.
+* Phase 2 · B1 built (2026-12-21): `turboquant/fastsearch.py` (bit-plane layout, Triton kernels, re-check), stage
+  `experiments/stage_b1.py`, tests, notebook; protocol `docs/AGENTMEM_P2_PROTOCOL.md` §1 fixed first.
 
 ## 0.9.0 — 2026-12-19 (first public release)
 * Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), exact bit-packed storage, vector-search index,
