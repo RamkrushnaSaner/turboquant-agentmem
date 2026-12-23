@@ -525,11 +525,15 @@ that CPU (0.0044 s against 0.0141 s for the portable one on the calibration prob
    no slower than B1's bare pipeline (8.09 ms). It keeps every memory in 10.2× less RAM than fp32.
 2. **Crashes leave either the old state or the new one.** No injected failure and no kill produced a third state,
    and deleted memories never returned.
-3. **The CPU misses its target by 20 %, and the reason is the memory layout, not the arithmetic.** Searching the whole
-   memory costs about 0.65 µs per memory on that CPU; searching one repository costs about 1.58 µs per memory, 2.4×
-   more, because a repository's memories are scattered among all 617,892 and each one's codes are fetched from 96
-   separate places. At the whole-memory rate the median repository would take about 4.9 ms. Laying each repository's
-   memories side by side is the evident fix; it is not part of B2.
+3. **The CPU misses its target by 20 %. The main cause is a thread clash in the search code; the memory layout is the
+   second.** *(Corrected 2026-12-23. This paragraph first blamed the layout alone, inferred from the timings and not
+   tested; a test then showed otherwise.)* Before each search NumPy multiplies the question by the rotation on every
+   core, and its OpenBLAS helper thread keeps spinning afterwards, holding a core that the C kernel needs. On another
+   2-core machine with random vectors (`results/b2/cpu_diagnosis.json`, `tools/diagnose_b2_cpu.py`), a search over only
+   50 memories took 7.96 ms, and 0.71 ms with OpenBLAS on one thread; over 7,583 memories, 11.62 ms and 3.56 ms (a
+   second run: 11.70 and 5.05 ms). The layout adds to it: a repository's memories are scattered, and each one's codes
+   are fetched from 96 separate places. That machine's shell sets `OPENBLAS_NUM_THREADS=1`, which hid the clash in the
+   tests before the run. Not yet confirmed on Colab: B2b fixes the clash and measures it there (protocol P2 §3).
 4. **The kill loop's real-data kills clustered at one moment.** 18 of 20 kills landed while the store was switching
    from fp16 to 4 bits (batch 16: the kill loop's budget holds 15,937 memories at fp16), which took longer than the
    longest delay (1.46 s). They tested repeated crashes during re-encoding; later adds and the 4 → 3 bit re-encoding

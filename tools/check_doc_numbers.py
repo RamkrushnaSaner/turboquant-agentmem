@@ -14,7 +14,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPORTS = ["results/a3/report.json", "results/a4/report.json", "results/a5/report.json", "results/b1/report.json",
-           "results/b2/report.json"]
+           "results/b2/report.json", "results/b2/cpu_diagnosis.json"]
 ALLOWED = {
     "0.01": "held-out regret tolerance, protocol §16",
     "0.95": "G2's Recall@5 bar, protocol",

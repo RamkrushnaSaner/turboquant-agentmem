@@ -22,6 +22,8 @@
   questions (both models, 3 bits; 1 bit after re-encoding); CPU = float64 = GPU; reopening, checksums, deleting,
   compaction, 20 / 20 kills and every injected failure pass. B2-A and B2-R MET; B2-S NOT MET: CPU search within the
   repository 11.99 ms (target 10 ms); GPU 7.93 ms within the repository, 7.77 ms whole memory. `results/b2/`.
+* B2 correction (2026-12-23): the CPU miss was first put down to the memory layout alone; a test shows the main cause is
+  NumPy's OpenBLAS helper thread holding a core after the rotation (`results/b2/cpu_diagnosis.json`). Verdicts unchanged.
 
 ## 0.9.0 — 2026-12-19 (first public release)
 * Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), exact bit-packed storage, vector-search index,
