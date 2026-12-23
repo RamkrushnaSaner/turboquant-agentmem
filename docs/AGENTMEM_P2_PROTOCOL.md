@@ -109,3 +109,52 @@ verification) and re-encoding time.
 * **B2-R — reliability:** checks 5–8 pass.
 * **B2-S — speed:** CPU within the repository, median ≤ 10 ms (decides); GPU whole memory and GPU within the
   repository, median ≤ 10 ms with the store's overhead. CPU whole memory reported, no target.
+
+## 3 · B2b — the CPU search without the thread clash (fixed 2026-12-23, before any B2b measurement on real data)
+**Why.** B2-S was not met: 11.99 ms on Colab's CPU within the bug's repository, target 10 ms. A test on another 2-core
+machine with random vectors (`results/b2/cpu_diagnosis.json`) found that B2 multiplies each question by the rotation
+with NumPy on every core, and that OpenBLAS's helper thread then keeps a core busy while the C kernel needs it. B2's
+verdict stays as recorded; B2b is a new stage with the same target.
+
+**Changes.**
+* **The fix:** the rotation and the lookup table are computed inside the C kernel's own code, without NumPy's matrix
+  product (float64 sums rounded to float32). The scoring arithmetic is unchanged.
+* **A second layout, tested separately:** *memory-wise* codes keep one memory's b·d⁄32 words side by side in RAM, where
+  B2's *plane-wise* codes keep one word of all memories side by side. Same bytes, same arithmetic in the same order; the
+  files on disk do not change.
+
+**Data.** As B2: A3's embeddings, both models, the store built in 20 batches under ⅛ of fp32 (3 bits, re-check 20).
+
+**Three arms**, on the Colab T4 runtime's CPU, all its cores, one question at a time:
+`b2` (B2's own path: NumPy rotation and table, plane-wise) · `fix` (plane-wise) · `fix-mem` (memory-wise).
+Each arm answers B2's 500 timed questions within the repository and B2's 50 over the whole memory, after B2's warm-up,
+in three rounds that start with a different arm each; an arm's figure is the median (and 95th percentile) of its three
+rounds together, each round's median reported too. The process starts without thread variables (`OPENBLAS_NUM_THREADS`,
+`OMP_NUM_THREADS`, `MKL_NUM_THREADS`, `OMP_WAIT_POLICY`): one of them hid the clash before B2.
+
+**Checks** (a failure marks the report failed):
+1. A4's code is `bc0476cb59f5eac9`; B2's report passes, is real and is `7e66b60cc9cefde2`; B2's saved GPU answers are
+   present for both models; A3's inputs verified.
+2. **Same store:** its contents equal B2's (both models, by the checksums of every file).
+3. **Scores:** `fix` = float64 within 2 × 10⁻⁵ (200 questions, whole memory); `fix-mem` = `fix` bit for bit (those
+   questions over the whole memory, and every question within its repository). Both models.
+4. **Answers:** the re-checked top 10 of `fix` and of `fix-mem` equal B2's saved GPU answers for ≥ 99.5 % of questions:
+   within the repository (every question) and over the whole memory (200). Both models.
+5. **Other widths** (Qwen3 at 4, 2 and 1 bits, the store re-encoded to each): the CPU's re-checked top 10 within the
+   repository equal the GPU's for ≥ 99.5 % of questions, in both layouts.
+6. **Changes in the memory-wise layout** (Qwen3): after deleting B2's seeded 1 % and after compacting, a memory-wise
+   store and a plane-wise reader of the same files give identical answers (200 questions, whole memory and repository),
+   and no deleted memory is returned. All of B2's store tests (crashes included) run in both layouts.
+
+**Is the thread clash the cause on Colab?** Each arm also searches random sets of only 50 memories (200 questions), which
+is almost pure fixed cost. **Confirmed** if the median of `fix` is at most half that of `b2`; otherwise not confirmed.
+
+**Which layout is kept.** Memory-wise becomes the CPU default if, against `fix`, its 95th percentile within the repository
+is at least 20 % lower, and neither its median within the repository nor its whole-memory median is more than 5 %
+higher. Otherwise plane-wise stays the default.
+
+**Criteria.**
+* **B2b-A — answers:** checks 2–6 pass.
+* **B2b-S — speed:** CPU within the repository, median ≤ 10 ms, in the layout that the rule above keeps.
+
+Reported without a target: the 95th percentile, whole-memory times, the other widths and gte (`fix` and `fix-mem`).

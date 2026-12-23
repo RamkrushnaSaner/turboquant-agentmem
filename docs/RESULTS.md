@@ -525,8 +525,8 @@ that CPU (0.0044 s against 0.0141 s for the portable one on the calibration prob
    no slower than B1's bare pipeline (8.09 ms). It keeps every memory in 10.2× less RAM than fp32.
 2. **Crashes leave either the old state or the new one.** No injected failure and no kill produced a third state,
    and deleted memories never returned.
-3. **The CPU misses its target by 20 %. The main cause is a thread clash in the search code; the memory layout is the
-   second.** *(Corrected 2026-12-23. This paragraph first blamed the layout alone, inferred from the timings and not
+3. **The CPU misses its target by 20 %. The main cause is most likely a thread clash in the search code, and the memory
+   layout a second one.** *(Corrected 2026-12-23. This paragraph first blamed the layout alone, inferred from the timings and not
    tested; a test then showed otherwise.)* Before each search NumPy multiplies the question by the rotation on every
    core, and its OpenBLAS helper thread keeps spinning afterwards, holding a core that the C kernel needs. On another
    2-core machine with random vectors (`results/b2/cpu_diagnosis.json`, `tools/diagnose_b2_cpu.py`), a search over only
