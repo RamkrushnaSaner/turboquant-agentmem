@@ -12,6 +12,12 @@
   `experiments/stage_b1.py`, tests, notebook; protocol `docs/AGENTMEM_P2_PROTOCOL.md` §1 fixed first.
 * Phase 2 · B1 results (2026-12-23, T4): 38 / 38 checks; B1-S and G2 with re-check met (3 bits: 8.09 ms, Recall@5
   0.9993, 10.6× smaller); G2 as written not met. `results/b1/`.
+* Phase 2 · B2 built (2026-12-23): the memory store `agentmem/` (`MemoryStore`: segments + manifest, checksums, lock,
+  add / search / delete / compact / set_budget / reopen, the rule as `agentmem/rule.py`), the CPU search
+  `turboquant/cpu_search.c` (lookup tables; a portable and an AVX2 implementation, bit-for-bit the same scores, the
+  faster chosen at load), the kill loop `experiments/b2_killloop.py`, stage `experiments/stage_b2.py`, tests
+  (a failure injected at every file operation of every change), notebook; protocol §2 fixed first. `agentmem` added
+  to the package.
 
 ## 0.9.0 — 2026-12-19 (first public release)
 * Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), exact bit-packed storage, vector-search index,

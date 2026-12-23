@@ -41,6 +41,7 @@ Measured on Colab GPUs. Every number comes from a report in [`results/`](results
 | A4 | Equal-budget experiment: 20 formats × 6 budgets × 2 embedding models | **P1-G met**: at ⅛ of the fp32 memory, TurboQuant 3-bit (keeps every memory) finds a useful past fix for 43.2 % of bug reports vs 38.5 % (8-bit) and 32.8 % (fp16); the second model agrees. Usefulness hardly depends on precision; search speed is the open gap (G2 not met) |
 | A5 | Deployment rule: which format, bit width and re-check depth for a given RAM budget | **keep every memory compressed, re-check from disk**: at 1/16 of the fp32 RAM, 1-bit TurboQuant with the top 80 re-checked matches exact search over all memories (0.4394 vs 0.4394; fp16 0.258, 8-bit 0.328). [Phase 1 conclusions](docs/AGENTMEM_P1_CONCLUSIONS.md) |
 | B1 | Fast search over TurboQuant codes on a T4 (Phase 2) | **G2 met with re-check**: 8.09 ms per search over 617,892 memories at 3 bits (was 212.8 ms), answers identical to A5's; every width ≤ 10 ms. As fast as exact fp16 on the GPU, with 5.3× less memory |
+| B2 | The memory store: add, search, delete, survive crashes, run on a CPU (Phase 2) | built and tested; the T4 run is pending |
 
 ## Quick start
 ```bash
@@ -58,11 +59,21 @@ index.add(X)                                                         # vectors c
 scores, ids = index.search(X[:2], 5)                                 # top 5 by estimated inner product
 print(index.nbytes() / len(X), "bytes per vector")                  # 100 vs 1,024 in float32
 ```
+The memory store (Phase 2) keeps an agent's memories on disk, compressed under a RAM budget, safe across crashes:
+```python
+from agentmem import MemoryStore
+
+store = MemoryStore.create("memory/", dim=256, ram_budget=2e6)       # the width follows Phase 1's rule
+ids = store.add(X.numpy(), repos=["owner/repo"] * len(X))           # one segment per add, committed atomically
+hits = store.search(X[:2].numpy(), k=5, repo="owner/repo")          # re-checked against the float16 copy
+store.delete(ids[:10]); store.close()
+store = MemoryStore.open("memory/")                                  # after a restart or a crash
+```
 
 ## Running the tests
 ```bash
 pip install -e ".[experiments,dev]"
-python -m pytest tests/ -q       # 517 tests on a CPU (10 more need a GPU); about 3 minutes
+python -m pytest tests/ -q       # 619 tests on a CPU (13 more need a GPU); about 7 minutes
 ```
 GitHub runs the CPU suite on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 

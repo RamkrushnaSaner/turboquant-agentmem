@@ -30,7 +30,7 @@ Repository = "https://github.com/RamkrushnaSaner/turboquant-agentmem"
 Paper = "https://arxiv.org/abs/2504.19874"
 
 [tool.setuptools.packages.find]
-include = ["turboquant*", "experiments*"]
+include = ["turboquant*", "agentmem*", "experiments*"]
 
 [tool.setuptools.package-data]
 experiments = ["longbench_official/*.json", "longbench_official/LICENSE", "longbench_official/NOTICE.md"]
