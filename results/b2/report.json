@@ -1,0 +1,1190 @@
+{
+ "models": {
+  "qwen3-0.6b": {
+   "build": {
+    "adds": [
+     {
+      "n": 30894,
+      "seconds": 1.167,
+      "mode": "fp16",
+      "bits": 0
+     },
+     {
+      "n": 61789,
+      "seconds": 1.061,
+      "mode": "fp16",
+      "bits": 0
+     },
+     {
+      "n": 92683,
+      "seconds": 1.03,
+      "mode": "fp16",
+      "bits": 0
+     },
+     {
+      "n": 123578,
+      "seconds": 1.383,
+      "mode": "fp16",
+      "bits": 0
+     },
+     {
+      "n": 154473,
+      "seconds": 3.684,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 185367,
+      "seconds": 0.92,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 216262,
+      "seconds": 0.938,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 247156,
+      "seconds": 0.897,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 278051,
+      "seconds": 1.07,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 308946,
+      "seconds": 0.914,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 339840,
+      "seconds": 0.935,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 370735,
+      "seconds": 0.915,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 401629,
+      "seconds": 0.954,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 432524,
+      "seconds": 0.936,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 463419,
+      "seconds": 0.907,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 494313,
+      "seconds": 1.505,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 525208,
+      "seconds": 1.309,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 556102,
+      "seconds": 1.33,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 586997,
+      "seconds": 1.312,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 617892,
+      "seconds": 5.972,
+      "mode": "tq",
+      "bits": 3
+     }
+    ],
+    "add_seconds": 29.14,
+    "memories_per_s": 21204.98301245753,
+    "seconds": 29.2,
+    "stats": {
+     "memories": 617892,
+     "live": 617892,
+     "mode": "tq",
+     "bits": 3,
+     "recheck": 20,
+     "segments": 20,
+     "ram_bytes_rule": 248879568,
+     "ram_budget": 316360704.0,
+     "generation": 20,
+     "repos": 128
+    },
+    "disk_bytes": 1531238815,
+    "store_fp": "26648d98c65a9130",
+    "seed": 6880216825671848229,
+    "budget": 316360704.0,
+    "budget_scaled": false,
+    "rule_ok": true,
+    "seconds_step": 29.2,
+    "fingerprint": "21547f73e44c4268",
+    "when": "2026-12-23 12:16:40"
+   },
+   "codes": {
+    "bits": 3,
+    "differing": 0,
+    "coordinates": 632721408,
+    "share_identical": 1.0,
+    "max_boundary_distance": 0.0,
+    "norm_rel_diff": 0.0,
+    "norm_rtol": 2.384185791015625e-06,
+    "tie_dist": 1e-06,
+    "tie_share": 0.0001,
+    "ok": true,
+    "seconds_step": 3.0,
+    "fingerprint": "21547f73e44c4268",
+    "when": "2026-12-23 12:16:43"
+   },
+   "answers": {
+    "0": {
+     "share_identical": {
+      "repo": 1.0,
+      "whole": 1.0,
+      "recall5": 1.0
+     },
+     "mean_diff": {
+      "hit5_repo": 0.0,
+      "hit5_whole": 0.0,
+      "recall5": 0.0
+     },
+     "hit5_repo": 0.3773333430290222,
+     "recall5": 0.8529333472251892,
+     "ok": true
+    },
+    "20": {
+     "share_identical": {
+      "repo": 1.0,
+      "whole": 1.0,
+      "recall5": 1.0
+     },
+     "mean_diff": {
+      "hit5_repo": 0.0,
+      "hit5_whole": 0.0,
+      "recall5": 0.0
+     },
+     "hit5_repo": 0.37933334708213806,
+     "recall5": 0.9993333220481873,
+     "ok": true
+    },
+    "ok": true,
+    "seconds_step": 23.8,
+    "fingerprint": "21547f73e44c4268",
+    "when": "2026-12-23 12:17:06"
+   },
+   "cpu": {
+    "score_err": 1.029190688117687e-06,
+    "score_questions": 200,
+    "whole_share_same": 1.0,
+    "whole_questions": 200,
+    "repo_share_same": 1.0,
+    "repo_questions": 1500,
+    "threads": 2,
+    "kernel": {
+     "available": true,
+     "flags": [
+      "-O3",
+      "-march=native",
+      "-fopenmp"
+     ],
+     "impl": "avx2",
+     "avx2": true,
+     "seconds": {
+      "0": 0.014125172499916516,
+      "1": 0.004368445000068277
+     },
+     "reason": "timed"
+    },
+    "seconds_scores": 89.2,
+    "ok": true,
+    "seconds_step": 190.6,
+    "fingerprint": "21547f73e44c4268",
+    "when": "2026-12-23 12:20:17"
+   },
+   "latency": {
+    "config": {
+     "block_n": 256,
+     "num_warps": 4
+    },
+    "tuning": [
+     {
+      "block_n": 64,
+      "num_warps": 2,
+      "median_ms": 8.07769199991526
+     },
+     {
+      "block_n": 64,
+      "num_warps": 4,
+      "median_ms": 10.009437999997317
+     },
+     {
+      "block_n": 64,
+      "num_warps": 8,
+      "median_ms": 10.257630499836523
+     },
+     {
+      "block_n": 128,
+      "num_warps": 2,
+      "median_ms": 7.770916000026773
+     },
+     {
+      "block_n": 128,
+      "num_warps": 4,
+      "median_ms": 7.770746999881339
+     },
+     {
+      "block_n": 128,
+      "num_warps": 8,
+      "median_ms": 9.713863499996478
+     },
+     {
+      "block_n": 256,
+      "num_warps": 2,
+      "median_ms": 10.069553499988615
+     },
+     {
+      "block_n": 256,
+      "num_warps": 4,
+      "median_ms": 7.632305000015549
+     },
+     {
+      "block_n": 256,
+      "num_warps": 8,
+      "median_ms": 7.861378000029617
+     }
+    ],
+    "gpu_whole": {
+     "median_ms": 7.768892499939284,
+     "p95_ms": 8.042230450075749,
+     "n": 1380
+    },
+    "gpu_repo": {
+     "median_ms": 7.926514500013582,
+     "p95_ms": 8.359215800066977,
+     "n": 1380,
+     "repo_sizes": {
+      "median_ms": 7506.0,
+      "p95_ms": 49841.0,
+      "n": 1380
+     }
+    },
+    "cpu_repo": {
+     "median_ms": 11.988082499897246,
+     "p95_ms": 50.73067194994109,
+     "n": 500,
+     "repo_sizes": {
+      "median_ms": 7583.0,
+      "p95_ms": 49841.0,
+      "n": 500
+     }
+    },
+    "cpu_whole": {
+     "median_ms": 400.23477700003696,
+     "p95_ms": 625.7310078999467,
+     "n": 50
+    },
+    "cpu": {
+     "cores": 2,
+     "model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+     "kernel": {
+      "available": true,
+      "flags": [
+       "-O3",
+       "-march=native",
+       "-fopenmp"
+      ],
+      "impl": "avx2",
+      "avx2": true,
+      "seconds": {
+       "0": 0.014125172499916516,
+       "1": 0.004368445000068277
+      },
+      "reason": "timed"
+     }
+    },
+    "device": "Tesla T4",
+    "sets_disjoint": true,
+    "seconds_step": 70.9,
+    "fingerprint": "21547f73e44c4268",
+    "when": "2026-12-23 12:21:28"
+   },
+   "reopen": {
+    "open_quick_s": 1.603,
+    "open_full_s": 8.828,
+    "share_same_answers": 1.0,
+    "questions": 200,
+    "full_verification": true,
+    "flipped_byte_detected": {
+     "copy": true,
+     "planes": true
+    },
+    "segment": "s000011-d5736c81",
+    "ok": true,
+    "seconds_step": 28.1,
+    "fingerprint": "21547f73e44c4268",
+    "when": "2026-12-23 12:21:56"
+   },
+   "reencode": {
+    "seconds": 2.85,
+    "stats": {
+     "memories": 617892,
+     "live": 617892,
+     "mode": "tq",
+     "bits": 1,
+     "recheck": 80,
+     "segments": 20,
+     "ram_bytes_rule": 90699192,
+     "ram_budget": 158180352.0,
+     "generation": 21,
+     "repos": 128
+    },
+    "budget": 158180352.0,
+    "rule_ok": true,
+    "store_fp": "af70a3316db20ac8",
+    "codes": {
+     "bits": 1,
+     "differing": 0,
+     "coordinates": 632721408,
+     "share_identical": 1.0,
+     "max_boundary_distance": 0.0,
+     "norm_rel_diff": 0.0,
+     "norm_rtol": 2.384185791015625e-06,
+     "tie_dist": 1e-06,
+     "tie_share": 0.0001,
+     "ok": true
+    },
+    "answers": {
+     "0": {
+      "share_identical": {
+       "repo": 1.0,
+       "whole": 1.0,
+       "recall5": 1.0
+      },
+      "mean_diff": {
+       "hit5_repo": 0.0,
+       "hit5_whole": 0.0,
+       "recall5": 0.0
+      },
+      "hit5_repo": 0.3713333308696747,
+      "recall5": 0.735466718673706,
+      "ok": true
+     },
+     "80": {
+      "share_identical": {
+       "repo": 1.0,
+       "whole": 1.0,
+       "recall5": 1.0
+      },
+      "mean_diff": {
+       "hit5_repo": 0.0,
+       "hit5_whole": 0.0,
+       "recall5": 0.0
+      },
+      "hit5_repo": 0.37933334708213806,
+      "recall5": 0.9995999336242676,
+      "ok": true
+     },
+     "ok": true
+    },
+    "seconds_step": 22.6,
+    "fingerprint": "21547f73e44c4268",
+    "when": "2026-12-23 12:22:19"
+   },
+   "delete": {
+    "deleted": 6179,
+    "share": 0.01,
+    "questions_whole": 200,
+    "questions_repo": 200,
+    "none_returned": true,
+    "share_equal_reference_whole": 1.0,
+    "share_equal_reference_repo": 1.0,
+    "share_unchanged_after_compact_whole": 1.0,
+    "share_unchanged_after_compact_repo": 1.0,
+    "compacted": 6179,
+    "memories_after": 611713,
+    "delete_s": 0.024,
+    "compact_s": 14.05,
+    "ok": true,
+    "seconds_step": 31.2,
+    "fingerprint": "21547f73e44c4268",
+    "when": "2026-12-23 12:22:50"
+   }
+  },
+  "gte-modernbert": {
+   "build": {
+    "adds": [
+     {
+      "n": 30894,
+      "seconds": 0.934,
+      "mode": "fp16",
+      "bits": 0
+     },
+     {
+      "n": 61789,
+      "seconds": 0.703,
+      "mode": "fp16",
+      "bits": 0
+     },
+     {
+      "n": 92683,
+      "seconds": 0.713,
+      "mode": "fp16",
+      "bits": 0
+     },
+     {
+      "n": 123578,
+      "seconds": 0.715,
+      "mode": "fp16",
+      "bits": 0
+     },
+     {
+      "n": 154473,
+      "seconds": 1.643,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 185367,
+      "seconds": 0.668,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 216262,
+      "seconds": 0.686,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 247156,
+      "seconds": 0.694,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 278051,
+      "seconds": 0.755,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 308946,
+      "seconds": 0.679,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 339840,
+      "seconds": 0.703,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 370735,
+      "seconds": 0.695,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 401629,
+      "seconds": 0.699,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 432524,
+      "seconds": 0.784,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 463419,
+      "seconds": 1.005,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 494313,
+      "seconds": 1.289,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 525208,
+      "seconds": 1.008,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 556102,
+      "seconds": 1.003,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 586997,
+      "seconds": 0.707,
+      "mode": "tq",
+      "bits": 4
+     },
+     {
+      "n": 617892,
+      "seconds": 4.249,
+      "mode": "tq",
+      "bits": 3
+     }
+    ],
+    "add_seconds": 20.33,
+    "memories_per_s": 30390.123942553608,
+    "seconds": 20.4,
+    "stats": {
+     "memories": 617892,
+     "live": 617892,
+     "mode": "tq",
+     "bits": 3,
+     "recheck": 20,
+     "segments": 20,
+     "ram_bytes_rule": 187726928,
+     "ram_budget": 237270528.0,
+     "generation": 20,
+     "repos": 128
+    },
+    "disk_bytes": 1155560458,
+    "store_fp": "b15c1e690d70a912",
+    "seed": 6880216825671848229,
+    "budget": 237270528.0,
+    "budget_scaled": false,
+    "rule_ok": true,
+    "seconds_step": 20.4,
+    "fingerprint": "ecce8b81deeb70af",
+    "when": "2026-12-23 12:23:13"
+   },
+   "codes": {
+    "bits": 3,
+    "differing": 0,
+    "coordinates": 474541056,
+    "share_identical": 1.0,
+    "max_boundary_distance": 0.0,
+    "norm_rel_diff": 0.0,
+    "norm_rtol": 2.2852331401636973e-06,
+    "tie_dist": 1e-06,
+    "tie_share": 0.0001,
+    "ok": true,
+    "seconds_step": 2.0,
+    "fingerprint": "ecce8b81deeb70af",
+    "when": "2026-12-23 12:23:15"
+   },
+   "answers": {
+    "0": {
+     "share_identical": {
+      "repo": 1.0,
+      "whole": 1.0,
+      "recall5": 1.0
+     },
+     "mean_diff": {
+      "hit5_repo": 0.0,
+      "hit5_whole": 0.0,
+      "recall5": 0.0
+     },
+     "hit5_repo": 0.3700000047683716,
+     "recall5": 0.7730666399002075,
+     "ok": true
+    },
+    "20": {
+     "share_identical": {
+      "repo": 1.0,
+      "whole": 1.0,
+      "recall5": 1.0
+     },
+     "mean_diff": {
+      "hit5_repo": 0.0,
+      "hit5_whole": 0.0,
+      "recall5": 0.0
+     },
+     "hit5_repo": 0.3633333444595337,
+     "recall5": 0.9932000041007996,
+     "ok": true
+    },
+    "ok": true,
+    "seconds_step": 16.1,
+    "fingerprint": "ecce8b81deeb70af",
+    "when": "2026-12-23 12:23:31"
+   },
+   "cpu": {
+    "score_err": 1.0063426574280498e-06,
+    "score_questions": 200,
+    "whole_share_same": 1.0,
+    "whole_questions": 200,
+    "repo_share_same": 1.0,
+    "repo_questions": 1500,
+    "threads": 2,
+    "kernel": {
+     "available": true,
+     "flags": [
+      "-O3",
+      "-march=native",
+      "-fopenmp"
+     ],
+     "impl": "avx2",
+     "avx2": true,
+     "seconds": {
+      "0": 0.014125172499916516,
+      "1": 0.004368445000068277
+     },
+     "reason": "timed"
+    },
+    "seconds_scores": 69.3,
+    "ok": true,
+    "seconds_step": 148.8,
+    "fingerprint": "ecce8b81deeb70af",
+    "when": "2026-12-23 12:26:00"
+   }
+  }
+ },
+ "kill_loop": {
+  "kills": 20,
+  "kills_ok": 20,
+  "completed_rounds": 0,
+  "rounds_ok": true,
+  "kills_with_unfinished_files": 9,
+  "kills_that_changed_nothing": 18,
+  "final": {
+   "reported": 64,
+   "unlisted_before_open": 0,
+   "batches": 64,
+   "mode": "tq",
+   "bits": 3,
+   "generation": 64,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (64 batches, 64 reported)",
+   "kind": "final",
+   "completed": true,
+   "same_codes_as_unkilled": true,
+   "same_answers_as_unkilled": true
+  },
+  "seconds": 99.1,
+  "ok": true,
+  "batch": 1000,
+  "n_batches": 64,
+  "budget": 32768000.0,
+  "max_delay_s": 1.5,
+  "fingerprint": "2226b18cb723f577"
+ },
+ "kill_records": [
+  {
+   "reported": 14,
+   "unlisted_before_open": 5,
+   "batches": 14,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 14,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (14 batches, 14 reported)",
+   "kind": "kill",
+   "kill": 1,
+   "delay_s": 1.002,
+   "start": 0,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 0,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 2,
+   "delay_s": 0.762,
+   "start": 14,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 0,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 3,
+   "delay_s": 0.103,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 8,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 4,
+   "delay_s": 1.097,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 0,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 5,
+   "delay_s": 0.155,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 0,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 6,
+   "delay_s": 0.176,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 12,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 7,
+   "delay_s": 1.46,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 0,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 8,
+   "delay_s": 0.976,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 2,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 9,
+   "delay_s": 0.77,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 8,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 10,
+   "delay_s": 1.062,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 0,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 11,
+   "delay_s": 0.511,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 0,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 12,
+   "delay_s": 0.969,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 0,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 13,
+   "delay_s": 0.762,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 0,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 14,
+   "delay_s": 0.114,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 0,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 15,
+   "delay_s": 0.738,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 12,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 16,
+   "delay_s": 1.392,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 4,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 17,
+   "delay_s": 1.295,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 2,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 18,
+   "delay_s": 0.801,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 6,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 19,
+   "delay_s": 0.95,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 15,
+   "unlisted_before_open": 0,
+   "batches": 15,
+   "mode": "fp16",
+   "bits": 0,
+   "generation": 15,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (15 batches, 15 reported)",
+   "kind": "kill",
+   "kill": 20,
+   "delay_s": 0.514,
+   "start": 15,
+   "round": 0
+  },
+  {
+   "reported": 64,
+   "unlisted_before_open": 0,
+   "batches": 64,
+   "mode": "tq",
+   "bits": 3,
+   "generation": 64,
+   "unlisted_after_open": 0,
+   "ok": true,
+   "detail": "ids True, vectors True, metadata True, rule True, answer True, prefix True (64 batches, 64 reported)",
+   "kind": "final",
+   "completed": true,
+   "same_codes_as_unkilled": true,
+   "same_answers_as_unkilled": true
+  }
+ ],
+ "unit_tests": {
+  "ok": true,
+  "summary": "6 passed, 19 deselected in 8.21s",
+  "tail": ""
+ },
+ "checks": [
+  {
+   "check": "1 \u00b7 A4's code (it builds the quantizers) is version bc0476cb59f5eac9",
+   "pass": true,
+   "detail": "A4 code here bc0476cb59f5eac9"
+  },
+  {
+   "check": "1 \u00b7 A5's report passes, is real and is version 8d199faf0bb79515",
+   "pass": true,
+   "detail": "version 8d199faf0bb79515, all checks passed True"
+  },
+  {
+   "check": "1 \u00b7 A5's run-0 units for 1 and 3 bits are present (both models)",
+   "pass": true,
+   "detail": "all 4"
+  },
+  {
+   "check": "1 \u00b7 A3's report passes",
+   "pass": true,
+   "detail": "21 checks"
+  },
+  {
+   "check": "1 \u00b7 qwen3-0.6b: A3 embeddings match the corpus and model fingerprints; every shard hash verified",
+   "pass": true,
+   "detail": "617,892 \u00d7 1024 memories, 1,500 questions, 88 s"
+  },
+  {
+   "check": "1 \u00b7 gte-modernbert: A3 embeddings match the corpus and model fingerprints; every shard hash verified",
+   "pass": true,
+   "detail": "617,892 \u00d7 768 memories, 1,500 questions, 75 s"
+  },
+  {
+   "check": "1 \u00b7 qwen3-0.6b: the rule picks 3 bits, re-check 20 at the build budget",
+   "pass": true,
+   "detail": "tq 3 bits, re-check 20, budget 316,360,704 bytes, 20 segments"
+  },
+  {
+   "check": "2 \u00b7 qwen3-0.6b: codes built in 20 batches = one quantization of all (3 bits)",
+   "pass": true,
+   "detail": "identical 1.000000, 0 differing \u2264 0.0e+00 from a boundary; norms 0.0e+00 (\u2264 2.4e-06)"
+  },
+  {
+   "check": "3 \u00b7 qwen3-0.6b: the same answers as A5 at 3 bits (whole memory and repository, plain and re-check)",
+   "pass": true,
+   "detail": "depth 0: {'repo': 1.0, 'whole': 1.0, 'recall5': 1.0}; depth 20: {'repo': 1.0, 'whole': 1.0, 'recall5': 1.0}"
+  },
+  {
+   "check": "4 \u00b7 qwen3-0.6b: CPU scores = float64 (\u2264 2e-05); CPU top 10 = GPU (\u2265 0.995)",
+   "pass": true,
+   "detail": "error 1.0e-06; whole 1.0000 (200 questions), repository 1.0000 (1500)"
+  },
+  {
+   "check": "1 \u00b7 qwen3-0.6b: re-encoding budget \u2192 1 bit, re-check 80",
+   "pass": true,
+   "detail": "tq 1 bit(s), 2.9 s"
+  },
+  {
+   "check": "2 \u00b7 qwen3-0.6b: re-encoded codes = one quantization of all (1 bit)",
+   "pass": true,
+   "detail": "identical 1.000000, differing \u2264 0.0e+00 from a boundary"
+  },
+  {
+   "check": "3 \u00b7 qwen3-0.6b: after re-encoding, the same answers as A5 at 1 bit",
+   "pass": true,
+   "detail": "depth 0: {'repo': 1.0, 'whole': 1.0, 'recall5': 1.0}; depth 80: {'repo': 1.0, 'whole': 1.0, 'recall5': 1.0}"
+  },
+  {
+   "check": "5 \u00b7 qwen3-0.6b: reopened store answers identically; full verification passes; flipped bytes detected",
+   "pass": true,
+   "detail": "answers identical 1.0000 (200); detected {'copy': True, 'planes': True}; open 1.60 s quick / 8.83 s full"
+  },
+  {
+   "check": "6 \u00b7 qwen3-0.6b: deleted memories never return; answers = reference; compaction changes no answer",
+   "pass": true,
+   "detail": "6,179 deleted; = reference 1.0000 / 1.0000; after compact 1.0000 / 1.0000"
+  },
+  {
+   "check": "0 \u00b7 qwen3-0.6b: tuning and timed questions disjoint",
+   "pass": true,
+   "detail": "disjoint"
+  },
+  {
+   "check": "1 \u00b7 gte-modernbert: the rule picks 3 bits, re-check 20 at the build budget",
+   "pass": true,
+   "detail": "tq 3 bits, re-check 20, budget 237,270,528 bytes, 20 segments"
+  },
+  {
+   "check": "2 \u00b7 gte-modernbert: codes built in 20 batches = one quantization of all (3 bits)",
+   "pass": true,
+   "detail": "identical 1.000000, 0 differing \u2264 0.0e+00 from a boundary; norms 0.0e+00 (\u2264 2.3e-06)"
+  },
+  {
+   "check": "3 \u00b7 gte-modernbert: the same answers as A5 at 3 bits (whole memory and repository, plain and re-check)",
+   "pass": true,
+   "detail": "depth 0: {'repo': 1.0, 'whole': 1.0, 'recall5': 1.0}; depth 20: {'repo': 1.0, 'whole': 1.0, 'recall5': 1.0}"
+  },
+  {
+   "check": "4 \u00b7 gte-modernbert: CPU scores = float64 (\u2264 2e-05); CPU top 10 = GPU (\u2265 0.995)",
+   "pass": true,
+   "detail": "error 1.0e-06; whole 1.0000 (200 questions), repository 1.0000 (1500)"
+  },
+  {
+   "check": "7 \u00b7 kill -9 at 20 random moments: every reopened store is a committed prefix and passes full verification; the finished store = one built without kills",
+   "pass": true,
+   "detail": "20 / 20 ok; 9 kills left unfinished files (removed on open); 0 completed run(s); final: same codes True, same answers True"
+  },
+  {
+   "check": "8 \u00b7 a failure injected at every write, fsync and rename of add, delete, compact and re-encoding leaves the store as before or after",
+   "pass": true,
+   "detail": "6 passed, 19 deselected in 8.21s"
+  }
+ ],
+ "criteria": {
+  "B2-A": {
+   "met": true,
+   "checks": [
+    2,
+    3,
+    4
+   ]
+  },
+  "B2-R": {
+   "met": true,
+   "checks": [
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  "B2-S": {
+   "met": false,
+   "cpu_repo_median_ms": 11.988082499897246,
+   "gpu_whole_median_ms": 7.768892499939284,
+   "gpu_repo_median_ms": 7.926514500013582,
+   "gpu_met": true,
+   "cpu_whole_median_ms": 400.23477700003696
+  }
+ },
+ "synthetic": false,
+ "version": "7e66b60cc9cefde2",
+ "a4_code": "bc0476cb59f5eac9",
+ "a5_version": "8d199faf0bb79515",
+ "device": "Tesla T4",
+ "seconds": 875.9,
+ "all_pass": true
+}

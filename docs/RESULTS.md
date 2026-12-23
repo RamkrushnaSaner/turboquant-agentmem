@@ -478,3 +478,62 @@ norms, as G2 does.
 
 Limits: one GPU type; whole-memory search only (search within one repository, and on a CPU, come with the store in B2);
 the copy on Colab's disk.
+
+## AgentMem B2 — the memory store (2026-12-23, Tesla T4 + its 2-core CPU, code 7e66b60c, protocol P2 §2)
+**All 22 checks pass; B2-A and B2-R are MET; B2-S is NOT MET** — search within the bug's repository on Colab's CPU
+takes 11.99 ms at the median, above the 10 ms fixed in advance. A4's code is bc0476cb and A5's report 8d199faf; A3's
+inputs verified. The stage took 14.6 minutes.
+
+**The store holds every memory and answers exactly as Phase 1 measured.** Built from A3's embeddings in 20 batches
+under ⅛ of fp32, the rule moved it from fp16 (first 123,578 memories) to 4 bits (from 154,473) to 3 bits, re-check 20
+(at 617,892), re-encoding from the float16 copy each time:
+
+| | Qwen3 | gte |
+|---|---|---|
+| codes = one quantization of all (check 2) | 0 of 632,721,408 coordinates differ; norms identical | 0 of 474,541,056 differ; identical |
+| answers = A5's, plain and re-check 20 (check 3) | 100 % of questions (within the repository, whole memory, Recall@5) | 100 % |
+| Hit@5 within the repository · Recall@5 (re-check 20) | 0.3793 · 0.9993 | 0.3633 · 0.9932 |
+| CPU = float64 · CPU top 10 = GPU (check 4) | 1.0e-6 · 100 % (200 whole, 1,500 within the repository) | 1.0e-6 · 100 % |
+| RAM by the rule (budget) · disk | 248.9 MB (316.4 MB) · 1.53 GB | 187.7 MB (237.3 MB) · 1.16 GB |
+| added per second (20 batches, re-encodings included) | 21,205 | 30,390 |
+
+Re-encoding Qwen3's store to 1/16 of fp32 took 2.85 s: 1 bit, re-check 80, 90.7 MB of RAM; again 0 differing
+coordinates and 100 % of A5's 1-bit answers (Recall@5 0.9996 with re-check, 0.7355 without).
+
+**Reliability (checks 5–8, Qwen3).** Reopened: 1.60 s with quick verification, 8.83 s with every checksum; the same
+answers for 200 of 200 questions; one flipped byte in a segment's float16 copy (full verification) and in its codes
+(quick) was detected. Deleting 6,179 memories (1 %) took 24 ms; none came back in any of the 1,500 questions' answers;
+the answers equal the reference with them removed for 200 of 200 questions (whole memory and within the repository);
+compacting took 14.05 s and changed no answer. kill -9 at 20 random moments: 20 of 20 reopened stores were exactly the
+batches committed before the kill and passed full verification; 9 kills interrupted a write, whose files were removed on
+opening; the finished store had the same codes and answers as one built without kills. A failure injected at every
+file operation of every kind of change left the store as before or after it (6 of 6 tests).
+
+**Speed (Qwen3, 3 bits, re-check 20; medians, p95 in brackets):**
+
+| | GPU (T4) | CPU (Intel Xeon @ 2.00GHz, 2 cores) | criterion |
+|---|---|---|---|
+| within the bug's repository | 7.93 ms (8.36) | **11.99 ms (50.73)** | CPU ≤ 10 ms decides B2-S: **not met**; GPU ≤ 10 ms met |
+| whole memory (617,892) | 7.77 ms (8.04) | 400.2 ms (625.7) | GPU ≤ 10 ms met; CPU reported only |
+
+The 500 CPU-timed questions' repositories hold 7,583 memories at the median (p95 49,841). The CPU kernel's AVX2 version was chosen on
+that CPU (0.0044 s against 0.0141 s for the portable one on the calibration problem).
+
+**What it shows.**
+1. **The store adds nothing to the answers and nothing to the GPU time.** Its codes, scores and answers are those of
+   Phase 1 bit for bit, and a search with everything the store does (repository filter, ids, disk reads) takes 7.77 ms,
+   no slower than B1's bare pipeline (8.09 ms). It keeps every memory in 10.2× less RAM than fp32.
+2. **Crashes leave either the old state or the new one.** No injected failure and no kill produced a third state,
+   and deleted memories never returned.
+3. **The CPU misses its target by 20 %, and the reason is the memory layout, not the arithmetic.** Searching the whole
+   memory costs about 0.65 µs per memory on that CPU; searching one repository costs about 1.58 µs per memory, 2.4×
+   more, because a repository's memories are scattered among all 617,892 and each one's codes are fetched from 96
+   separate places. At the whole-memory rate the median repository would take about 4.9 ms. Laying each repository's
+   memories side by side is the evident fix; it is not part of B2.
+4. **The kill loop's real-data kills clustered at one moment.** 18 of 20 kills landed while the store was switching
+   from fp16 to 4 bits (batch 16: the kill loop's budget holds 15,937 memories at fp16), which took longer than the
+   longest delay (1.46 s). They tested repeated crashes during re-encoding; later adds and the 4 → 3 bit re-encoding
+   were not killed on real data. Check 8 covers those with a failure at every file operation.
+
+Limits: one GPU and one CPU type; the float16 copy on Colab's local disk; one writer at a time; the repository is the
+only filter.

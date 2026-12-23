@@ -1,8 +1,8 @@
-"""Check that every decimal number in the Phase 1 conclusions (and the A5 parts of RESULTS / README) appears in a report.
+"""Check that every decimal number in the Phase 1 conclusions (and the A5–B2 parts of RESULTS / README) is in a report.
 
     python tools/check_doc_numbers.py
 
-A number written with k decimals passes when some value in results/a3, a4 or a5's report.json rounds to it (as is, as
+A number written with k decimals passes when some value in results/a3 – b2's report.json rounds to it (as is, as
 a percentage ×100, or in MB / GB for byte counts), with or without its sign. Numbers that are not in a report are
 listed in ALLOWED with where they come from. Integers without separators (counts such as "3 of 4", depths, budgets)
 are not checked. A sanity net against typos, not a proof: each number was also read against the report by hand.
@@ -13,7 +13,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPORTS = ["results/a3/report.json", "results/a4/report.json", "results/a5/report.json", "results/b1/report.json"]
+REPORTS = ["results/a3/report.json", "results/a4/report.json", "results/a5/report.json", "results/b1/report.json",
+           "results/b2/report.json"]
 ALLOWED = {
     "0.01": "held-out regret tolerance, protocol §16",
     "0.95": "G2's Recall@5 bar, protocol",
@@ -32,9 +33,17 @@ ALLOWED = {
     "5.3": "B1: fp16 bytes / 3-bit bytes per memory, 2,048 / 388",
     "15.5": "B1: fp16 bytes / 1-bit bytes per memory, 2,048 / 132",
     "2,048": "fp16 bytes per memory at d = 1,024", "1,380": "B1 timed questions", "1,500": "questions",
+    "14.6": "B2: stage time 875.9 s / 60",
+    "10.2": "B2: fp32 bytes / RAM by the rule, Qwen3: 617,892 × 1,024 × 4 / 248,879,568 = 10.17",
+    "0.65": "B2: CPU whole-memory median per memory, 400.23 ms / 617,892 = 0.648 µs",
+    "1.58": "B2: CPU within-repository median / median repository size, 11.988 ms / 7,583 = 1.58 µs",
+    "2.4": "B2: 1.58 / 0.648 = 2.44",
+    "4.9": "B2: 7,583 × 0.648 µs = 4.91 ms",
+    "15,937": "B2: kill-loop budget 32,768,000 / 2,056 fp16 bytes per memory (floor)",
 }
 SECTIONS = [("docs/AGENTMEM_P1_CONCLUSIONS.md", None), ("docs/RESULTS.md", "## AgentMem A5"),
-            ("README.md", "| A5 |"), ("docs/RESULTS.md", "## AgentMem B1"), ("README.md", "| B1 |")]
+            ("README.md", "| A5 |"), ("docs/RESULTS.md", "## AgentMem B1"), ("README.md", "| B1 |"),
+            ("docs/RESULTS.md", "## AgentMem B2"), ("README.md", "| B2 |")]
 TOKEN = re.compile(r"(?<![\w.])([+−-]?\d{1,3}(?:,\d{3})+|[+−-]?\d+\.\d+)(\s?%|\s?MB|\s?GB)?")
 
 

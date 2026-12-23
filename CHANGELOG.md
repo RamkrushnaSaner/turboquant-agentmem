@@ -18,6 +18,10 @@
   faster chosen at load), the kill loop `experiments/b2_killloop.py`, stage `experiments/stage_b2.py`, tests
   (a failure injected at every file operation of every change), notebook; protocol §2 fixed first. `agentmem` added
   to the package.
+* Phase 2 · B2 results (2026-12-23, T4): 22 / 22 checks. The store's codes and answers equal A5's for 100 % of
+  questions (both models, 3 bits; 1 bit after re-encoding); CPU = float64 = GPU; reopening, checksums, deleting,
+  compaction, 20 / 20 kills and every injected failure pass. B2-A and B2-R MET; B2-S NOT MET: CPU search within the
+  repository 11.99 ms (target 10 ms); GPU 7.93 ms within the repository, 7.77 ms whole memory. `results/b2/`.
 
 ## 0.9.0 — 2026-12-19 (first public release)
 * Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), exact bit-packed storage, vector-search index,
