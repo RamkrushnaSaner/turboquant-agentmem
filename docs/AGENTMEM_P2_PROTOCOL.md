@@ -54,3 +54,58 @@ and 95th percentile reported.
   fp32; median ≤ 10 ms. Its Recall@5 is A4's (0.858), so it stays not met whatever B1 measures; size and time recorded.
 * **G2 as the rule uses it** (3 bits, re-check at 20): Recall@5 ≥ 0.95 (A5: 0.9994); RAM index ≥ 8× smaller than fp32
   (the float16 copy on disk is not RAM, stated as such); median warm latency ≤ 10 ms.
+
+## 2 · B2 — the memory store (fixed 2026-12-23, before any B2 measurement)
+**Why.** B1 gave a fast whole-memory search. An agent needs a store: memories added as they arrive, searched within the
+bug's repository (A4 and A5's main measure), deleted, kept safe across crashes, and usable without a GPU.
+
+**The store** (`agentmem/store.py`).
+* **Files:** write-once segments (bit-plane codes, float32 norms, ids, repository codes, optional metadata, the float16
+  copy, and a SHA-256 checksum of each file) and one `MANIFEST` listing them. Every change writes new files, fsyncs them,
+  then replaces the manifest in one step (temporary file, fsync, rename, fsync of the folder). Files the manifest does
+  not list are removed when the store opens.
+* **Adding:** each `add` writes one segment. The bit width is the rule's (`agentmem_rule.choose_format`) for the whole
+  store under its RAM budget; when the store outgrows that width, every segment is re-encoded from its float16 copy in
+  the same step. TurboQuant needs no training, so a memory's code does not depend on the others.
+* **Searching:** whole memory or one repository; TurboQuant scores (GPU: B1's kernel; CPU: the C kernel below) → top
+  k(b), ties to the lower row → float64 re-check against the float16 copy → top k. Deleted memories are never returned.
+* **Deleting:** a new tombstone file; `compact` rewrites the live memories into new segments.
+* **CPU search** (`turboquant/cpu_search.c`, compiled at first use with the system C compiler and OpenMP): per-question
+  lookup tables, each covering ⌊8 / b⌋ coordinates (one byte of index), summed over the groups and scaled by the norm.
+
+**Data.** A3's embeddings (read-only, every shard hash verified), both models, 617,892 memories in A3's order, with
+their repository and attempt; the quantizer of A4's run 0 (seed `a4-tq-0`), so every answer can be compared with A5's
+run-0 answers. RAM budget for the answer check: ⅛ of fp32 for all memories (the rule picks 3 bits, re-check 20, on both
+models). Re-encoding is checked by lowering the budget to 1/16 (1 bit, re-check 80; Qwen3).
+
+**Checks** (a failure marks the report failed):
+1. A4's code is `bc0476cb59f5eac9`; A5's report passes and is `8d199faf0bb79515`; A5's run-0 units for 1 and 3 bits are
+   present; A3's inputs verified.
+2. **Batches = one shot:** the codes of the store built in 20 batches equal the codes of one quantization of all
+   memories for ≥ 99.99 % of coordinates, every differing coordinate lying within 10⁻⁶ of a cell boundary (GPU float32
+   rounding depends on the batch size — A4 §15 D2), norms within A4's tolerance.
+3. **Same answers as A5 (GPU):** whole memory and within the repository, without and with re-check, the metrics and
+   Recall@5 equal A5's run-0 values for ≥ 99.5 % of the 1,500 questions, means within 0.001 — 3 bits on both models,
+   and 1 bit after re-encoding (Qwen3).
+4. **CPU = GPU:** CPU scores = float64 within 2 × 10⁻⁵ (200 questions); the re-checked top 10 equal the GPU's for
+   ≥ 99.5 % of questions, whole memory and within the repository.
+5. **Reopening:** a reopened store gives identical answers (200 questions); full verification of every checksum passes;
+   one flipped byte in a committed segment is detected.
+6. **Deleting:** after deleting a seeded 1 % of the memories, no answer contains one, and the answers equal those of
+   the same scores with the deleted memories removed (100 %); after `compact`, the answers are unchanged (100 %).
+7. **Killing:** a separate process adds 64 batches of 1,000 real memories to a new store and is killed (`kill -9`) at 20
+   random moments. After every kill the store opens, passes full verification, holds exactly the batches committed
+   before the kill (a prefix of the sequence) and answers a question.
+8. The unit tests inject a failure at every file write, fsync and rename of `add`, `delete`, `compact` and re-encoding;
+   every one must leave the reopened store exactly as it was before or after the change.
+
+**Latency** (Qwen3, 3 bits, re-check 20, on the Colab T4 runtime's own GPU and CPU, all its CPU cores; per question,
+after a warm-up; median and 95th percentile): GPU whole memory and within the repository (1,380 questions); CPU within
+the repository (500); CPU whole memory (50). Reported too: memories added per second, reopening time (quick and full
+verification) and re-encoding time.
+
+**Criteria.**
+* **B2-A — answers:** checks 2–4 pass.
+* **B2-R — reliability:** checks 5–8 pass.
+* **B2-S — speed:** CPU within the repository, median ≤ 10 ms (decides); GPU whole memory and GPU within the
+  repository, median ≤ 10 ms with the store's overhead. CPU whole memory reported, no target.
