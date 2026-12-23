@@ -1,0 +1,1051 @@
+{
+ "units": {
+  "qwen3-0.6b/1": {
+   "info": {
+    "bits": 1,
+    "depth": 80,
+    "backend": "triton",
+    "config": {
+     "block_n": 256,
+     "num_warps": 8,
+     "backend": "triton"
+    },
+    "tuning": [
+     {
+      "block_n": 64,
+      "num_warps": 2,
+      "median_ms": 6.29548100005195
+     },
+     {
+      "block_n": 64,
+      "num_warps": 4,
+      "median_ms": 6.965572499893824
+     },
+     {
+      "block_n": 64,
+      "num_warps": 8,
+      "median_ms": 6.777589999956035
+     },
+     {
+      "block_n": 128,
+      "num_warps": 2,
+      "median_ms": 6.241140500037545
+     },
+     {
+      "block_n": 128,
+      "num_warps": 4,
+      "median_ms": 6.2582329999258945
+     },
+     {
+      "block_n": 128,
+      "num_warps": 8,
+      "median_ms": 6.873775000030946
+     },
+     {
+      "block_n": 256,
+      "num_warps": 2,
+      "median_ms": 6.763634999970236
+     },
+     {
+      "block_n": 256,
+      "num_warps": 4,
+      "median_ms": 6.406386000094244
+     },
+     {
+      "block_n": 256,
+      "num_warps": 8,
+      "median_ms": 6.1991425000087474
+     }
+    ],
+    "roundtrip": true,
+    "bytes_per_memory": 132,
+    "bytes_formula": 132,
+    "score_err_single": 1.7735721896672274e-07,
+    "score_err_batch": 8.570071208247043e-07,
+    "seconds": 39.4,
+    "batch_kernel_error": null,
+    "sets_disjoint": true
+   },
+   "reproduction": {
+    "plain": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": -5.2007039563761737e-08,
+     "recall5": 0.7354666666666665
+    },
+    "recheck": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": 6.637573246592865e-08,
+     "recall5": 0.9996
+    },
+    "ok": true
+   },
+   "warm": {
+    "median_ms": 6.276891999846157,
+    "p95_ms": 6.67570445017418,
+    "n": 1380
+   },
+   "plain": {
+    "median_ms": 5.847949999974844,
+    "p95_ms": 6.01733139993712,
+    "n": 200
+   },
+   "cold": {
+    "median_ms": 7.270231999996213,
+    "p95_ms": 10.887158350101343,
+    "n": 200
+   },
+   "batch64": {
+    "median_ms": 2.189380109374639,
+    "p95_ms": 2.28186860937285,
+    "n": 21
+   },
+   "ram_ratio_vs_fp32": 31.03030303030303
+  },
+  "qwen3-0.6b/2": {
+   "info": {
+    "bits": 2,
+    "depth": 40,
+    "backend": "triton",
+    "config": {
+     "block_n": 256,
+     "num_warps": 4,
+     "backend": "triton"
+    },
+    "tuning": [
+     {
+      "block_n": 64,
+      "num_warps": 2,
+      "median_ms": 7.2809459999234605
+     },
+     {
+      "block_n": 64,
+      "num_warps": 4,
+      "median_ms": 8.663123000019368
+     },
+     {
+      "block_n": 64,
+      "num_warps": 8,
+      "median_ms": 9.142528499978653
+     },
+     {
+      "block_n": 128,
+      "num_warps": 2,
+      "median_ms": 7.003854999993564
+     },
+     {
+      "block_n": 128,
+      "num_warps": 4,
+      "median_ms": 7.021161500119888
+     },
+     {
+      "block_n": 128,
+      "num_warps": 8,
+      "median_ms": 8.319066500007466
+     },
+     {
+      "block_n": 256,
+      "num_warps": 2,
+      "median_ms": 9.552354499987814
+     },
+     {
+      "block_n": 256,
+      "num_warps": 4,
+      "median_ms": 6.933241499950782
+     },
+     {
+      "block_n": 256,
+      "num_warps": 8,
+      "median_ms": 7.0673894998662945
+     }
+    ],
+    "roundtrip": true,
+    "bytes_per_memory": 260,
+    "bytes_formula": 260,
+    "score_err_single": 2.2981831293567012e-07,
+    "score_err_batch": 1.3264829398229594e-06,
+    "seconds": 37.5,
+    "batch_kernel_error": null,
+    "sets_disjoint": true
+   },
+   "reproduction": {
+    "plain": {
+     "share_identical": 0.9993333333333333,
+     "hit5_diff": 0.0,
+     "recall5_diff": 0.0001333231608071639,
+     "recall5": 0.7894666666666665
+    },
+    "recheck": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": -5.7347615545211283e-08,
+     "recall5": 0.9998666666666667
+    },
+    "ok": true
+   },
+   "warm": {
+    "median_ms": 7.037204999960522,
+    "p95_ms": 7.337200249958187,
+    "n": 1380
+   },
+   "plain": {
+    "median_ms": 6.7427039998619875,
+    "p95_ms": 6.911525099951632,
+    "n": 200
+   },
+   "cold": {
+    "median_ms": 7.5821425000413,
+    "p95_ms": 7.954436099942086,
+    "n": 200
+   },
+   "batch64": {
+    "median_ms": 1.6389744531224437,
+    "p95_ms": 1.6757269062495084,
+    "n": 21
+   },
+   "ram_ratio_vs_fp32": 15.753846153846155
+  },
+  "qwen3-0.6b/3": {
+   "info": {
+    "bits": 3,
+    "depth": 20,
+    "backend": "triton",
+    "config": {
+     "block_n": 256,
+     "num_warps": 4,
+     "backend": "triton"
+    },
+    "tuning": [
+     {
+      "block_n": 64,
+      "num_warps": 2,
+      "median_ms": 8.385011000086706
+     },
+     {
+      "block_n": 64,
+      "num_warps": 4,
+      "median_ms": 10.550558499971885
+     },
+     {
+      "block_n": 64,
+      "num_warps": 8,
+      "median_ms": 10.871949500028677
+     },
+     {
+      "block_n": 128,
+      "num_warps": 2,
+      "median_ms": 8.113173500078119
+     },
+     {
+      "block_n": 128,
+      "num_warps": 4,
+      "median_ms": 8.226023000020177
+     },
+     {
+      "block_n": 128,
+      "num_warps": 8,
+      "median_ms": 10.33763700002055
+     },
+     {
+      "block_n": 256,
+      "num_warps": 2,
+      "median_ms": 10.600864499906493
+     },
+     {
+      "block_n": 256,
+      "num_warps": 4,
+      "median_ms": 7.98409000014999
+     },
+     {
+      "block_n": 256,
+      "num_warps": 8,
+      "median_ms": 8.116549000078521
+     }
+    ],
+    "roundtrip": true,
+    "bytes_per_memory": 388,
+    "bytes_formula": 388,
+    "score_err_single": 2.2916504616166122e-07,
+    "score_err_batch": 1.4476140288710582e-06,
+    "seconds": 43.2,
+    "batch_kernel_error": null,
+    "sets_disjoint": true
+   },
+   "reproduction": {
+    "plain": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": -1.389185577682639e-08,
+     "recall5": 0.8529333333333334
+    },
+    "recheck": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": 1.1285146039874405e-08,
+     "recall5": 0.9993333333333333
+    },
+    "ok": true
+   },
+   "warm": {
+    "median_ms": 8.093458999837821,
+    "p95_ms": 8.33986040011041,
+    "n": 1380
+   },
+   "plain": {
+    "median_ms": 7.913017499959096,
+    "p95_ms": 8.097238449954602,
+    "n": 200
+   },
+   "cold": {
+    "median_ms": 8.5028669999474,
+    "p95_ms": 8.799462300157757,
+    "n": 200
+   },
+   "batch64": {
+    "median_ms": 1.5243140625003093,
+    "p95_ms": 1.5924576406227686,
+    "n": 21
+   },
+   "ram_ratio_vs_fp32": 10.556701030927835
+  },
+  "qwen3-0.6b/4": {
+   "info": {
+    "bits": 4,
+    "depth": 10,
+    "backend": "triton",
+    "config": {
+     "block_n": 256,
+     "num_warps": 8,
+     "backend": "triton"
+    },
+    "tuning": [
+     {
+      "block_n": 64,
+      "num_warps": 2,
+      "median_ms": 9.676102499952322
+     },
+     {
+      "block_n": 64,
+      "num_warps": 4,
+      "median_ms": 13.7846619999209
+     },
+     {
+      "block_n": 64,
+      "num_warps": 8,
+      "median_ms": 13.245123500155387
+     },
+     {
+      "block_n": 128,
+      "num_warps": 2,
+      "median_ms": 9.493236000025718
+     },
+     {
+      "block_n": 128,
+      "num_warps": 4,
+      "median_ms": 9.443052499932492
+     },
+     {
+      "block_n": 128,
+      "num_warps": 8,
+      "median_ms": 15.444025999954647
+     },
+     {
+      "block_n": 256,
+      "num_warps": 2,
+      "median_ms": 14.813509500072541
+     },
+     {
+      "block_n": 256,
+      "num_warps": 4,
+      "median_ms": 9.06799950007553
+     },
+     {
+      "block_n": 256,
+      "num_warps": 8,
+      "median_ms": 8.96332249999432
+     }
+    ],
+    "roundtrip": true,
+    "bytes_per_memory": 516,
+    "bytes_formula": 516,
+    "score_err_single": 2.497021549530132e-07,
+    "score_err_batch": 1.4138213583203552e-06,
+    "seconds": 49.9,
+    "batch_kernel_error": null,
+    "sets_disjoint": true
+   },
+   "reproduction": {
+    "plain": {
+     "share_identical": 0.9993333333333333,
+     "hit5_diff": 0.0,
+     "recall5_diff": 0.00013325519561779853,
+     "recall5": 0.9132000000000001
+    },
+    "recheck": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": -3.477732346546247e-08,
+     "recall5": 0.9985333333333333
+    },
+    "ok": true
+   },
+   "warm": {
+    "median_ms": 8.97446750002473,
+    "p95_ms": 9.177235450101762,
+    "n": 1380
+   },
+   "plain": {
+    "median_ms": 8.8074239999969,
+    "p95_ms": 9.030781349974859,
+    "n": 200
+   },
+   "cold": {
+    "median_ms": 9.211431999915476,
+    "p95_ms": 9.497364400044717,
+    "n": 200
+   },
+   "batch64": {
+    "median_ms": 1.8481874843772061,
+    "p95_ms": 1.9398232031235807,
+    "n": 21
+   },
+   "ram_ratio_vs_fp32": 7.937984496124031
+  },
+  "gte-modernbert/1": {
+   "info": {
+    "bits": 1,
+    "depth": 80,
+    "backend": "triton",
+    "config": {
+     "block_n": 128,
+     "num_warps": 2,
+     "backend": "triton"
+    },
+    "tuning": [
+     {
+      "block_n": 64,
+      "num_warps": 2,
+      "median_ms": 5.232171500097138
+     },
+     {
+      "block_n": 64,
+      "num_warps": 4,
+      "median_ms": 5.838115500182539
+     },
+     {
+      "block_n": 64,
+      "num_warps": 8,
+      "median_ms": 5.676337000068088
+     },
+     {
+      "block_n": 128,
+      "num_warps": 2,
+      "median_ms": 5.166443999996773
+     },
+     {
+      "block_n": 128,
+      "num_warps": 4,
+      "median_ms": 5.232216499848619
+     },
+     {
+      "block_n": 128,
+      "num_warps": 8,
+      "median_ms": 5.7720689999314345
+     },
+     {
+      "block_n": 256,
+      "num_warps": 2,
+      "median_ms": 5.329394499995033
+     },
+     {
+      "block_n": 256,
+      "num_warps": 4,
+      "median_ms": 5.303319499944337
+     },
+     {
+      "block_n": 256,
+      "num_warps": 8,
+      "median_ms": 5.3896145000180695
+     }
+    ],
+    "roundtrip": true,
+    "bytes_per_memory": 100,
+    "bytes_formula": 100,
+    "score_err_single": 1.451548092279431e-07,
+    "score_err_batch": 8.102250577124437e-07,
+    "seconds": 28.8,
+    "batch_kernel_error": null,
+    "sets_disjoint": true
+   },
+   "reproduction": {
+    "plain": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": -3.945032756025313e-08,
+     "recall5": 0.6361333333333333
+    },
+    "recheck": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": -8.401870732477335e-08,
+     "recall5": 0.9944
+    },
+    "ok": true
+   },
+   "warm": {
+    "median_ms": 5.40363199991134,
+    "p95_ms": 5.78501784996206,
+    "n": 1380
+   },
+   "plain": {
+    "median_ms": 4.932501999974193,
+    "p95_ms": 5.0292738499592815,
+    "n": 200
+   },
+   "cold": {
+    "median_ms": 6.628899500014995,
+    "p95_ms": 7.20285449996254,
+    "n": 200
+   },
+   "batch64": {
+    "median_ms": 1.363629687503476,
+    "p95_ms": 1.43265748437571,
+    "n": 21
+   },
+   "ram_ratio_vs_fp32": 30.72
+  },
+  "gte-modernbert/2": {
+   "info": {
+    "bits": 2,
+    "depth": 40,
+    "backend": "triton",
+    "config": {
+     "block_n": 256,
+     "num_warps": 4,
+     "backend": "triton"
+    },
+    "tuning": [
+     {
+      "block_n": 64,
+      "num_warps": 2,
+      "median_ms": 6.0959569999567975
+     },
+     {
+      "block_n": 64,
+      "num_warps": 4,
+      "median_ms": 7.300319000023592
+     },
+     {
+      "block_n": 64,
+      "num_warps": 8,
+      "median_ms": 7.766913999944336
+     },
+     {
+      "block_n": 128,
+      "num_warps": 2,
+      "median_ms": 5.931000500027039
+     },
+     {
+      "block_n": 128,
+      "num_warps": 4,
+      "median_ms": 5.993141000089963
+     },
+     {
+      "block_n": 128,
+      "num_warps": 8,
+      "median_ms": 7.14486350000243
+     },
+     {
+      "block_n": 256,
+      "num_warps": 2,
+      "median_ms": 8.012217999976201
+     },
+     {
+      "block_n": 256,
+      "num_warps": 4,
+      "median_ms": 5.772775500076932
+     },
+     {
+      "block_n": 256,
+      "num_warps": 8,
+      "median_ms": 5.865173499955745
+     }
+    ],
+    "roundtrip": true,
+    "bytes_per_memory": 196,
+    "bytes_formula": 196,
+    "score_err_single": 2.2032443625086273e-07,
+    "score_err_batch": 1.2707430053771063e-06,
+    "seconds": 32.5,
+    "batch_kernel_error": null,
+    "sets_disjoint": true
+   },
+   "reproduction": {
+    "plain": {
+     "share_identical": 0.9993333333333333,
+     "hit5_diff": 0.0,
+     "recall5_diff": -5.947748826784505e-08,
+     "recall5": 0.6901333333333333
+    },
+    "recheck": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": -2.6671091557517457e-08,
+     "recall5": 0.9945333333333335
+    },
+    "ok": true
+   },
+   "warm": {
+    "median_ms": 5.659855499970945,
+    "p95_ms": 5.9314476001191,
+    "n": 1380
+   },
+   "plain": {
+    "median_ms": 5.428852500131143,
+    "p95_ms": 5.556236850043206,
+    "n": 200
+   },
+   "cold": {
+    "median_ms": 6.238670500010812,
+    "p95_ms": 6.612714199809488,
+    "n": 200
+   },
+   "batch64": {
+    "median_ms": 1.319368843748947,
+    "p95_ms": 1.5047303593753725,
+    "n": 21
+   },
+   "ram_ratio_vs_fp32": 15.673469387755102
+  },
+  "gte-modernbert/3": {
+   "info": {
+    "bits": 3,
+    "depth": 20,
+    "backend": "triton",
+    "config": {
+     "block_n": 256,
+     "num_warps": 4,
+     "backend": "triton"
+    },
+    "tuning": [
+     {
+      "block_n": 64,
+      "num_warps": 2,
+      "median_ms": 6.563880999920002
+     },
+     {
+      "block_n": 64,
+      "num_warps": 4,
+      "median_ms": 8.118723499933367
+     },
+     {
+      "block_n": 64,
+      "num_warps": 8,
+      "median_ms": 8.418113499942592
+     },
+     {
+      "block_n": 128,
+      "num_warps": 2,
+      "median_ms": 6.259123000063482
+     },
+     {
+      "block_n": 128,
+      "num_warps": 4,
+      "median_ms": 6.2857220000296365
+     },
+     {
+      "block_n": 128,
+      "num_warps": 8,
+      "median_ms": 7.943175999912455
+     },
+     {
+      "block_n": 256,
+      "num_warps": 2,
+      "median_ms": 8.105022999984612
+     },
+     {
+      "block_n": 256,
+      "num_warps": 4,
+      "median_ms": 6.063081999968745
+     },
+     {
+      "block_n": 256,
+      "num_warps": 8,
+      "median_ms": 6.235403999880873
+     }
+    ],
+    "roundtrip": true,
+    "bytes_per_memory": 292,
+    "bytes_formula": 292,
+    "score_err_single": 2.3238320312479743e-07,
+    "score_err_batch": 1.3257656227283476e-06,
+    "seconds": 35.0,
+    "batch_kernel_error": null,
+    "sets_disjoint": true
+   },
+   "reproduction": {
+    "plain": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": 2.6766459049198943e-08,
+     "recall5": 0.7730666666666666
+    },
+    "recheck": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": -4.100799588790949e-09,
+     "recall5": 0.9932
+    },
+    "ok": true
+   },
+   "warm": {
+    "median_ms": 6.134266000003663,
+    "p95_ms": 6.388963499989586,
+    "n": 1380
+   },
+   "plain": {
+    "median_ms": 6.043856500127731,
+    "p95_ms": 6.133135800087075,
+    "n": 200
+   },
+   "cold": {
+    "median_ms": 6.526559500002804,
+    "p95_ms": 7.5631244999613045,
+    "n": 200
+   },
+   "batch64": {
+    "median_ms": 1.1810175156270475,
+    "p95_ms": 1.2734204531241744,
+    "n": 21
+   },
+   "ram_ratio_vs_fp32": 10.520547945205479
+  },
+  "gte-modernbert/4": {
+   "info": {
+    "bits": 4,
+    "depth": 10,
+    "backend": "triton",
+    "config": {
+     "block_n": 256,
+     "num_warps": 4,
+     "backend": "triton"
+    },
+    "tuning": [
+     {
+      "block_n": 64,
+      "num_warps": 2,
+      "median_ms": 7.407292500033691
+     },
+     {
+      "block_n": 64,
+      "num_warps": 4,
+      "median_ms": 10.417015499797344
+     },
+     {
+      "block_n": 64,
+      "num_warps": 8,
+      "median_ms": 10.002830000075846
+     },
+     {
+      "block_n": 128,
+      "num_warps": 2,
+      "median_ms": 7.168158000013136
+     },
+     {
+      "block_n": 128,
+      "num_warps": 4,
+      "median_ms": 7.054978000041956
+     },
+     {
+      "block_n": 128,
+      "num_warps": 8,
+      "median_ms": 11.622891499996513
+     },
+     {
+      "block_n": 256,
+      "num_warps": 2,
+      "median_ms": 11.749497499977224
+     },
+     {
+      "block_n": 256,
+      "num_warps": 4,
+      "median_ms": 6.781023500025185
+     },
+     {
+      "block_n": 256,
+      "num_warps": 8,
+      "median_ms": 6.877015499981098
+     }
+    ],
+    "roundtrip": true,
+    "bytes_per_memory": 388,
+    "bytes_formula": 388,
+    "score_err_single": 2.4974168844060785e-07,
+    "score_err_batch": 1.4557407431725622e-06,
+    "seconds": 40.4,
+    "batch_kernel_error": null,
+    "sets_disjoint": true
+   },
+   "reproduction": {
+    "plain": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": -7.61667888760087e-08,
+     "recall5": 0.8601333333333332
+    },
+    "recheck": {
+     "share_identical": 1.0,
+     "hit5_diff": 0.0,
+     "recall5_diff": -1.4050801522280665e-08,
+     "recall5": 0.9902666666666667
+    },
+    "ok": true
+   },
+   "warm": {
+    "median_ms": 6.8681114998980775,
+    "p95_ms": 7.104672049979399,
+    "n": 1380
+   },
+   "plain": {
+    "median_ms": 6.717563000051996,
+    "p95_ms": 6.884201650041177,
+    "n": 200
+   },
+   "cold": {
+    "median_ms": 7.122798500063254,
+    "p95_ms": 7.386378900014279,
+    "n": 200
+   },
+   "batch64": {
+    "median_ms": 1.2136579374981693,
+    "p95_ms": 1.4212852500001816,
+    "n": 21
+   },
+   "ram_ratio_vs_fp32": 7.917525773195877
+  }
+ },
+ "checks": [
+  {
+   "check": "A4's code (it builds the quantizers) is version bc0476cb59f5eac9",
+   "pass": true,
+   "detail": "A4 code here bc0476cb59f5eac9"
+  },
+  {
+   "check": "A5's report passes, is real and is version 8d199faf0bb79515",
+   "pass": true,
+   "detail": "version 8d199faf0bb79515, all checks passed True"
+  },
+  {
+   "check": "A5's run-0 units are present (1\u20134 bits, both models)",
+   "pass": true,
+   "detail": "all 8"
+  },
+  {
+   "check": "A3's report passes",
+   "pass": true,
+   "detail": "21 checks"
+  },
+  {
+   "check": "qwen3-0.6b: A3 embeddings match the corpus and model fingerprints; every shard hash verified",
+   "pass": true,
+   "detail": "617,892 \u00d7 1024 memories, 1,500 questions, 109 s"
+  },
+  {
+   "check": "gte-modernbert: A3 embeddings match the corpus and model fingerprints; every shard hash verified",
+   "pass": true,
+   "detail": "617,892 \u00d7 768 memories, 1,500 questions, 97 s"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 1 bit(s): bit-planes = the library's codes; bytes = formula",
+   "pass": true,
+   "detail": "round trip True, 132 bytes per memory (formula 132)"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 1 bit(s): kernel scores = float64 (\u2264 2e-05)",
+   "pass": true,
+   "detail": "largest difference 8.6e-07 (one question 1.8e-07, batch 8.6e-07)"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 1 bit(s): the same answers as A5 (plain and re-check 80)",
+   "pass": true,
+   "detail": "identical 1.0000 / 1.0000; mean differences \u2264 6.6e-08"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 1 bit(s): tuning and timed questions disjoint",
+   "pass": true,
+   "detail": "disjoint"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 2 bit(s): bit-planes = the library's codes; bytes = formula",
+   "pass": true,
+   "detail": "round trip True, 260 bytes per memory (formula 260)"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 2 bit(s): kernel scores = float64 (\u2264 2e-05)",
+   "pass": true,
+   "detail": "largest difference 1.3e-06 (one question 2.3e-07, batch 1.3e-06)"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 2 bit(s): the same answers as A5 (plain and re-check 40)",
+   "pass": true,
+   "detail": "identical 0.9993 / 1.0000; mean differences \u2264 1.3e-04"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 2 bit(s): tuning and timed questions disjoint",
+   "pass": true,
+   "detail": "disjoint"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 3 bit(s): bit-planes = the library's codes; bytes = formula",
+   "pass": true,
+   "detail": "round trip True, 388 bytes per memory (formula 388)"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 3 bit(s): kernel scores = float64 (\u2264 2e-05)",
+   "pass": true,
+   "detail": "largest difference 1.4e-06 (one question 2.3e-07, batch 1.4e-06)"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 3 bit(s): the same answers as A5 (plain and re-check 20)",
+   "pass": true,
+   "detail": "identical 1.0000 / 1.0000; mean differences \u2264 1.4e-08"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 3 bit(s): tuning and timed questions disjoint",
+   "pass": true,
+   "detail": "disjoint"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 4 bit(s): bit-planes = the library's codes; bytes = formula",
+   "pass": true,
+   "detail": "round trip True, 516 bytes per memory (formula 516)"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 4 bit(s): kernel scores = float64 (\u2264 2e-05)",
+   "pass": true,
+   "detail": "largest difference 1.4e-06 (one question 2.5e-07, batch 1.4e-06)"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 4 bit(s): the same answers as A5 (plain and re-check 10)",
+   "pass": true,
+   "detail": "identical 0.9993 / 1.0000; mean differences \u2264 1.3e-04"
+  },
+  {
+   "check": "qwen3-0.6b \u00b7 4 bit(s): tuning and timed questions disjoint",
+   "pass": true,
+   "detail": "disjoint"
+  },
+  {
+   "check": "gte-modernbert \u00b7 1 bit(s): bit-planes = the library's codes; bytes = formula",
+   "pass": true,
+   "detail": "round trip True, 100 bytes per memory (formula 100)"
+  },
+  {
+   "check": "gte-modernbert \u00b7 1 bit(s): kernel scores = float64 (\u2264 2e-05)",
+   "pass": true,
+   "detail": "largest difference 8.1e-07 (one question 1.5e-07, batch 8.1e-07)"
+  },
+  {
+   "check": "gte-modernbert \u00b7 1 bit(s): the same answers as A5 (plain and re-check 80)",
+   "pass": true,
+   "detail": "identical 1.0000 / 1.0000; mean differences \u2264 8.4e-08"
+  },
+  {
+   "check": "gte-modernbert \u00b7 1 bit(s): tuning and timed questions disjoint",
+   "pass": true,
+   "detail": "disjoint"
+  },
+  {
+   "check": "gte-modernbert \u00b7 2 bit(s): bit-planes = the library's codes; bytes = formula",
+   "pass": true,
+   "detail": "round trip True, 196 bytes per memory (formula 196)"
+  },
+  {
+   "check": "gte-modernbert \u00b7 2 bit(s): kernel scores = float64 (\u2264 2e-05)",
+   "pass": true,
+   "detail": "largest difference 1.3e-06 (one question 2.2e-07, batch 1.3e-06)"
+  },
+  {
+   "check": "gte-modernbert \u00b7 2 bit(s): the same answers as A5 (plain and re-check 40)",
+   "pass": true,
+   "detail": "identical 0.9993 / 1.0000; mean differences \u2264 5.9e-08"
+  },
+  {
+   "check": "gte-modernbert \u00b7 2 bit(s): tuning and timed questions disjoint",
+   "pass": true,
+   "detail": "disjoint"
+  },
+  {
+   "check": "gte-modernbert \u00b7 3 bit(s): bit-planes = the library's codes; bytes = formula",
+   "pass": true,
+   "detail": "round trip True, 292 bytes per memory (formula 292)"
+  },
+  {
+   "check": "gte-modernbert \u00b7 3 bit(s): kernel scores = float64 (\u2264 2e-05)",
+   "pass": true,
+   "detail": "largest difference 1.3e-06 (one question 2.3e-07, batch 1.3e-06)"
+  },
+  {
+   "check": "gte-modernbert \u00b7 3 bit(s): the same answers as A5 (plain and re-check 20)",
+   "pass": true,
+   "detail": "identical 1.0000 / 1.0000; mean differences \u2264 2.7e-08"
+  },
+  {
+   "check": "gte-modernbert \u00b7 3 bit(s): tuning and timed questions disjoint",
+   "pass": true,
+   "detail": "disjoint"
+  },
+  {
+   "check": "gte-modernbert \u00b7 4 bit(s): bit-planes = the library's codes; bytes = formula",
+   "pass": true,
+   "detail": "round trip True, 388 bytes per memory (formula 388)"
+  },
+  {
+   "check": "gte-modernbert \u00b7 4 bit(s): kernel scores = float64 (\u2264 2e-05)",
+   "pass": true,
+   "detail": "largest difference 1.5e-06 (one question 2.5e-07, batch 1.5e-06)"
+  },
+  {
+   "check": "gte-modernbert \u00b7 4 bit(s): the same answers as A5 (plain and re-check 10)",
+   "pass": true,
+   "detail": "identical 1.0000 / 1.0000; mean differences \u2264 7.6e-08"
+  },
+  {
+   "check": "gte-modernbert \u00b7 4 bit(s): tuning and timed questions disjoint",
+   "pass": true,
+   "detail": "disjoint"
+  }
+ ],
+ "synthetic": false,
+ "version": "d4e77236fcc4226b",
+ "a4_code": "bc0476cb59f5eac9",
+ "a5_version": "8d199faf0bb79515",
+ "device": "Tesla T4",
+ "criteria": {
+  "B1-S": {
+   "met": true,
+   "median_ms": {
+    "1": 6.276891999846157,
+    "2": 7.037204999960522,
+    "3": 8.093458999837821,
+    "4": 8.97446750002473
+   }
+  },
+  "G2 as written": {
+   "met": false,
+   "recall5_A4": 0.8578222393989563,
+   "ratio": 10.556701030927835,
+   "median_ms_plain": 7.913017499959096,
+   "note": "Recall@5 of the plain 3-bit index is A4's 0.858 < 0.95, so not met whatever B1 measures"
+  },
+  "G2 with re-check": {
+   "recall5": 0.9993333333333333,
+   "ratio": 10.556701030927835,
+   "median_ms": 8.093458999837821,
+   "met": true
+  }
+ },
+ "all_pass": true,
+ "seconds": 244.9
+}

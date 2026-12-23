@@ -433,3 +433,48 @@ on gte, compressed search spreads it more (1 bit: +0.102 attempts [+0.070, +0.13
 
 Conclusions of Phase 1 and the Phase 2 brief: [`AGENTMEM_P1_CONCLUSIONS.md`](AGENTMEM_P1_CONCLUSIONS.md). After the run,
 `agentmem_rule.RECHECK_DEPTH` was set to the measured k(b) and the dropped option removed.
+
+## AgentMem B1 — fast search over TurboQuant codes (2026-12-23, Tesla T4, code d4e77236, protocol P2 §1)
+**All 38 checks pass.** A4's code is bc0476cb and A5's report 8d199faf; A3's inputs verified. For every width and both
+models: the bit-planes equal the library's codes (100–516 bytes per memory, as the formula); the kernel's scores equal
+float64 within 1.5e-6 (limit 2e-5); **the answers equal A5's** for 99.93–100 % of the 1,500 questions without
+re-check and 100 % with it; the tuning and timed questions are disjoint. The stage took 245 s.
+
+Median time per search over all 617,892 memories, one question at a time (1,380 timed questions; plain and cold 200;
+batches 21 × 64), T4:
+
+| model · width | re-check | warm (p95) | plain | cold (p95) | batch 64, per question | Recall@5 (plain) | smaller than fp32 |
+|---|---|---|---|---|---|---|---|
+| Qwen3 · 1 bit | 80 | **6.28** (6.68) ms | 5.85 | 7.27 (10.89) | 2.19 | 0.9996 (0.7355) | 31.0× |
+| Qwen3 · 2 bits | 40 | **7.04** (7.34) | 6.74 | 7.58 (7.95) | 1.64 | 0.9999 (0.7895) | 15.8× |
+| Qwen3 · 3 bits | 20 | **8.09** (8.34) | 7.91 | 8.50 (8.80) | 1.52 | 0.9993 (0.8529) | 10.6× |
+| Qwen3 · 4 bits | 10 | **8.97** (9.18) | 8.81 | 9.21 (9.50) | 1.85 | 0.9985 (0.9132) | 7.9× |
+| gte · 1 bit | 80 | 5.40 (5.79) | 4.93 | 6.63 (7.20) | 1.36 | 0.9944 (0.6361) | 30.7× |
+| gte · 2 bits | 40 | 5.66 (5.93) | 5.43 | 6.24 (6.61) | 1.32 | 0.9945 (0.6901) | 15.7× |
+| gte · 3 bits | 20 | 6.13 (6.39) | 6.04 | 6.53 (7.56) | 1.18 | 0.9932 (0.7731) | 10.5× |
+| gte · 4 bits | 10 | 6.87 (7.10) | 6.72 | 7.12 (7.39) | 1.21 | 0.9903 (0.8601) | 7.9× |
+
+*warm*: with re-check, the float16 copy held in memory by the operating system; *plain*: no re-check; *cold*: the
+copy's cached pages dropped before each question; Recall@5 vs exact search, run 0. "Smaller than fp32" counts codes and
+norms, as G2 does.
+
+| criterion | verdict | numbers |
+|---|---|---|
+| **B1-S** (Qwen3, every width ≤ 10 ms with re-check, warm) | **MET** | 6.28 / 7.04 / 8.09 / 8.97 ms for 1–4 bits |
+| **G2 with re-check** (3 bits, re-check 20) | **MET** | Recall@5 0.9993; 10.6× smaller than fp32 in RAM (the float16 copy is on disk); 8.09 ms |
+| G2 as written (3 bits, plain index) | not met | Recall@5 0.858 (A4) < 0.95; size 10.6× and time 7.91 ms would pass |
+
+**What it shows.**
+1. **26× faster than Phase 1's index** at 3 bits (212.8 ms → 8.09 ms with re-check), and every width is under 10 ms on
+   both models. Re-checking costs under 0.5 ms (warm minus plain), so the rule's faithfulness comes almost free.
+2. **On the GPU it is as fast as exact search, not faster.** Plain 3-bit search takes 7.91 ms against 7.95 ms for an
+   exact fp16 matrix product (A4). The gain is memory: 388 bytes per memory instead of 2,048 at fp16 (5.3× less) at the
+   same speed, and 15.5× less at 1 bit.
+3. **The kernel is limited by arithmetic, not by memory.** Its time grows with the bit width (plain 5.85 → 8.81 ms on
+   Qwen3), and it reads its codes at about 30 GB/s at 3 bits, a tenth of what the T4 can stream (320 GB/s). A
+   lookup-table kernel could go further; G2 does not need it.
+4. **Disk and batches.** Dropping the copy's cache raises the median by at most 1.2 ms (gte, 1 bit, 80 rows read); the
+   worst 95th percentile is 10.89 ms (Qwen3, 1 bit). Answering 64 questions at once takes 1.18–2.19 ms per question.
+
+Limits: one GPU type; whole-memory search only (search within one repository, and on a CPU, come with the store in B2);
+the copy on Colab's disk.

@@ -88,6 +88,8 @@ restores exact answers. Its value is a shallower re-check, which A5 did not meas
 * **Speed (G2 not met).** The current index decodes every memory for every question: 212.8 ms per search on a T4,
   against 8.0 ms for exact fp16 matrix multiplication. The re-check adds k random reads of 2d bytes from disk per
   question (1 bit: 80 × 2 KB at d = 1,024). Only the depth-20 re-check was timed (+0.7 ms on Colab).
+  *Update 2026-12-23: Phase 2's B1 search meets G2 with re-check — 8.09 ms per search at 3 bits on a T4, every width
+  ≤ 10 ms, with the same answers ([RESULTS](RESULTS.md)).*
 * **The fallback.** When even 1 bit cannot keep every memory (1/32 here), the rule's re-check was not measured, and which
   memories to give up was a random choice of attempts.
 * **Generality.** One task family (Python bug fixing, SWE-smith), retrieval only (not whether the agent then fixes the

@@ -51,7 +51,7 @@ Phase 2 sub-stages (rules: `docs/AGENTMEM_P2_PROTOCOL.md`, each fixed before its
 
 | | Builds | Gate (must pass) | Status |
 |---|---|---|---|
-| B1 | Fast search over TurboQuant codes (`turboquant/fastsearch.py`): bit-plane layout (b·d⁄8 bytes per memory), a fused Triton kernel scoring ‖x‖·⟨Πq, c[idx]⟩ straight from the codes, top k(b), re-check against a float16 copy on disk; GPU, whole memory | bit-planes = the library's codes; kernel = float64 (≤ 2×10⁻⁵); the same answers as A5 (≥ 99.5 %); B1-S: median ≤ 10 ms per search at every width with re-check (Qwen3, T4, warm); G2 judged as written and with re-check | **built** — to run |
+| B1 | Fast search over TurboQuant codes (`turboquant/fastsearch.py`): bit-plane layout (b·d⁄8 bytes per memory), a fused Triton kernel scoring ‖x‖·⟨Πq, c[idx]⟩ straight from the codes, top k(b), re-check against a float16 copy on disk; GPU, whole memory | bit-planes = the library's codes; kernel = float64 (≤ 2×10⁻⁵); the same answers as A5 (≥ 99.5 %); B1-S: median ≤ 10 ms per search at every width with re-check (Qwen3, T4, warm); G2 judged as written and with re-check | **done** 2026-12-23: 38 / 38 checks; answers = A5's; B1-S MET (6.28 / 7.04 / 8.09 / 8.97 ms for 1–4 bits); G2 with re-check MET; G2 as written not met (Recall@5 0.858); as fast as exact fp16 on the GPU, 5.3× less memory (RESULTS) |
 
 ## Goal criteria (fixed on 2026-12-08, before Stages 8a2, 8b and P1 were run)
 Goal: show whether compressing an agent's memory with TurboQuant costs almost no quality, so a small model on cheap

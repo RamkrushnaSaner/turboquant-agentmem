@@ -13,7 +13,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPORTS = ["results/a3/report.json", "results/a4/report.json", "results/a5/report.json"]
+REPORTS = ["results/a3/report.json", "results/a4/report.json", "results/a5/report.json", "results/b1/report.json"]
 ALLOWED = {
     "0.01": "held-out regret tolerance, protocol §16",
     "0.95": "G2's Recall@5 bar, protocol",
@@ -23,9 +23,18 @@ ALLOWED = {
     "617,892": "memories (A3 / A4 n)", "1,295": "questions with a relevant memory", "1,000": "halvings, protocol §16",
     "1,024": "Qwen3 dimension", "2,000": "bootstrap resamples, protocol §14",
     "2.5": "interval quantile", "97.5": "interval quantile",
+    "99.93": "B1: share of questions identical to A5 without re-check, 1,499 / 1,500 (report: 0.9993333)",
+    "1.5e-6": "B1: largest kernel-vs-float64 difference (report: 1.46e-6)",
+    "0.5": "B1: re-check cost, warm − plain medians, largest 0.47 ms (gte, 1 bit)",
+    "1.2": "B1: cold − warm medians, largest 1.23 ms (gte, 1 bit)",
+    "320": "T4 memory bandwidth, NVIDIA's specification (GB/s)",
+    "30": "B1: codes read per second, plain 3 bits Qwen3: 617,892 × 384 B / 7.91 ms = 30.0 GB/s",
+    "5.3": "B1: fp16 bytes / 3-bit bytes per memory, 2,048 / 388",
+    "15.5": "B1: fp16 bytes / 1-bit bytes per memory, 2,048 / 132",
+    "2,048": "fp16 bytes per memory at d = 1,024", "1,380": "B1 timed questions", "1,500": "questions",
 }
 SECTIONS = [("docs/AGENTMEM_P1_CONCLUSIONS.md", None), ("docs/RESULTS.md", "## AgentMem A5"),
-            ("README.md", "| A5 |")]
+            ("README.md", "| A5 |"), ("docs/RESULTS.md", "## AgentMem B1"), ("README.md", "| B1 |")]
 TOKEN = re.compile(r"(?<![\w.])([+−-]?\d{1,3}(?:,\d{3})+|[+−-]?\d+\.\d+)(\s?%|\s?MB|\s?GB)?")
 
 
