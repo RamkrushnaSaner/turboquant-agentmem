@@ -90,6 +90,46 @@ def test_both_implementations_give_the_same_bits(b):
     assert np.array_equal(a, CS.scores(buf[:, :, :2999], c.norms.numpy(), c.centroids.numpy(), q, b, impl=1))
 
 
+@pytest.mark.parametrize("b", [1, 2, 3, 4])
+@pytest.mark.parametrize("d", [32, 96, 768, 1024])
+def test_memory_wise_scores_are_bit_identical(b, d):
+    n = 1003                                                         # not a multiple of 16 or 64
+    c = codes(n, d, b, seed=b + d)
+    P, nr, cent = c.planes.numpy(), c.norms.numpy(), c.centroids.numpy()
+    M = CS.to_memory_wise(P)
+    assert M.shape == (n, b * d // 32) and np.array_equal(CS.to_plane_wise(M, b), P)
+    q = FS.rotate(c, torch.randn(3, d, generator=torch.Generator().manual_seed(3))).numpy()
+    rng = np.random.default_rng(d)
+    picks = [None, np.sort(rng.choice(n, 333, replace=False)), rng.choice(n, 50), np.arange(5), np.zeros(0, np.int64)]
+    for impl in ((0, 1) if CS.info().get("avx2") else (0,)):
+        for rows in picks:
+            ref = CS.scores(P, nr, cent, q, b, rows=rows, impl=impl)
+            for t in (1, 3):
+                assert np.array_equal(CS.scores(M, nr, cent, q, b, rows=rows, impl=impl, threads=t, layout="memory"), ref)
+    with pytest.raises(IndexError):
+        CS.scores(M, nr, cent, q, b, rows=np.array([n]), layout="memory")
+    with pytest.raises(ValueError):
+        CS.scores(M, nr, cent, q, b, layout="diagonal")
+
+
+@pytest.mark.parametrize("b", [1, 2, 3, 4])
+def test_rotation_and_table_equal_float64(b, monkeypatch):
+    d = 256
+    c = codes(64, d, b)
+    PiT, cent = np.ascontiguousarray(c.Pi.numpy().T), c.centroids.numpy()
+    q = np.random.default_rng(b).standard_normal((3, d)).astype(np.float32)
+    ref = q.astype(np.float64) @ PiT.astype(np.float64)
+    qrot = CS.rotate(q, PiT)
+    assert qrot.dtype == np.float32 and np.abs(qrot - ref).max() <= 2 ** -23 * np.abs(ref).max()
+    g = CS.group_size(b)
+    lref = qrot[0].astype(np.float64).reshape(-1, g) @ cent.astype(np.float64)[CS._codes_table(b)].T
+    lut = CS.build_lut(qrot[0], cent, b)
+    assert lut.shape == (d // g, 1 << (g * b)) and np.abs(lut - lref).max() <= 2 ** -23 * np.abs(lref).max()
+    monkeypatch.setattr(CS, "_load", lambda: None)                 # no compiler: the same values without BLAS
+    assert np.abs(CS.rotate(q, PiT) - qrot).max() <= 2 ** -23 * np.abs(ref).max()
+    assert np.abs(CS.build_lut(qrot[0], cent, b) - lut).max() <= 2 ** -23 * np.abs(lref).max()
+
+
 def test_build_details():
     assert [CS.group_size(b) for b in (1, 2, 3, 4)] == [8, 4, 2, 2]
     i = CS.info()

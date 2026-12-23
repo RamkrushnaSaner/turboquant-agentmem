@@ -42,6 +42,7 @@ Measured on Colab GPUs. Every number comes from a report in [`results/`](results
 | A5 | Deployment rule: which format, bit width and re-check depth for a given RAM budget | **keep every memory compressed, re-check from disk**: at 1/16 of the fp32 RAM, 1-bit TurboQuant with the top 80 re-checked matches exact search over all memories (0.4394 vs 0.4394; fp16 0.258, 8-bit 0.328). [Phase 1 conclusions](docs/AGENTMEM_P1_CONCLUSIONS.md) |
 | B1 | Fast search over TurboQuant codes on a T4 (Phase 2) | **G2 met with re-check**: 8.09 ms per search over 617,892 memories at 3 bits (was 212.8 ms), answers identical to A5's; every width ≤ 10 ms. As fast as exact fp16 on the GPU, with 5.3× less memory |
 | B2 | The memory store: add, search, delete, survive crashes, run on a CPU (Phase 2) | **answers identical to A5's** (100 %, both models, 3 and 1 bits); every crash test passed (20 kills, a failure at every file operation); GPU 7.93 ms within the repository, 7.77 ms whole memory. **CPU within the repository 11.99 ms: misses its 10 ms target** (most likely a thread clash in the search code; the fix is B2b) |
+| B2b | The CPU search without B2's thread clash; a second code layout (Phase 2) | built and tested; the Colab run is pending |
 
 ## Quick start
 ```bash
@@ -73,7 +74,7 @@ store = MemoryStore.open("memory/")                                  # after a r
 ## Running the tests
 ```bash
 pip install -e ".[experiments,dev]"
-python -m pytest tests/ -q       # 619 tests on a CPU (13 more need a GPU); about 7 minutes
+python -m pytest tests/ -q       # 678 tests on a CPU (14 more need a GPU); about 7 minutes
 ```
 GitHub runs the CPU suite on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 

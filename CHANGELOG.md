@@ -24,6 +24,9 @@
   repository 11.99 ms (target 10 ms); GPU 7.93 ms within the repository, 7.77 ms whole memory. `results/b2/`.
 * B2 correction (2026-12-23): the CPU miss was first put down to the memory layout alone; a test shows the main cause is
   NumPy's OpenBLAS helper thread holding a core after the rotation (`results/b2/cpu_diagnosis.json`). Verdicts unchanged.
+* Phase 2 · B2b built (2026-12-23): the CPU search rotates the question and builds its lookup table in C (no BLAS call
+  before the kernel); memory-wise codes as an optional RAM layout (`layout="memory"`, same bytes, same scores, same
+  files); every store test runs in both layouts; stage `experiments/stage_b2b.py`, notebook; protocol §3 fixed first.
 
 ## 0.9.0 — 2026-12-19 (first public release)
 * Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), exact bit-packed storage, vector-search index,

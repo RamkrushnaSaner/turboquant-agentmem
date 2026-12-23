@@ -7,6 +7,13 @@
  * Σ_t (Πq)_t · c[code_t]. Plane-major index: bits [k·g, k·g + g) hold plane k's bits of the group's g coordinates.
  * score = norm · Σ_groups lut[group][index]; all memories (rows == NULL) or a list of rows. OpenMP over blocks.
  *
+ * Two layouts of the same words: plane-wise (above; tq_scores) and memory-wise (tq_scores_mem): codes (n, b·W) int32,
+ * one memory's words side by side, word (k, w) at k·W + w — a memory picked from anywhere costs a few neighbouring
+ * cache lines instead of b·W separate ones (AgentMem B2b). Same arithmetic in the same order: the same scores.
+ *
+ * tq_prepare rotates a question and builds its lookup table here rather than with NumPy's matrix product, whose BLAS
+ * helper threads go on spinning after it returns and hold cores that the search needs (AgentMem B2b).
+ *
  * Two implementations give bit-for-bit the same scores (one float32 accumulator per memory, the groups added in the
  * same order): a portable one (impl 0, vectorized by the compiler) and, where the compiler targets AVX2, one with
  * AVX2 gathers that keeps 16 memories' accumulators in registers (impl 1). The loader times both and keeps the faster.
@@ -153,6 +160,160 @@ static void scores_avx2(const int32_t* planes, int64_t n, int64_t stride, int b,
     }
 }
 #endif
+
+/* ---------------------------------------------------------------------------------------- memory-wise codes */
+/* cnt memories (rows[i], or s + i) of b·W words each → D[r·ld + i], zero-padded to ld memories. */
+static void load_mem(const int32_t* codes, int bw, const int64_t* rows, int64_t s, int64_t cnt, int64_t ld, int32_t* D)
+{
+    for (int64_t i = 0; i < cnt; i++) {
+        const int32_t* P = codes + (rows ? rows[s + i] : s + i) * bw;
+        for (int r = 0; r < bw; r++) D[(int64_t)r * ld + i] = P[r];
+    }
+    for (int64_t i = cnt; i < ld; i++) for (int r = 0; r < bw; r++) D[(int64_t)r * ld + i] = 0;
+}
+
+static void mem_portable(const int32_t* codes, int64_t n, int b, int W, int g, const float* lut, const float* norms,
+                         const int64_t* rows, int64_t nrows, float* out, int threads)
+{
+    const int per_word = 32 / g, E = 1 << (g * b), bw = b * W;
+    const uint32_t gmask = (1u << g) - 1u;
+    const int64_t m = rows ? nrows : n;
+    enum { MB = 64 };
+    #pragma omp parallel num_threads(threads)
+    {
+        int32_t* D = (int32_t*)malloc((size_t)bw * MB * sizeof(int32_t));
+        #pragma omp for schedule(static)
+        for (int64_t s = 0; s < m; s += MB) {
+            const int64_t cnt = (s + MB < m ? s + MB : m) - s;
+            float acc[MB];
+            memset(acc, 0, sizeof(acc));
+            load_mem(codes, bw, rows, s, cnt, MB, D);
+            for (int w = 0; w < W; w++) {
+                for (int p = 0; p < per_word; p++) {
+                    const float* L = lut + (int64_t)(w * per_word + p) * E;
+                    const int pos = p * g;
+                    for (int64_t i = 0; i < cnt; i++) {
+                        uint32_t idx = ((uint32_t)D[(int64_t)w * MB + i] >> pos) & gmask;
+                        for (int k = 1; k < b; k++)
+                            idx |= (((uint32_t)D[((int64_t)k * W + w) * MB + i] >> pos) & gmask) << (k * g);
+                        acc[i] += L[idx];
+                    }
+                }
+            }
+            for (int64_t i = 0; i < cnt; i++) out[s + i] = acc[i] * norms[rows ? rows[s + i] : s + i];
+        }
+        free(D);
+    }
+}
+
+#if defined(__AVX2__)
+/* 8 × 8 int32 transpose: P[i][r], i < 8 memories, r < 8 words → D[r·16 + col + i]. */
+static inline void tr8(const int32_t* const* P, int r, int32_t* D)
+{
+    __m256i a[8], t[8], u[8];
+    for (int i = 0; i < 8; i++) a[i] = _mm256_loadu_si256((const __m256i*)(P[i] + r));
+    for (int i = 0; i < 8; i += 2) {
+        t[i] = _mm256_unpacklo_epi32(a[i], a[i + 1]);
+        t[i + 1] = _mm256_unpackhi_epi32(a[i], a[i + 1]);
+    }
+    for (int i = 0; i < 8; i += 4) {
+        u[i] = _mm256_unpacklo_epi64(t[i], t[i + 2]);
+        u[i + 1] = _mm256_unpackhi_epi64(t[i], t[i + 2]);
+        u[i + 2] = _mm256_unpacklo_epi64(t[i + 1], t[i + 3]);
+        u[i + 3] = _mm256_unpackhi_epi64(t[i + 1], t[i + 3]);
+    }
+    for (int i = 0; i < 4; i++) {
+        _mm256_storeu_si256((__m256i*)(D + (int64_t)i * 16), _mm256_permute2x128_si256(u[i], u[i + 4], 0x20));
+        _mm256_storeu_si256((__m256i*)(D + (int64_t)(i + 4) * 16), _mm256_permute2x128_si256(u[i], u[i + 4], 0x31));
+    }
+}
+
+static void mem_avx2(const int32_t* codes, int64_t n, int b, int W, const float* lut, const float* norms,
+                     const int64_t* rows, int64_t nrows, float* out, int threads)
+{
+    const int bw = b * W, bw8 = bw & ~7;
+    const int64_t m = rows ? nrows : n;
+    #pragma omp parallel num_threads(threads)
+    {
+        int32_t* D = (int32_t*)malloc((size_t)bw * 16 * sizeof(int32_t));
+        float acc[16];
+        #pragma omp for schedule(static)
+        for (int64_t s = 0; s < m; s += 16) {
+            const int64_t cnt = m - s < 16 ? m - s : 16;
+            if (cnt == 16) {
+                const int32_t* P[16];
+                for (int i = 0; i < 16; i++) P[i] = codes + (rows ? rows[s + i] : s + i) * bw;
+                if (rows && s + 32 <= m)                               /* the next 16 memories, wherever they are */
+                    for (int i = 16; i < 32; i++)
+                        for (int r = 0; r < bw; r += 16) _mm_prefetch((const char*)(codes + rows[s + i] * bw + r), _MM_HINT_T0);
+                for (int r = 0; r < bw8; r += 8) {
+                    tr8(P, r, D + (int64_t)r * 16);
+                    tr8(P + 8, r, D + (int64_t)r * 16 + 8);
+                }
+                for (int r = bw8; r < bw; r++) for (int i = 0; i < 16; i++) D[(int64_t)r * 16 + i] = P[i][r];
+            } else {
+                load_mem(codes, bw, rows, s, cnt, 16, D);
+            }
+            run16(b, D, 16, W, lut, acc);
+            for (int64_t j = 0; j < cnt; j++) out[s + j] = acc[j] * norms[rows ? rows[s + j] : s + j];
+        }
+        free(D);
+    }
+}
+#endif
+
+void tq_scores_mem(const int32_t* codes, int64_t n, int b, int W, int g, const float* lut, const float* norms,
+                   const int64_t* rows, int64_t nrows, float* out, int threads, int impl)
+{
+#if defined(__AVX2__)
+    const int std_g = (b == 3) ? 2 : 8 / b;
+    if (impl == 1 && b >= 1 && b <= 4 && g == std_g) {
+        mem_avx2(codes, n, b, W, lut, norms, rows, nrows, out, threads);
+        return;
+    }
+#endif
+    (void)impl;
+    mem_portable(codes, n, b, W, g, lut, norms, rows, nrows, out, threads);
+}
+
+/* ---------------------------------------------------------------------------------------- the question */
+/* qrot = Πq from PiT = Πᵀ (d, d), and the lookup table (d/g, 2^(g·b)): float64 sums (each float32 product is exact in
+ * float64), rounded to float32 at the end, one thread. PiT NULL: qrot is given, only the table is built. */
+void tq_prepare(const float* q, const float* PiT, int d, const float* cent, int b, int g, float* qrot, float* lut)
+{
+    if (PiT) {
+        double* a = (double*)calloc((size_t)d, sizeof(double));
+        for (int j = 0; j < d; j++) {
+            const double qj = (double)q[j];
+            const float* P = PiT + (int64_t)j * d;
+            for (int i = 0; i < d; i++) a[i] += qj * (double)P[i];
+        }
+        for (int i = 0; i < d; i++) qrot[i] = (float)a[i];
+        free(a);
+    }
+    if (!lut) return;
+    const int E = 1 << (g * b), G = d / g;
+    double* C = (double*)malloc((size_t)g * E * sizeof(double));      /* C[t][e]: coordinate t's centroid at index e */
+    double* a = (double*)malloc((size_t)E * sizeof(double));
+    for (int t = 0; t < g; t++)
+        for (int e = 0; e < E; e++) {
+            int code = 0;
+            for (int k = 0; k < b; k++) code |= ((e >> (k * g + t)) & 1) << k;
+            C[(int64_t)t * E + e] = (double)cent[code];
+        }
+    for (int gr = 0; gr < G; gr++) {
+        for (int e = 0; e < E; e++) a[e] = 0.0;
+        for (int t = 0; t < g; t++) {
+            const double qt = (double)qrot[gr * g + t];
+            const double* Ct = C + (int64_t)t * E;
+            for (int e = 0; e < E; e++) a[e] += qt * Ct[e];
+        }
+        float* L = lut + (int64_t)gr * E;
+        for (int e = 0; e < E; e++) L[e] = (float)a[e];
+    }
+    free(a);
+    free(C);
+}
 
 /* impl: 0 portable, 1 AVX2 (the portable one where AVX2 is not compiled in or g is not the standard group size). */
 void tq_scores(const int32_t* planes, int64_t n, int64_t stride, int b, int W, int g, const float* lut,

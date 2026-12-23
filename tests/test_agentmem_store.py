@@ -24,6 +24,13 @@ D = 128
 SEED = 11
 
 
+@pytest.fixture(autouse=True, params=["plane", "memory"])
+def layout(request, monkeypatch):
+    """Every test runs with the codes held plane-wise and memory-wise in RAM (B2b, protocol P2 §3, check 6)."""
+    monkeypatch.setattr("agentmem.store.DEFAULT_CPU_LAYOUT", request.param)
+    return request.param
+
+
 def data(n=3000, d=D, seed=0, n_repos=6):
     rng = np.random.default_rng(seed)
     X = rng.standard_normal((n, d)).astype(np.float32)
@@ -137,6 +144,51 @@ def test_batches_equal_one_shot_codes(tmp_path):
     a, o = FS.from_planes(torch.from_numpy(np.ascontiguousarray(s._planes.view()))), FS.from_planes(one.planes)
     assert (a != o).float().mean() <= 1e-4                     # CPU float32 rounding can differ with the batch size
     assert np.allclose(s._norms.view(), one.norms.numpy(), rtol=1e-6, atol=0)
+    s.close()
+
+
+def test_layouts_hold_the_same_codes_and_answer_alike(tmp_path):
+    X, repos, Q = data()
+    p = str(tmp_path / "s")
+    build(p, X, repos, budget_for(len(X), D, 3), even(len(X), 4)).close()
+    a = MemoryStore.open(p, device="cpu", readonly=True, layout="plane")
+    b = MemoryStore.open(p, device="cpu", readonly=True, layout="memory")
+    assert a._planes.raw().shape == (3, D // 32, len(X)) and b._planes.raw().shape == (len(X), 3 * D // 32)
+    assert a._planes.raw().nbytes == b._planes.raw().nbytes
+    assert np.array_equal(a._planes.view(), b._planes.view()) and np.array_equal(a._planes.view(7, 99), b._planes.view(7, 99))
+    for repo in (None, "owner/repo3"):
+        for depth in (0, None):
+            x, y = a.search(Q, k=10, repo=repo, recheck=depth), b.search(Q, k=10, repo=repo, recheck=depth)
+            assert np.array_equal(x.ids, y.ids) and np.array_equal(x.scores, y.scores)
+    a.close(), b.close()
+    with pytest.raises(ValueError):
+        MemoryStore.open(p, device="cpu", readonly=True, layout="diagonal")
+
+
+class _NoBLAS(np.ndarray):
+    """An array that refuses NumPy's matrix products."""
+
+    def __array_ufunc__(self, ufunc, method, *inputs, **kw):
+        if ufunc is np.matmul:
+            raise AssertionError("a BLAS product before the CPU kernel (its helper threads hold cores: B2b)")
+        return getattr(ufunc, method)(*[np.asarray(x) for x in inputs], **kw)
+
+    def __array_function__(self, func, types, args, kwargs):
+        if func in (np.dot, np.inner, np.tensordot, np.vdot):
+            raise AssertionError("a BLAS product before the CPU kernel")
+        return func(*[np.asarray(x) if isinstance(x, _NoBLAS) else x for x in args], **kwargs)
+
+
+def test_the_cpu_search_never_calls_blas(tmp_path):
+    """B2 lost about 8 ms per question to OpenBLAS's helper thread after q @ Πᵀ (docs/RESULTS.md, B2)."""
+    X, repos, Q = data(1000)
+    s = build(str(tmp_path / "s"), X, repos, budget_for(1000, D, 3), [(0, 1000)])
+    before = s.search(Q, k=5)
+    PiT, cent = s._cpu_quant(3)
+    with pytest.raises(AssertionError):
+        Q @ PiT.view(_NoBLAS)
+    s._cpu_q[3] = (PiT.view(_NoBLAS), cent.view(_NoBLAS))
+    assert np.array_equal(s.search(Q, k=5).ids, before.ids)
     s.close()
 
 

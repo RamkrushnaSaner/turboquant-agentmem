@@ -44,6 +44,8 @@ from . import rule as R
 FORMAT = 1
 MANIFEST = "MANIFEST"
 LOCK = "LOCK"
+LAYOUTS = ("plane", "memory")
+DEFAULT_CPU_LAYOUT = "plane"   # codes in RAM for a CPU store; B2b's rule decides (protocol P2 §3); a GPU store: "plane"
 TIE_MARGIN = 32           # candidates beyond the depth kept so that score ties resolve to the lower row (as A5)
 
 __all__ = ["MemoryStore", "SearchResult", "StoreError", "ChecksumError", "BudgetError", "FileOps", "InjectedFailure"]
@@ -182,6 +184,44 @@ class _Growable:
         return self.buf[..., :self.n]
 
 
+class _Codes:
+    """The codes in RAM, in one of two layouts of the same bytes: "plane" — (b, d/32, n), B1's bit-planes — or "memory"
+    — (n, b·d/32), one memory's words side by side, which a CPU search of scattered memories reads faster (B2b).
+    Both take and give plane-wise blocks; the files on disk are plane-wise in either case."""
+
+    def __init__(self, b: int, W: int, layout: str):
+        self.b, self.W, self.layout, self.n = b, W, layout, 0
+        self._g = _Growable((b, W), np.int32) if layout == "plane" else None
+        self._buf = np.zeros((1024, b * W), np.int32) if layout == "memory" else None
+
+    def append(self, planes: np.ndarray):
+        k = planes.shape[-1]
+        if self._g is not None:
+            self._g.append(planes)
+        else:
+            from turboquant.cpu_search import to_memory_wise
+
+            if self.n + k > self._buf.shape[0]:
+                new = np.zeros((max(2 * self._buf.shape[0], self.n + k), self.b * self.W), np.int32)
+                new[:self.n] = self._buf[:self.n]
+                self._buf = new
+            self._buf[self.n:self.n + k] = to_memory_wise(planes)
+        self.n += k
+
+    def raw(self) -> np.ndarray:
+        """The codes as held, for `cpu_search.scores(..., layout=self.layout)`; no copy."""
+        return self._g.view() if self._g is not None else self._buf[:self.n]
+
+    def view(self, lo: int = 0, hi: int | None = None) -> np.ndarray:
+        """Plane-wise codes (b, d/32, hi − lo) of memories lo..hi (a view when held plane-wise, else a copy)."""
+        hi = self.n if hi is None else hi
+        if self._g is not None:
+            return self._g.view()[:, :, lo:hi]
+        from turboquant.cpu_search import to_plane_wise
+
+        return to_plane_wise(self._buf[lo:hi], self.b)
+
+
 def _mutating(fn):
     """A change: refused on a read-only or broken store; if it fails after its manifest was renamed into place, the
     object no longer matches the disk and must be reopened."""
@@ -210,8 +250,10 @@ class MemoryStore:
     # ---------------------------------------------------------------- create / open / close
     @classmethod
     def create(cls, path: str, dim: int, ram_budget: float, seed: int = 0, device=None,
-               ops: FileOps | None = None) -> "MemoryStore":
-        """A new, empty store. dim: a multiple of 32. seed: the quantizer's (rotation) seed."""
+               ops: FileOps | None = None, layout: str | None = None) -> "MemoryStore":
+        """A new, empty store. dim: a multiple of 32. seed: the quantizer's (rotation) seed. layout: how the codes lie
+        in RAM, "plane" or "memory" (default: "plane" on a GPU, DEFAULT_CPU_LAYOUT on a CPU); answers and files are the
+        same."""
         if os.path.exists(os.path.join(path, MANIFEST)):
             raise StoreError(f"a store already exists at {path}")
         if int(dim) != dim or dim < 32 or dim % 32:
@@ -219,7 +261,7 @@ class MemoryStore:
         os.makedirs(path, exist_ok=True)
         man = {"format": FORMAT, "generation": 0, "dim": int(dim), "seed": int(seed), "ram_budget": float(ram_budget),
                "mode": None, "bits": 0, "recheck": 0, "next_id": 0, "repos": [], "segments": [], "tombstones": None}
-        store = cls(path, man, device, ops or FileOps(), readonly=False)
+        store = cls(path, man, device, ops or FileOps(), readonly=False, layout=layout)
         try:
             for sub in ("segments", "tomb"):
                 store.ops.mkdir(os.path.join(path, sub))
@@ -232,10 +274,11 @@ class MemoryStore:
 
     @classmethod
     def open(cls, path: str, device=None, verify: str = "quick", readonly: bool = False,
-             ops: FileOps | None = None) -> "MemoryStore":
+             ops: FileOps | None = None, layout: str | None = None) -> "MemoryStore":
         """Open a store. verify: "quick" (sizes, and the checksums of what is loaded into RAM), "full" (every file,
         the float16 copies too) or "none" (sizes only). A missing or corrupt file raises ChecksumError rather than
-        giving wrong answers. Writers take the store's lock and remove files the manifest does not list."""
+        giving wrong answers. Writers take the store's lock and remove files the manifest does not list. layout: as in
+        `create` (a matter of this process's RAM, not of the files)."""
         if verify not in ("none", "quick", "full"):
             raise ValueError("verify: none, quick or full")
         mp = os.path.join(path, MANIFEST)
@@ -250,7 +293,7 @@ class MemoryStore:
             raise ChecksumError("MANIFEST checksum differs")
         if man.get("format") != FORMAT:
             raise StoreError(f"unsupported store format {man.get('format')}")
-        store = cls(path, man, device, ops or FileOps(), readonly=readonly)
+        store = cls(path, man, device, ops or FileOps(), readonly=readonly, layout=layout)
         try:
             store._load(verify)
             if not readonly:
@@ -260,12 +303,16 @@ class MemoryStore:
             raise
         return store
 
-    def __init__(self, path: str, man: dict, device, ops: FileOps, readonly: bool):
+    def __init__(self, path: str, man: dict, device, ops: FileOps, readonly: bool, layout: str | None = None):
         import torch
+
+        if layout is not None and layout not in LAYOUTS:
+            raise ValueError("layout: plane or memory")
 
         self.path, self.man, self.ops, self._readonly = path, man, ops, readonly
         self.device = torch.device(device) if device is not None else (
             torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu"))
+        self.layout = layout or ("plane" if self.device.type == "cuda" else DEFAULT_CPU_LAYOUT)
         self.threads: int | None = None             # CPU search threads (None: every core)
         self.gpu_config: dict = {}                 # B1 kernel block sizes, e.g. {"block_n": 128, "num_warps": 4}
         self._broken = self._renamed = self._closed = False
@@ -290,7 +337,7 @@ class MemoryStore:
         self._lock_fd = fd
 
     def _reset_memory(self):
-        self._planes: _Growable | None = None       # (b, d/32, n) int32 — TurboQuant mode
+        self._planes: _Codes | None = None         # the codes in RAM — TurboQuant mode
         self._f16_rows: list = []                  # float16 (n, d) blocks — fp16 mode
         self._norms = _Growable((), np.float32)
         self._ids = _Growable((), np.int64)
@@ -545,7 +592,7 @@ class MemoryStore:
         self._dead = np.concatenate([self._dead, np.zeros(len(ids), bool)])
         if self.mode == "tq":
             if self._planes is None:
-                self._planes = _Growable((self.bits, self.d // 32), np.int32)
+                self._planes = _Codes(self.bits, self.d // 32, self.layout)
             self._planes.append(planes)
             if "planes" in self._dev:
                 import torch
@@ -620,7 +667,7 @@ class MemoryStore:
                      "copy": ("copy.f16", np.ascontiguousarray(self._read_copy(seg)[keep]).tobytes())}
             if self.mode == "tq":
                 files["planes"] = (f"planes_b{self.bits}_g{man['generation']}.npy",
-                                   _npy(self._planes.view()[:, :, lo:hi][:, :, keep]))
+                                   _npy(self._planes.view(lo, hi)[:, :, keep]))
             if "meta" in seg["files"]:
                 with open(os.path.join(self._seg_dir(seg["name"]), seg["files"]["meta"]), "rb") as f:
                     lines = f.read().splitlines(keepends=True)
@@ -671,7 +718,7 @@ class MemoryStore:
                 if p.shape != (man["bits"], d // 32, n) or p.dtype != np.int32:
                     raise ChecksumError(f"{seg['name']}: codes do not match the manifest")
                 if self._planes is None:
-                    self._planes = _Growable((man["bits"], d // 32), np.int32)
+                    self._planes = _Codes(man["bits"], d // 32, self.layout)
                 self._planes.append(p)
             elif man["mode"] == "fp16":
                 self._f16_rows.append(self._read_copy(seg))
@@ -883,10 +930,10 @@ class MemoryStore:
             from turboquant import fastsearch as FS
 
             PiT, cent = self._cpu_quant(self.bits)
-            qrot = np.ascontiguousarray(q @ PiT)
+            qrot = CS.rotate(q, PiT)                       # not q @ PiT: BLAS threads would then hold cores (B2b)
             if engine == "c" and CS.available():
-                s = torch.from_numpy(CS.scores(self._planes.view(), self._norms.view(), cent, qrot, self.bits,
-                                               rows=rows, threads=self.threads))
+                s = torch.from_numpy(CS.scores(self._planes.raw(), self._norms.view(), cent, qrot, self.bits,
+                                               rows=rows, threads=self.threads, layout=self.layout))
             else:
                 codes = FS.PlaneCodes(torch.from_numpy(np.ascontiguousarray(self._planes.view())),
                                       torch.from_numpy(np.ascontiguousarray(self._norms.view())),

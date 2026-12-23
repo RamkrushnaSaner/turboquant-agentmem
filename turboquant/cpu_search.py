@@ -10,6 +10,13 @@ For each question a lookup table covers g = ⌊8 / b⌋ coordinates per entry (o
 Two implementations in the C file give bit-for-bit the same scores: a portable loop and, where the compiler targets
 AVX2, a version with AVX2 gathers. At load the two are timed on a small problem and the faster is used
 (`TQ_CPU_IMPL=0` or `1` forces one); `info()` says which.
+
+Two layouts of the codes in RAM (AgentMem B2b, protocol P2 §3): "plane" — (b, d/32, n), B1's bit-planes — and "memory" —
+(n, b·d/32), one memory's words side by side (`to_memory_wise`). Same bytes, bit-for-bit the same scores.
+
+The rotation and the lookup table are computed in C as well (`rotate`, `build_lut`), not with NumPy's matrix product:
+its BLAS helper threads keep spinning after the product and hold cores that the search needs, which cost B2 about 8 ms
+per question on a 2-core machine (docs/RESULTS.md, B2).
 """
 from __future__ import annotations
 
@@ -22,7 +29,8 @@ import tempfile
 
 import numpy as np
 
-__all__ = ["available", "group_size", "build_lut", "scores", "build_error", "info"]
+__all__ = ["available", "group_size", "rotate", "build_lut", "scores", "to_memory_wise", "to_plane_wise",
+           "build_error", "info"]
 
 _SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cpu_search.c")
 _FLAG_SETS = (["-O3", "-march=native", "-fopenmp"], ["-O3", "-fopenmp"], ["-O3"])
@@ -73,6 +81,11 @@ def _load():
             lib.tq_scores.argtypes = [P, ctypes.c_int64, ctypes.c_int64, ctypes.c_int, ctypes.c_int, ctypes.c_int, P,
                                       P, P, ctypes.c_int64, P, ctypes.c_int, ctypes.c_int]
             lib.tq_scores.restype = None
+            lib.tq_scores_mem.argtypes = [P, ctypes.c_int64, ctypes.c_int, ctypes.c_int, ctypes.c_int, P, P, P,
+                                          ctypes.c_int64, P, ctypes.c_int, ctypes.c_int]
+            lib.tq_scores_mem.restype = None
+            lib.tq_prepare.argtypes = [P, P, ctypes.c_int, P, ctypes.c_int, ctypes.c_int, P, P]
+            lib.tq_prepare.restype = None
             lib.tq_has_avx2.restype = ctypes.c_int
             lib.flags = flags
             _LIB = lib
@@ -152,12 +165,55 @@ def _codes_table(b: int) -> np.ndarray:
     return _CODE_TABLES[b]
 
 
+def rotate(q: np.ndarray, PiT: np.ndarray) -> np.ndarray:
+    """Πq for questions q (m, d), PiT = Πᵀ (d, d) float32: float64 sums rounded to float32, on the calling thread,
+    without BLAS (NumPy's einsum when there is no C compiler)."""
+    q = np.ascontiguousarray(np.atleast_2d(q), np.float32)
+    PiT = np.ascontiguousarray(PiT, np.float32)
+    d = q.shape[1]
+    if PiT.shape != (d, d):
+        raise ValueError("questions and rotation have different dimensions")
+    lib = _load()
+    if lib is None:
+        return np.einsum("md,de->me", q.astype(np.float64), PiT.astype(np.float64)).astype(np.float32)
+    out = np.empty_like(q)
+    for i in range(q.shape[0]):
+        lib.tq_prepare(q[i].ctypes.data, PiT.ctypes.data, d, None, 0, 0, out[i].ctypes.data, None)
+    return out
+
+
 def build_lut(qrot: np.ndarray, centroids: np.ndarray, b: int) -> np.ndarray:
-    """(G, E) float32 lookup table for one rotated question (d,)."""
+    """(G, E) float32 lookup table for one rotated question (d,), without BLAS."""
     g = group_size(b)
-    Cv = np.asarray(centroids, np.float64)[_codes_table(b)]                    # (E, g)
-    Qg = np.asarray(qrot, np.float64).reshape(-1, g)                          # (G, g): groups are consecutive
-    return np.ascontiguousarray((Qg @ Cv.T).astype(np.float32))
+    qrot = np.ascontiguousarray(qrot, np.float32).reshape(-1)
+    cent = np.ascontiguousarray(centroids, np.float32)
+    if qrot.size % g or cent.shape != (1 << b,):
+        raise ValueError("the question or the centroids do not fit the bit width")
+    lib = _load()
+    if lib is None:
+        return np.einsum("Gt,et->Ge", qrot.astype(np.float64).reshape(-1, g),
+                         cent.astype(np.float64)[_codes_table(b)]).astype(np.float32)
+    lut = np.empty((qrot.size // g, 1 << (g * b)), np.float32)
+    lib.tq_prepare(None, None, qrot.size, cent.ctypes.data, b, g, qrot.ctypes.data, lut.ctypes.data)
+    return lut
+
+
+def to_memory_wise(planes: np.ndarray) -> np.ndarray:
+    """(b, W, n) plane-wise codes → (n, b·W) memory-wise codes (a copy)."""
+    b, W, n = planes.shape
+    out = np.empty((n, b * W), np.int32)
+    for s in range(0, n, 8192):                                    # in blocks: a whole-array transpose misses the caches
+        out[s:s + 8192] = planes[:, :, s:s + 8192].reshape(b * W, -1).T
+    return out
+
+
+def to_plane_wise(codes: np.ndarray, b: int) -> np.ndarray:
+    """(n, b·W) memory-wise codes → (b, W, n) plane-wise codes (a copy)."""
+    n, bw = codes.shape
+    out = np.empty((bw, n), np.int32)
+    for s in range(0, n, 8192):
+        out[:, s:s + 8192] = codes[s:s + 8192].T
+    return out.reshape(b, bw // b, n)
 
 
 def _plane_view(planes: np.ndarray):
@@ -173,18 +229,27 @@ def _plane_view(planes: np.ndarray):
     return planes, s1, n
 
 
-def scores(planes: np.ndarray, norms: np.ndarray, centroids: np.ndarray, qrot: np.ndarray, b: int,
-           rows: np.ndarray | None = None, threads: int | None = None, impl: int | None = None) -> np.ndarray:
-    """(m, n or len(rows)) float32 scores ‖x‖·⟨Πq, c[idx]⟩ for rotated questions qrot (m, d), on the CPU. `planes` may
-    be a [:, :, :n] view of a larger buffer (no copy is made). impl: 0 portable, 1 AVX2 (default: the faster)."""
+def scores(codes: np.ndarray, norms: np.ndarray, centroids: np.ndarray, qrot: np.ndarray, b: int,
+           rows: np.ndarray | None = None, threads: int | None = None, impl: int | None = None,
+           layout: str = "plane") -> np.ndarray:
+    """(m, n or len(rows)) float32 scores ‖x‖·⟨Πq, c[idx]⟩ for rotated questions qrot (m, d), on the CPU. codes:
+    plane-wise (b, d/32, n), which may be a [:, :, :n] view of a larger buffer (no copy is made), or, with
+    layout="memory", memory-wise (n, b·d/32). impl: 0 portable, 1 AVX2 (default: the faster)."""
     lib = _load()
     if lib is None:
         raise RuntimeError(f"the CPU kernel could not be built: {_ERR}")
-    planes, stride, n = _plane_view(planes)
+    if layout == "plane":
+        codes, stride, n = _plane_view(codes)
+        nb, W = codes.shape[:2]
+    elif layout == "memory":
+        codes = np.ascontiguousarray(codes, np.int32)
+        n, bw = codes.shape
+        nb, W = (b if bw % b == 0 else -1), bw // b
+    else:
+        raise ValueError("layout: plane or memory")
     norms = np.ascontiguousarray(norms, np.float32)
-    nb, W = planes.shape[:2]
     if nb != b or len(norms) < n:
-        raise ValueError("planes do not hold b planes, or too few norms")
+        raise ValueError("the codes do not hold b planes, or too few norms")
     qrot = np.atleast_2d(np.asarray(qrot, np.float32))
     if qrot.shape[1] != W * 32:
         raise ValueError("questions and codes have different dimensions")
@@ -194,10 +259,14 @@ def scores(planes: np.ndarray, norms: np.ndarray, centroids: np.ndarray, qrot: n
     m_out = n if rws is None else len(rws)
     out = np.empty((qrot.shape[0], m_out), np.float32)
     th = int(threads or os.cpu_count() or 1)
-    g = group_size(b)
+    g, how = group_size(b), _IMPL if impl is None else int(impl)
+    r_ptr, r_n = (None, 0) if rws is None else (rws.ctypes.data, len(rws))
     for i in range(qrot.shape[0]):
         lut = build_lut(qrot[i], centroids, b)
-        lib.tq_scores(planes.ctypes.data, n, stride, b, W, g, lut.ctypes.data, norms.ctypes.data,
-                      None if rws is None else rws.ctypes.data, 0 if rws is None else len(rws),
-                      out[i].ctypes.data, th, _IMPL if impl is None else int(impl))
+        if layout == "plane":
+            lib.tq_scores(codes.ctypes.data, n, stride, b, W, g, lut.ctypes.data, norms.ctypes.data, r_ptr, r_n,
+                          out[i].ctypes.data, th, how)
+        else:
+            lib.tq_scores_mem(codes.ctypes.data, n, b, W, g, lut.ctypes.data, norms.ctypes.data, r_ptr, r_n,
+                              out[i].ctypes.data, th, how)
     return out
