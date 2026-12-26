@@ -525,15 +525,15 @@ that CPU (0.0044 s against 0.0141 s for the portable one on the calibration prob
    no slower than B1's bare pipeline (8.09 ms). It keeps every memory in 10.2× less RAM than fp32.
 2. **Crashes leave either the old state or the new one.** No injected failure and no kill produced a third state,
    and deleted memories never returned.
-3. **The CPU misses its target by 20 %. The main cause is most likely a thread clash in the search code, and the memory
-   layout a second one.** *(Corrected 2026-12-23. This paragraph first blamed the layout alone, inferred from the timings and not
+3. **The CPU misses its target by 20 %. The main cause is a thread clash in the search code, and the memory layout a
+   second, smaller one.** B2b (below) confirmed this on Colab. *(Corrected 2026-12-23. This paragraph first blamed the layout alone, inferred from the timings and not
    tested; a test then showed otherwise.)* Before each search NumPy multiplies the question by the rotation on every
    core, and its OpenBLAS helper thread keeps spinning afterwards, holding a core that the C kernel needs. On another
    2-core machine with random vectors (`results/b2/cpu_diagnosis.json`, `tools/diagnose_b2_cpu.py`), a search over only
    50 memories took 7.96 ms, and 0.71 ms with OpenBLAS on one thread; over 7,583 memories, 11.62 ms and 3.56 ms (a
    second run: 11.70 and 5.05 ms). The layout adds to it: a repository's memories are scattered, and each one's codes
    are fetched from 96 separate places. That machine's shell sets `OPENBLAS_NUM_THREADS=1`, which hid the clash in the
-   tests before the run. Not yet confirmed on Colab: B2b fixes the clash and measures it there (protocol P2 §3).
+   tests before the run. B2b (below) fixes the clash and confirms it on Colab.
 4. **The kill loop's real-data kills clustered at one moment.** 18 of 20 kills landed while the store was switching
    from fp16 to 4 bits (batch 16: the kill loop's budget holds 15,937 memories at fp16), which took longer than the
    longest delay (1.46 s). They tested repeated crashes during re-encoding; later adds and the 4 → 3 bit re-encoding
@@ -541,3 +541,44 @@ that CPU (0.0044 s against 0.0141 s for the portable one on the calibration prob
 
 Limits: one GPU and one CPU type; the float16 copy on Colab's local disk; one writer at a time; the repository is the
 only filter.
+
+## AgentMem B2b — the CPU search without the thread clash (2026-12-24, Colab T4 runtime, code cdc395a2, protocol P2 §3)
+**All 16 checks pass; B2b-A and B2b-S are MET.** Searching within the bug's repository on Colab's CPU now takes
+**5.52 ms** at the median (target 10 ms; B2's own path, timed again in the same run: 11.94 ms, against 11.99 ms in B2).
+The answers did not change. The stage took 28.5 minutes.
+
+Intel Xeon @ 2.00GHz, 2 cores; Qwen3, 3 bits, re-check 20; median (95th percentile) in ms over three rounds:
+
+| | `b2` (B2's path) | `fix` (thread clash removed) | `fix-mem` (and memory-wise codes) |
+|---|---|---|---|
+| within the bug's repository (500 questions) | 11.94 (50.03) | 7.23 (36.19) | **5.52 (27.05)** |
+| whole memory (50 questions) | 375.8 (597.5) | 349.3 (577.9) | 320.6 (488.3) |
+| only 50 memories: the fixed cost (200) | 4.01 (10.68) | 1.11 (7.04) | 1.08 (8.01) |
+| within the repository, 4 bits | — | 6.88 (32.97) | 6.04 (29.73) |
+| within the repository, 2 bits | — | 7.66 (28.33) | 3.45 (14.89) |
+| within the repository, 1 bit | — | 3.09 (10.96) | 2.88 (9.55) |
+| within the repository, 3 bits, **gte** | — | **4.33 (22.31)** | 5.77 (26.88) |
+
+**Checks.** The rebuilt stores equal B2's file for file (both models). `fix` = float64 within 1.0e-6; memory-wise scores
+equal plane-wise ones bit for bit (200 questions over the whole memory, 1,500 within the repository, both models).
+Every re-checked top 10 equals B2's GPU answer (100 %, both layouts, both models). CPU = GPU for 100 % of questions at
+4, 2 and 1 bits. After deleting 6,179 memories and compacting, both layouts answer identically and no deleted memory
+returns. The store's tests pass in both layouts on the GPU runtime (93 passed).
+
+**What it shows.**
+1. **The thread clash was the main cause of B2's miss: confirmed on Colab.** The fixed cost falls from 4.01 to 1.11 ms, a
+   ratio of 0.28 (confirmed at ≤ 0.5). Of the 6.42 ms saved within the repository, 4.71 ms (73 %) come from the
+   fix and 1.71 ms from the layout. The fix alone meets the target.
+2. **The rule keeps memory-wise codes as the CPU default,** on the numbers fixed in advance (Qwen3, 3 bits): 95th
+   percentile 0.75 of plane-wise (needs ≤ 0.8), median 0.76, whole memory 0.92 (need ≤ 1.05).
+3. **The case for the layout is weaker than the rule makes it look.** The rule read Qwen3 only. On gte the
+   memory-wise codes were slower: median 1.33 times and 95th percentile 1.20 times the plane-wise ones, so the same rule
+   applied to gte would have kept plane-wise. The rounds disagree widely (gte memory-wise: 4.07, 8.01 and 5.60 ms;
+   Qwen3 `fix`: 8.95, 6.93 and 6.13 ms), so this run cannot say whether gte's loss is real. At every width of Qwen3
+   memory-wise was faster. The target does not hang on it: after the fix, every round of either layout and either model
+   at 3 bits had a median below 10 ms.
+4. **Large repositories stay slow.** The 95th percentile is 27.05 ms (5 % of the questions search a repository of 49,841
+   memories or more), and the whole memory takes 320.6 ms on two cores. A whole-memory search needs the GPU (7.77 ms, B2).
+
+Limits: one CPU type with 2 cores on a shared virtual machine; the fixed cost rose in one round of each arm (to 2.92 and
+4.02 ms after the fix), for a reason not tested.

@@ -14,7 +14,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPORTS = ["results/a3/report.json", "results/a4/report.json", "results/a5/report.json", "results/b1/report.json",
-           "results/b2/report.json", "results/b2/cpu_diagnosis.json"]
+           "results/b2/report.json", "results/b2/cpu_diagnosis.json",
+           "results/b2b/report.json"]
 ALLOWED = {
     "0.01": "held-out regret tolerance, protocol §16",
     "0.95": "G2's Recall@5 bar, protocol",
@@ -39,11 +40,16 @@ ALLOWED = {
     "1.58": "B2: CPU within-repository median / median repository size, 11.988 ms / 7,583 = 1.58 µs",
     "2.4": "B2: 1.58 / 0.648 = 2.44",
     "4.9": "B2: 7,583 × 0.648 µs = 4.91 ms",
+    "28.5": "B2b: stage time 1,709.0 s / 60",
+    "6.42": "B2b: b2 − fix-mem, 11.940 − 5.519", "4.71": "B2b: b2 − fix, 11.940 − 7.226", "1.71": "B2b: fix − fix-mem, 7.226 − 5.519",
+    "1.33": "B2b: gte memory-wise / plane-wise median, 5.767 / 4.326", "1.20": "B2b: gte the same, p95, 26.882 / 22.315 = 1.205",
+    "1.05": "B2b: layout rule's bar, protocol P2 §3",
     "15,937": "B2: kill-loop budget 32,768,000 / 2,056 fp16 bytes per memory (floor)",
 }
 SECTIONS = [("docs/AGENTMEM_P1_CONCLUSIONS.md", None), ("docs/RESULTS.md", "## AgentMem A5"),
             ("README.md", "| A5 |"), ("docs/RESULTS.md", "## AgentMem B1"), ("README.md", "| B1 |"),
-            ("docs/RESULTS.md", "## AgentMem B2"), ("README.md", "| B2 |")]
+            ("docs/RESULTS.md", "## AgentMem B2 "), ("README.md", "| B2 |"),
+            ("docs/RESULTS.md", "## AgentMem B2b"), ("README.md", "| B2b |")]
 TOKEN = re.compile(r"(?<![\w.])([+−-]?\d{1,3}(?:,\d{3})+|[+−-]?\d+\.\d+)(\s?%|\s?MB|\s?GB)?")
 
 

@@ -27,6 +27,9 @@
 * Phase 2 · B2b built (2026-12-23): the CPU search rotates the question and builds its lookup table in C (no BLAS call
   before the kernel); memory-wise codes as an optional RAM layout (`layout="memory"`, same bytes, same scores, same
   files); every store test runs in both layouts; stage `experiments/stage_b2b.py`, notebook; protocol §3 fixed first.
+* Phase 2 · B2b results (2026-12-24, Colab T4 runtime): 16 / 16 checks, B2b-A and B2b-S MET. CPU search within the
+  repository 5.52 ms (B2's path 11.94 ms in the same run), answers unchanged; the thread clash confirmed as the main
+  cause. `DEFAULT_CPU_LAYOUT` is now "memory", by the rule fixed in advance; gte was slower with it. `results/b2b/`.
 
 ## 0.9.0 — 2026-12-19 (first public release)
 * Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), exact bit-packed storage, vector-search index,

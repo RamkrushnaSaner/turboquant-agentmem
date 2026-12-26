@@ -45,7 +45,7 @@ FORMAT = 1
 MANIFEST = "MANIFEST"
 LOCK = "LOCK"
 LAYOUTS = ("plane", "memory")
-DEFAULT_CPU_LAYOUT = "plane"   # codes in RAM for a CPU store; B2b's rule decides (protocol P2 §3); a GPU store: "plane"
+DEFAULT_CPU_LAYOUT = "memory"  # codes in RAM for a CPU store, picked by B2b's rule (docs/RESULTS.md); a GPU store: "plane"
 TIE_MARGIN = 32           # candidates beyond the depth kept so that score ties resolve to the lower row (as A5)
 
 __all__ = ["MemoryStore", "SearchResult", "StoreError", "ChecksumError", "BudgetError", "FileOps", "InjectedFailure"]

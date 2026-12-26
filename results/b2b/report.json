@@ -1,0 +1,548 @@
+{
+ "models": {
+  "qwen3-0.6b": {
+   "build": {
+    "store_fp": "26648d98c65a9130",
+    "b2_store_fp": "26648d98c65a9130",
+    "ok": true,
+    "stats": {
+     "memories": 617892,
+     "live": 617892,
+     "mode": "tq",
+     "bits": 3,
+     "recheck": 20,
+     "segments": 20,
+     "ram_bytes_rule": 248879568,
+     "ram_budget": 316360704.0,
+     "generation": 20,
+     "repos": 128
+    },
+    "add_seconds": 27.15,
+    "seconds_step": 27.2,
+    "fingerprint": "0ed917678af5e4b6",
+    "when": "2026-12-24 07:28:44"
+   },
+   "latency": {
+    "repo": {
+     "b2": {
+      "median_ms": 11.940310499767293,
+      "p95_ms": 50.03166095029883,
+      "n_timings": 1500,
+      "questions": 500,
+      "round_medians_ms": [
+       11.762466499931179,
+       11.988917999815385,
+       11.994662000006429
+      ]
+     },
+     "fix": {
+      "median_ms": 7.226385999956619,
+      "p95_ms": 36.19056470008668,
+      "n_timings": 1500,
+      "questions": 500,
+      "round_medians_ms": [
+       8.949137499939752,
+       6.927385499921002,
+       6.130792500016469
+      ]
+     },
+     "fix-mem": {
+      "median_ms": 5.518921999737358,
+      "p95_ms": 27.053122050074304,
+      "n_timings": 1500,
+      "questions": 500,
+      "round_medians_ms": [
+       4.9908240000604565,
+       5.7858210002450505,
+       5.6622325000716955
+      ]
+     }
+    },
+    "repo_sizes": {
+     "median": 7583.0,
+     "p95": 49841.0
+    },
+    "whole": {
+     "b2": {
+      "median_ms": 375.7692610001868,
+      "p95_ms": 597.5193960501429,
+      "n_timings": 150,
+      "questions": 50,
+      "round_medians_ms": [
+       373.1163805000506,
+       369.8963745000583,
+       379.69942600011564
+      ]
+     },
+     "fix": {
+      "median_ms": 349.34538099992096,
+      "p95_ms": 577.8566031497573,
+      "n_timings": 150,
+      "questions": 50,
+      "round_medians_ms": [
+       346.10451799972,
+       346.0117305000949,
+       350.6128979997811
+      ]
+     },
+     "fix-mem": {
+      "median_ms": 320.60554600002433,
+      "p95_ms": 488.26280010014216,
+      "n_timings": 150,
+      "questions": 50,
+      "round_medians_ms": [
+       318.00188750003144,
+       324.22190200009027,
+       319.9892944999192
+      ]
+     }
+    },
+    "fixed": {
+     "b2": {
+      "median_ms": 4.010215500102277,
+      "p95_ms": 10.684399250294511,
+      "n_timings": 600,
+      "questions": 200,
+      "round_medians_ms": [
+       3.995640500306763,
+       5.171030500150664,
+       3.989376999925298
+      ]
+     },
+     "fix": {
+      "median_ms": 1.107209500105455,
+      "p95_ms": 7.035373049848204,
+      "n_timings": 600,
+      "questions": 200,
+      "round_medians_ms": [
+       1.0614889997668797,
+       2.921708500252862,
+       1.0902949998126132
+      ]
+     },
+     "fix-mem": {
+      "median_ms": 1.0765995000383555,
+      "p95_ms": 8.008868950014403,
+      "n_timings": 600,
+      "questions": 200,
+      "round_medians_ms": [
+       1.7024585001763626,
+       4.019845500124575,
+       0.9196440000778239
+      ]
+     }
+    },
+    "ram_bytes": {
+     "plane": 237270528,
+     "memory": 237270528
+    },
+    "cpu": {
+     "cores": 2,
+     "model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+     "kernel": {
+      "available": true,
+      "flags": [
+       "-O3",
+       "-march=native",
+       "-fopenmp"
+      ],
+      "impl": "avx2",
+      "avx2": true,
+      "seconds": {
+       "0": 0.020683484999949542,
+       "1": 0.007582019000096807
+      },
+      "reason": "timed"
+     }
+    },
+    "thread_variables": {},
+    "blas": {
+     "name": "scipy-openblas",
+     "version": "0.3.31.188.0",
+     "openblas configuration": "OpenBLAS 0.3.31.188.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64",
+     "numpy": "2.4.6"
+    },
+    "seconds_step": 260.9,
+    "fingerprint": "0ed917678af5e4b6",
+    "when": "2026-12-24 07:33:05"
+   },
+   "scores": {
+    "score_err": 1.029190688117687e-06,
+    "questions_whole": 200,
+    "whole_bit_identical": 200,
+    "questions_repo": 1500,
+    "repo_bit_identical": 1500,
+    "same_quantizer_on_cpu_and_gpu": true,
+    "ok": true,
+    "seconds_step": 176.1,
+    "fingerprint": "0ed917678af5e4b6",
+    "when": "2026-12-24 07:36:01"
+   },
+   "answers": {
+    "depth": 20,
+    "whole_questions": 200,
+    "repo_questions": 1500,
+    "fix": {
+     "repo": 1.0,
+     "whole": 1.0
+    },
+    "fix-mem": {
+     "repo": 1.0,
+     "whole": 1.0
+    },
+    "ok": true,
+    "seconds_step": 174.3,
+    "fingerprint": "0ed917678af5e4b6",
+    "when": "2026-12-24 07:38:55"
+   },
+   "widths": {
+    "4": {
+     "fix": {
+      "share_same": 1.0,
+      "median_ms": 6.879363500047475,
+      "p95_ms": 32.97484150027685,
+      "n_timings": 1500,
+      "questions": 500,
+      "round_medians_ms": [
+       6.210629999941375,
+       10.480411999878925,
+       6.003348500144057
+      ]
+     },
+     "fix-mem": {
+      "share_same": 1.0,
+      "median_ms": 6.035533499925805,
+      "p95_ms": 29.730770299943288,
+      "n_timings": 1500,
+      "questions": 500,
+      "round_medians_ms": [
+       7.934590000104436,
+       5.592965499999991,
+       5.522254499965129
+      ]
+     },
+     "recheck": 10
+    },
+    "2": {
+     "fix": {
+      "share_same": 1.0,
+      "median_ms": 7.658742999865353,
+      "p95_ms": 28.334532650251276,
+      "n_timings": 1500,
+      "questions": 500,
+      "round_medians_ms": [
+       7.9576780001389125,
+       3.8258789998053544,
+       8.020478000162257
+      ]
+     },
+     "fix-mem": {
+      "share_same": 1.0,
+      "median_ms": 3.45377799999369,
+      "p95_ms": 14.891566800179135,
+      "n_timings": 1500,
+      "questions": 500,
+      "round_medians_ms": [
+       3.4630410002591816,
+       3.4695055001066066,
+       3.397942499987039
+      ]
+     },
+     "recheck": 40
+    },
+    "1": {
+     "fix": {
+      "share_same": 1.0,
+      "median_ms": 3.089733500019065,
+      "p95_ms": 10.956526549784938,
+      "n_timings": 1500,
+      "questions": 500,
+      "round_medians_ms": [
+       5.559401500022432,
+       2.7784715002781013,
+       2.8206000001773646
+      ]
+     },
+     "fix-mem": {
+      "share_same": 1.0,
+      "median_ms": 2.8788325000732584,
+      "p95_ms": 9.551334449929525,
+      "n_timings": 1500,
+      "questions": 500,
+      "round_medians_ms": [
+       4.54193149994353,
+       2.701519999845914,
+       2.712263999910647
+      ]
+     },
+     "recheck": 80
+    },
+    "back_to_build": true,
+    "ok": true,
+    "seconds_step": 179.7,
+    "fingerprint": "0ed917678af5e4b6",
+    "when": "2026-12-24 07:41:55"
+   },
+   "changes": {
+    "deleted": {
+     "memories": 6179,
+     "seconds": 0.02,
+     "layouts_identical": true,
+     "none_returned": true
+    },
+    "compacted": {
+     "memories": 6179,
+     "seconds": 16.62,
+     "layouts_identical": true,
+     "none_returned": true
+    },
+    "compaction_changes_nothing": true,
+    "memories_after": 611713,
+    "questions": 200,
+    "ok": true,
+    "seconds_step": 313.0,
+    "fingerprint": "0ed917678af5e4b6",
+    "when": "2026-12-24 07:47:08"
+   }
+  },
+  "gte-modernbert": {
+   "build": {
+    "store_fp": "b15c1e690d70a912",
+    "b2_store_fp": "b15c1e690d70a912",
+    "ok": true,
+    "stats": {
+     "memories": 617892,
+     "live": 617892,
+     "mode": "tq",
+     "bits": 3,
+     "recheck": 20,
+     "segments": 20,
+     "ram_bytes_rule": 187726928,
+     "ram_budget": 237270528.0,
+     "generation": 20,
+     "repos": 128
+    },
+    "add_seconds": 19.87,
+    "seconds_step": 19.9,
+    "fingerprint": "6b7dff1e5f0abdd6",
+    "when": "2026-12-24 07:47:29"
+   },
+   "latency": {
+    "repo": {
+     "fix": {
+      "median_ms": 4.326001999970686,
+      "p95_ms": 22.314557899926513,
+      "n_timings": 1500,
+      "questions": 500,
+      "round_medians_ms": [
+       4.406188499842756,
+       4.228003500202249,
+       4.366293499742824
+      ]
+     },
+     "fix-mem": {
+      "median_ms": 5.767171000115923,
+      "p95_ms": 26.882025800000516,
+      "n_timings": 1500,
+      "questions": 500,
+      "round_medians_ms": [
+       4.0679329999875335,
+       8.014801500166868,
+       5.604754499927367
+      ]
+     }
+    },
+    "repo_sizes": {
+     "median": 7583.0,
+     "p95": 49841.0
+    },
+    "ram_bytes": {
+     "plane": 177952896,
+     "memory": 177952896
+    },
+    "cpu": {
+     "cores": 2,
+     "model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+     "kernel": {
+      "available": true,
+      "flags": [
+       "-O3",
+       "-march=native",
+       "-fopenmp"
+      ],
+      "impl": "avx2",
+      "avx2": true,
+      "seconds": {
+       "0": 0.020683484999949542,
+       "1": 0.007582019000096807
+      },
+      "reason": "timed"
+     }
+    },
+    "thread_variables": {},
+    "blas": {
+     "name": "scipy-openblas",
+     "version": "0.3.31.188.0",
+     "openblas configuration": "OpenBLAS 0.3.31.188.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64",
+     "numpy": "2.4.6"
+    },
+    "seconds_step": 27.0,
+    "fingerprint": "6b7dff1e5f0abdd6",
+    "when": "2026-12-24 07:47:56"
+   },
+   "scores": {
+    "score_err": 1.0218127265426702e-06,
+    "questions_whole": 200,
+    "whole_bit_identical": 200,
+    "questions_repo": 1500,
+    "repo_bit_identical": 1500,
+    "same_quantizer_on_cpu_and_gpu": true,
+    "ok": true,
+    "seconds_step": 132.0,
+    "fingerprint": "6b7dff1e5f0abdd6",
+    "when": "2026-12-24 07:50:08"
+   },
+   "answers": {
+    "depth": 20,
+    "whole_questions": 200,
+    "repo_questions": 1500,
+    "fix": {
+     "repo": 1.0,
+     "whole": 1.0
+    },
+    "fix-mem": {
+     "repo": 1.0,
+     "whole": 1.0
+    },
+    "ok": true,
+    "seconds_step": 128.7,
+    "fingerprint": "6b7dff1e5f0abdd6",
+    "when": "2026-12-24 07:52:17"
+   }
+  }
+ },
+ "unit_tests": {
+  "ok": true,
+  "summary": "93 passed in 40.27s",
+  "tail": ""
+ },
+ "checks": [
+  {
+   "check": "1 \u00b7 A4's code (it builds the quantizers) is version bc0476cb59f5eac9",
+   "pass": true,
+   "detail": "A4 code here bc0476cb59f5eac9"
+  },
+  {
+   "check": "1 \u00b7 B2's report passes, is real and is version 7e66b60cc9cefde2",
+   "pass": true,
+   "detail": "version 7e66b60cc9cefde2, all checks passed True"
+  },
+  {
+   "check": "1 \u00b7 B2's saved GPU answers are present for both models and belong to its report",
+   "pass": true,
+   "detail": "both"
+  },
+  {
+   "check": "1 \u00b7 the process runs without thread variables",
+   "pass": true,
+   "detail": "none set"
+  },
+  {
+   "check": "1 \u00b7 A3's report passes",
+   "pass": true,
+   "detail": "21 checks"
+  },
+  {
+   "check": "1 \u00b7 qwen3-0.6b: A3 embeddings match the corpus and model fingerprints; every shard hash verified",
+   "pass": true,
+   "detail": "617,892 \u00d7 1024 memories, 1,500 questions, 111 s"
+  },
+  {
+   "check": "1 \u00b7 gte-modernbert: A3 embeddings match the corpus and model fingerprints; every shard hash verified",
+   "pass": true,
+   "detail": "617,892 \u00d7 768 memories, 1,500 questions, 101 s"
+  },
+  {
+   "check": "2 \u00b7 qwen3-0.6b: the store equals B2's",
+   "pass": true,
+   "detail": "26648d98c65a9130 vs 26648d98c65a9130"
+  },
+  {
+   "check": "3 \u00b7 qwen3-0.6b: fix = float64 (\u2264 2e-05); fix-mem = fix bit for bit",
+   "pass": true,
+   "detail": "error 1.0e-06; 200 / 200 whole, 1500 / 1500 repository"
+  },
+  {
+   "check": "4 \u00b7 qwen3-0.6b: the re-checked top 10 = B2's GPU answers (\u2265 0.995)",
+   "pass": true,
+   "detail": "fix: repository 1.0000, whole 1.0000; fix-mem: repository 1.0000, whole 1.0000"
+  },
+  {
+   "check": "2 \u00b7 gte-modernbert: the store equals B2's",
+   "pass": true,
+   "detail": "b15c1e690d70a912 vs b15c1e690d70a912"
+  },
+  {
+   "check": "3 \u00b7 gte-modernbert: fix = float64 (\u2264 2e-05); fix-mem = fix bit for bit",
+   "pass": true,
+   "detail": "error 1.0e-06; 200 / 200 whole, 1500 / 1500 repository"
+  },
+  {
+   "check": "4 \u00b7 gte-modernbert: the re-checked top 10 = B2's GPU answers (\u2265 0.995)",
+   "pass": true,
+   "detail": "fix: repository 1.0000, whole 1.0000; fix-mem: repository 1.0000, whole 1.0000"
+  },
+  {
+   "check": "5 \u00b7 qwen3-0.6b: 4, 2 and 1 bits \u2014 CPU = GPU within the repository (\u2265 0.995), both layouts; back to 3 bits = the same contents",
+   "pass": true,
+   "detail": "4: 1.0000 / 1.0000; 2: 1.0000 / 1.0000; 1: 1.0000 / 1.0000; back True"
+  },
+  {
+   "check": "6 \u00b7 qwen3-0.6b: deleting and compacting in the memory-wise layout = a plane-wise reader; none returned",
+   "pass": true,
+   "detail": "6,179 deleted; identical True / True; compaction changes nothing True"
+  },
+  {
+   "check": "6 \u00b7 the store's and the CPU kernel's tests pass in both layouts (crashes included)",
+   "pass": true,
+   "detail": "93 passed in 40.27s"
+  }
+ ],
+ "criteria": {
+  "B2b-A": {
+   "met": true
+  },
+  "B2b-S": {
+   "met": true,
+   "median_ms": 5.518921999737358,
+   "p95_ms": 27.053122050074304,
+   "layout": "memory",
+   "arm": "fix-mem"
+  }
+ },
+ "layout_rule": {
+  "p95_ratio": 0.7475186495227445,
+  "median_ratio": 0.7637181296114668,
+  "whole_ratio": 0.9177323171766707,
+  "keep": "memory",
+  "arm": "fix-mem"
+ },
+ "thread_clash": {
+  "fixed_cost_b2_ms": 4.010215500102277,
+  "fixed_cost_fix_ms": 1.107209500105455,
+  "ratio": 0.2760972571367341,
+  "confirmed": true
+ },
+ "b2_reproduced": {
+  "b2_report_median_ms": 11.988082499897246,
+  "b2_arm_median_ms": 11.940310499767293,
+  "ratio": 0.9960150424281479
+ },
+ "synthetic": false,
+ "version": "cdc395a28854f357",
+ "a4_code": "bc0476cb59f5eac9",
+ "b2_version": "7e66b60cc9cefde2",
+ "device": "Tesla T4",
+ "seconds": 1709.0,
+ "all_pass": true
+}
