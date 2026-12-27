@@ -59,7 +59,7 @@ Phase 3 sub-stages (rules: `docs/AGENTMEM_P3_PROTOCOL.md`):
 
 | | Builds | Gate (must pass) | Status |
 |---|---|---|---|
-| C1 | What to forget and how to show different attempts, measured with exact search: ~10,900 new questions in 10 folds (each fold's own attempts leave the store first), 7 ways to diversify the top 5, 5 forgetting policies × 3 scopes against random forgetting at 50 / 25 / 12.5 / 6 % kept; choices made on A3's questions, judged on the new ones | A4's curve reproduced; labels recomputed independently; no policy can see a test question; P3-D: Hit@5 +0.02; P3-F: half of random forgetting's loss recovered at 25 % | rules fixed 2026-12-27 |
+| C1 | What to forget and how to show different attempts, measured with exact search: ~10,900 new questions in 10 folds (each fold's own attempts leave the store first), 7 ways to diversify the top 5, 5 forgetting policies × 3 scopes against random forgetting at 50 / 25 / 12.5 / 6 % kept; choices made on A3's questions, judged on the new ones | A4's curve reproduced; labels recomputed independently; no policy can see a test question; P3-D: Hit@5 +0.02; P3-F: half of random forgetting's loss recovered at 25 % | **built** 2026-12-27; run on a Colab T4 pending |
 | C2 | The winners in the store: `search(distinct=…)`, `forget(keep=…)`, crash-safe, used when even 1 bit does not fit | fixed after C1 | — |
 
 ## Goal criteria (fixed on 2026-12-08, before Stages 8a2, 8b and P1 were run)

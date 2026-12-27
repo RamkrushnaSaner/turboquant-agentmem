@@ -30,6 +30,10 @@
 * Phase 2 · B2b results (2026-12-24, Colab T4 runtime): 16 / 16 checks, B2b-A and B2b-S MET. CPU search within the
   repository 5.52 ms (B2's path 11.94 ms in the same run), answers unchanged; the thread clash confirmed as the main
   cause. `DEFAULT_CPU_LAYOUT` is now "memory", by the rule fixed in advance; gte was slower with it. `results/b2b/`.
+* Phase 3 · C1 built (2026-12-27): `experiments/agentmem_forget.py` (new questions in folds, five forgetting policies in
+  three scopes, seven ways to diversify the top 5, exact search over what is kept), stage `experiments/stage_c1.py`,
+  tests (every tool against a plain re-implementation; a policy that peeks is caught), notebook; protocol
+  `docs/AGENTMEM_P3_PROTOCOL.md` §1 fixed first, details of §1.8 before any measurement.
 
 ## 0.9.0 — 2026-12-19 (first public release)
 * Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), exact bit-packed storage, vector-search index,

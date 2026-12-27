@@ -108,3 +108,21 @@ repositories (whole repositories drawn, because their questions share memories).
 
 If P3-D is not met the store keeps returning the plain top 5. If P3-F is not met, forgetting falls back to the better
 random policy, whose measured cost is then the price of forgetting.
+
+### 1.8 Details settled while building C1 (2026-12-27, before any measurement)
+Nothing above changes; these fill gaps that the code had to decide.
+* **Ties:** scores are rounded to 2⁻⁴⁰ (≈ 10⁻¹²) before ranking, so that identical vectors tie exactly on any processor
+  and the lower row wins, as §1.1 says.
+* **`copies`:** a memory whose text is identical to an earlier one has cosine 1 by definition.
+* **`kind`:** shell commands are cut at `&&`, `||`, `;`, `|` and line ends (not inside quotes), and each piece is read by
+  its first word: `grep`, `find`, `ls` … search; `cat`, `head`, `sed -n` … with a file view it; `sed -i` edits; a
+  redirection into a file creates it; `cd`, `echo` … count for nothing; anything else runs something. A step takes its
+  highest kind. Editing a file that the same attempt created counts 0, like creating it. Viewing a folder is a search.
+* **`report`:** an attempt without a bug report takes the median value of the store.
+* **Arms:** where the first 200 memories cannot fill five places, fewer are shown.
+* **`learned` on the tuning questions:** its features come from the full store; only the fit is split in five parts.
+* **Equal scores in the choice:** the first in the tables' order wins.
+* **No peeking (check 6)** also replaces the fold's own memories (vectors, texts, kinds, lengths) by noise, and compares
+  the complete keep orders, which is stricter than comparing the kept memories.
+* **Reported, not judged:** the chosen policy together with the chosen arm, at every fraction, because that is what C2
+  builds into the store.
