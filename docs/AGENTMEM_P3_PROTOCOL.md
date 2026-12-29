@@ -134,3 +134,87 @@ of different repositories can share a bug report or a bug patch. A question sear
 memories of its group in other repositories are never candidates for it, and the code now skips them there. No rule
 changes: such a group is still one question, in one fold, and all of its memories leave that fold's store. The report
 states how many groups span repositories.
+
+## 2 · C2 — both in the real store (fixed 2026-12-30, before any C2 measurement)
+**Known when these rules were written:** all of C1, including, on the same new questions with exact search, that one memory
+per task adds 0.034 / 0.031 Hit@5 (Qwen3 / gte), and that with the plain top 5 a full store is ahead of a random quarter of
+the memories by 0.031 / 0.013 (`results/c1/margin.json`). C2-D and C2-E below are therefore not blind tests. What is
+unknown: every answer of the real store, and every margin when *all* stores show one memory per task.
+
+### 2.1 What the store gains (`agentmem/store.py`)
+* **Tasks:** `add(…, tasks=[…])` gives a memory a task label (here the SWE-smith instance id). A 64-bit hash of it is
+  one more file of the segment, checksummed like the others and read from disk for the candidates only, so the RAM budget
+  does not change. A memory without a label is its own task. Stores written before C2 still open.
+* **`search(…, distinct=True)`:** one memory per task (C1's arm `task1`). TurboQuant scores → the best D memories → float64
+  re-check → down the exact order, taking a memory unless its task is already taken. While fewer than k are found and
+  memories are left, D doubles. D starts at a depth fixed per bit width (§2.3). C1's arm also skipped identical texts;
+  the store sees no texts, so it does not (the difference is reported).
+* **`forget(keep=…)`:** keeps that share, or that number, of the memories and removes the others from RAM and disk, in one
+  commit. C1's rule decides which: random single memories. "Random" is a fixed pseudo-random priority of (store seed,
+  memory id), the highest kept, so what is kept is a uniform sample that does not depend on how the memories arrived.
+* **When even 1 bit does not fit:** `create(…, when_full="forget")` forgets inside the same `add`, down to 90 % of what 1 bit
+  can hold, so that not every later `add` has to rewrite the store. After such an `add` the store holds exactly the 90 %
+  with the highest priority among everything ever added; until the next one it also holds the newest memories. The default
+  stays `when_full="refuse"` (`BudgetError`): forgetting must be asked for.
+
+### 2.2 Data
+A3's embeddings, both models, 617,892 memories in A3's order with repository, task and step; A4's run-0 quantizer (as
+B2). C1's questions: A3's 1,500 for tuning, the 10,750 new ones for judging, each fold searching a store from which its own
+groups' memories were removed with `delete`. Labels, measures and intervals are C1's (§1.1, §1.6). **Exact reference:**
+float64 search over the float16 vectors, one memory per task over the *complete* ranking (no cut-off at 200).
+
+RAM budgets, as shares of fp32 for every memory:
+
+| store | budget | what the rule does |
+|---|---|---|
+| `full` at 4, 3, 2, 1 bits | the least that holds everything at that width; 1/16 for 1 bit | keeps everything |
+| `f32` | 1/32 | 1 bit, forgets |
+| `f64` | 1/64 | 1 bit, forgets |
+
+Every store is filled in 20 batches. The other formats at the same RAM are represented by their best case: exact search over
+the random single steps they have room for (C1's five orders, mean) — 8-bit: 1/4, 1/8, 1/16 of the memories at 1/16, 1/32,
+1/64 of the RAM; float16: 1/8, 1/16, 1/32 — and they too show one memory per task.
+
+### 2.3 Choosing D
+On the 1,500 tuning questions, within the repository and over the whole memory, D ∈ {1, 2, 4, 8, 16, 32} × k(b), with k(b) the
+plain search's depth (80, 40, 20, 10 for 1, 2, 3, 4 bits). Chosen per width: the smallest D whose Recall@5 (share of the
+exact reference's five memories that the store also returns) is ≥ 0.995 for both models and both scopes; if none is, the
+largest. The four depths go into `agentmem/rule.py`. The new questions are only searched after that.
+
+### 2.4 Checks (a failure marks the report failed)
+1. **Inputs:** A4's code is `bc0476cb59f5eac9`; C1's report passes, is real and is `d5afe0762585d5ea`; its corpus, embedded
+   bug reports and per-question file are present; A3's inputs verified.
+2. **Reference:** its plain top 5 gives C1's saved per-question Hit@5 for ≥ 99.5 % of the new questions, means within 0.001,
+   over everything and over C1's random single steps.
+3. **No leak:** no answer to a new question comes from its own group.
+4. **Tasks:** no two of the memories returned with `distinct` share a task, and fewer than five are returned only where the
+   repository has fewer than five tasks.
+5. **Forgetting:** after every `add` the store is within its budget; the kept ids equal those of a separate
+   re-implementation of the priority rule; 20 batches and one single `add`, both then reduced to the same size, hold the same
+   memories with the same codes (≥ 99.99 % of coordinates, as B2).
+6. **Reopening:** a reopened store gives identical `distinct` answers; full verification passes; a flipped byte in the task
+   file is detected.
+7. **Killing:** B2's kill loop (64 batches of 1,000 real memories, 20 × `kill -9`) under a budget that makes the store
+   forget. After every kill it opens, verifies, is within budget, and holds exactly the memories expected after the
+   committed batches.
+8. The unit tests inject a failure at every file operation of `forget`, of an `add` that forgets and of a budget cut that
+   forgets; each leaves the store as before or as after.
+
+### 2.5 Criteria (new questions, within the repository, both models)
+* **C2-A — answers:** with `distinct`, Recall@5 against the exact reference is ≥ 0.99 and Hit@5 within 0.005 of it, for
+  `full` at every width, and for `f32` and `f64` against exact search over the memories they kept.
+* **C2-D — different attempts:** at 1 bit, `distinct` finds ≥ 0.02 more Hit@5 than the store's plain top 5, interval above 0.
+* **C2-E — equal RAM:** at 1/16 of the RAM, `full` at 1 bit minus the best case of 8-bit, and minus that of float16: both
+  intervals above 0. All of them show one memory per task.
+* **C2-F — forgetting:** check 5 passes.
+* **C2-R — reliability:** checks 6–8 pass.
+* **C2-S — speed:** Qwen3, `full` at 3 bits and at 1 bit, `distinct`, one question at a time (B2's timed questions): median
+  ≤ 10 ms within the repository on the CPU, within the repository on the GPU, and over the whole memory on the GPU.
+
+**If one is not met:** C2-A — the width's depth is documented as approximate, with its measured recall. C2-D — `distinct` is
+not recommended. C2-E — the README's equal-RAM claim is withdrawn for single-step forgetting. C2-F or C2-R — the feature is
+not released. C2-S — recorded as missed; the answers stay.
+
+**Reported, not judged:** L2 and L3; useful attempts; `distinct` in C1's arm (with the text rule) against the store's;
+the margins at 1/32 and 1/64 of the RAM, where ours forgets too; 95th percentiles; the plain search's times; how long an
+`add` that forgets takes. The new questions are not searched over the whole memory.
