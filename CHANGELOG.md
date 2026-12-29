@@ -1,45 +1,39 @@
 # Changelog
 
 ## Unreleased
-* AgentMem A4 results (2026-12-19): P1-G, P1-R, P1-U met; G2 not met (search speed, plain 3-bit faithfulness); H3 met;
-  the mean-removal prediction (§13) supported; extras X1 and X2. `results/a4/`, `docs/RESULTS.md`.
-* AgentMem A5 built (2026-12-19): deployment rule `experiments/agentmem_rule.py`, stage `experiments/stage_a5.py`
-  (re-analysis of A4, re-check depth sweep, diagnostic), tests, notebook; protocol §16 fixed first.
-* AgentMem A5 results (2026-12-21): re-check depths k(b) = 80 / 40 / 20 / 10 for 1–4 bits; the rule matches choosing
-  in hindsight (held-out regret ≤ 0.01) in 11 of 12 cells; Matryoshka option dropped. `RECHECK_DEPTH` set from the run.
-  Phase 1 conclusions: `docs/AGENTMEM_P1_CONCLUSIONS.md`. `results/a5/`.
-* Phase 2 · B1 built (2026-12-21): `turboquant/fastsearch.py` (bit-plane layout, Triton kernels, re-check), stage
-  `experiments/stage_b1.py`, tests, notebook; protocol `docs/AGENTMEM_P2_PROTOCOL.md` §1 fixed first.
-* Phase 2 · B1 results (2026-12-23, T4): 38 / 38 checks; B1-S and G2 with re-check met (3 bits: 8.09 ms, Recall@5
-  0.9993, 10.6× smaller); G2 as written not met. `results/b1/`.
-* Phase 2 · B2 built (2026-12-23): the memory store `agentmem/` (`MemoryStore`: segments + manifest, checksums, lock,
-  add / search / delete / compact / set_budget / reopen, the rule as `agentmem/rule.py`), the CPU search
-  `turboquant/cpu_search.c` (lookup tables; a portable and an AVX2 implementation, bit-for-bit the same scores, the
-  faster chosen at load), the kill loop `experiments/b2_killloop.py`, stage `experiments/stage_b2.py`, tests
-  (a failure injected at every file operation of every change), notebook; protocol §2 fixed first. `agentmem` added
-  to the package.
-* Phase 2 · B2 results (2026-12-23, T4): 22 / 22 checks. The store's codes and answers equal A5's for 100 % of
-  questions (both models, 3 bits; 1 bit after re-encoding); CPU = float64 = GPU; reopening, checksums, deleting,
-  compaction, 20 / 20 kills and every injected failure pass. B2-A and B2-R MET; B2-S NOT MET: CPU search within the
-  repository 11.99 ms (target 10 ms); GPU 7.93 ms within the repository, 7.77 ms whole memory. `results/b2/`.
-* B2 correction (2026-12-23): the CPU miss was first put down to the memory layout alone; a test shows the main cause is
-  NumPy's OpenBLAS helper thread holding a core after the rotation (`results/b2/cpu_diagnosis.json`). Verdicts unchanged.
-* Phase 2 · B2b built (2026-12-23): the CPU search rotates the question and builds its lookup table in C (no BLAS call
-  before the kernel); memory-wise codes as an optional RAM layout (`layout="memory"`, same bytes, same scores, same
-  files); every store test runs in both layouts; stage `experiments/stage_b2b.py`, notebook; protocol §3 fixed first.
-* Phase 2 · B2b results (2026-12-24, Colab T4 runtime): 16 / 16 checks, B2b-A and B2b-S MET. CPU search within the
-  repository 5.52 ms (B2's path 11.94 ms in the same run), answers unchanged; the thread clash confirmed as the main
-  cause. `DEFAULT_CPU_LAYOUT` is now "memory", by the rule fixed in advance; gte was slower with it. `results/b2b/`.
-* Phase 3 · C1 built (2026-12-27): `experiments/agentmem_forget.py` (new questions in folds, five forgetting policies in
-  three scopes, seven ways to diversify the top 5, exact search over what is kept), stage `experiments/stage_c1.py`,
-  tests (every tool against a plain re-implementation; a policy that peeks is caught), notebook; protocol
-  `docs/AGENTMEM_P3_PROTOCOL.md` §1 fixed first, details of §1.8 before any measurement.
+**Repository audit (2026-12-29).** Every published number was recomputed from the reports.
+* Fixed: a normal `pip install` left out `turboquant/cpu_search.c`, so opening or searching a memory store on a CPU
+  failed. Only editable installs worked. GitHub now also tests a normal install with the README's examples.
+* Corrected numbers: Stage 8b's cache is 4.27× (3.5 bits) and 5.82× (2.5 bits) smaller, not 4.6× and 6.4×, which left
+  out the norms; A3 has 21 checks, not 22; Stage 7b's RaBitQ ratio is ≈ 40–190×, not 60–190×; A1's facts are now those
+  of its committed report; and several last-digit roundings. No verdict changed.
+* Corrected claims: at 3.5 bits Stage 8b's needle score is close to the full cache, not equal to it; A4's fragile
+  questions do not show that precision matters more there; the tag `phase1-preregistered` was never published.
+* Changed: Python 3.11 or later (3.10 was never tested); the package installs only `turboquant` and `agentmem`, and
+  no longer `experiments`; the deployment rule is defined once, in `agentmem/rule.py`.
+* Removed: `Stage_08b_LongBench.ipynb` (a variant for another GPU that never ran); the builders of notebooks that have
+  run, which would overwrite them with newer code; one-off check scripts. All remain in the git history.
+* Added: `results/README.md` (the notebook and the code version behind each report) and `tests/test_docs.py` (numbers,
+  links, code versions and packaging are checked on every push).
+
+**AgentMem Phase 3**
+* C1 built (2026-12-27): what to forget, and showing five different attempts instead of one. Run pending.
+
+**AgentMem Phase 2**
+* B2b (2026-12-24): the CPU search rotates the question and builds its lookup table in C, without NumPy's threads; codes
+  can be stored memory by memory (`layout="memory"`, now the CPU default). The CPU target is met: 5.52 ms.
+* B2 (2026-12-23): the memory store `agentmem/` and the CPU search `turboquant/cpu_search.c`. Answers and crash safety as
+  required; the CPU target is missed: 11.99 ms, against 10 ms. The first explanation (memory layout alone) was corrected the
+  same day: the main cause is a thread clash.
+* B1 (2026-12-23): fast GPU search `turboquant/fastsearch.py`: 8.09 ms at 3 bits with re-check.
+
+**AgentMem Phase 1**
+* A5 (2026-12-21): the deployment rule and its re-check depths, 80 / 40 / 20 / 10 for 1–4 bits; Phase 1 conclusions.
+* A4 (2026-12-19): the equal-budget experiment. P1-G, P1-R and P1-U met; G2 not met.
 
 ## 0.9.0 — 2026-12-19 (first public release)
-* Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), exact bit-packed storage, vector-search index,
-  KV cache for 🤗 Transformers.
-* Paper reproduction, Stages 1–8b, with reports in `results/` (2026-11-29 → 2026-12-10).
-* AgentMem Phase 1: A1 / A1b data audit (2026-12-11), A2 pre-registered protocol (2026-12-11), A3 memory set,
-  questions, labels and embeddings (2026-12-17), A4 equal-budget experiment built (2026-12-17; check made float-aware
-  2026-12-18, protocol §15) — results pending.
-* Tag `phase1-preregistered`: the A4 rules (protocol §14–§15) as frozen before any compressed result.
+* Library `turboquant/`: TurboQuant_mse, TurboQuant_prod (QJL), bit-packed storage, vector index, KV cache for
+  🤗 Transformers.
+* Paper reproduction, Stages 1–8b, with reports in `results/`.
+* AgentMem Phase 1: data audit (A1), protocol (A2), memories, questions, labels and embeddings (A3); A4 built, with its
+  rules fixed.

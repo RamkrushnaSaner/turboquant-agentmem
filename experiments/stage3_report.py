@@ -17,7 +17,7 @@ from scipy import stats
 import turboquant as tq
 from turboquant.qjl import QJL, QJLConfig
 
-from .plotting import FILL, INK, INK2, MARKERS, SERIES, plt, style
+from .plotting import INK, INK2, MARKERS, SERIES, plt, style
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.path.join(ROOT, "results")

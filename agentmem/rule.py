@@ -1,6 +1,6 @@
 """The deployment rule from Phase 1 (protocol `docs/AGENTMEM_P1_PROTOCOL.md` §16, measured in A5): which format a
-memory store uses for a RAM budget. The same rule as `experiments/agentmem_rule.py`, kept here so that `agentmem` does
-not depend on the experiment code; `tests/test_agentmem_store.py` checks that the two agree.
+memory store uses for a RAM budget. `experiments/agentmem_rule.py` builds on these functions;
+`tests/test_agentmem_store.py` checks that both make the same choice.
 
 Bytes are counted as in A4 (§14): fixed overheads held in RAM (TurboQuant: the d × d rotation in float32 and the
 codebook) plus, per memory, the code, a float32 norm and an 8-byte id. The float16 copy used for re-checking lives on

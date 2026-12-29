@@ -25,7 +25,7 @@ from turboquant.kvcache import KVCacheConfig, KVQuantSpec, TurboQuantKVCache, bi
 
 from . import llm, niah
 from .niah import _chat, eos_ids, run_niah
-from .plotting import INK, INK2, SERIES, plt, style
+from .plotting import INK, INK2, plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.path.join(ROOT, "results")

@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "turboquant-agentmem"
 version = "0.9.0"
-description = "Independent, test-verified implementation of TurboQuant (arXiv:2504.19874) and research on compressed long-term memory for AI agents"
+description = "Independent, tested implementation of TurboQuant (arXiv:2504.19874) and a compressed long-term memory store for AI agents"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Ramkrushna Saner" }]
 keywords = ["vector quantization", "TurboQuant", "KV cache", "nearest neighbour search", "agent memory"]
 classifiers = [
@@ -16,25 +17,45 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Intended Audience :: Science/Research",
 ]
-dependencies = ["torch>=2.4", "numpy>=1.26", "scipy>=1.11"]
+dependencies = ["torch>=2.14", "numpy>=1.26", "scipy>=1.11"]
 
 [project.optional-dependencies]
 experiments = [
     "transformers==5.25.0", "accelerate", "faiss-cpu>=1.13.1", "pyarrow", "matplotlib", "h5py",
     "huggingface_hub", "rouge-score==0.1.2", "rouge==1.0.1", "fuzzywuzzy==0.18.0", "jieba==0.42.1",
 ]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff", "nbformat", "nbclient", "ipykernel"]
 
 [project.urls]
 Repository = "https://github.com/RamkrushnaSaner/turboquant-agentmem"
 Paper = "https://arxiv.org/abs/2504.19874"
 
 [tool.setuptools.packages.find]
-include = ["turboquant*", "agentmem*", "experiments*"]
+include = ["turboquant*", "agentmem*"]
 
 [tool.setuptools.package-data]
-experiments = ["longbench_official/*.json", "longbench_official/LICENSE", "longbench_official/NOTICE.md"]
+turboquant = ["cpu_search.c"]            # compiled on first use
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 filterwarnings = ["ignore::scipy.integrate.IntegrationWarning"]
+
+[tool.ruff]
+line-length = 130
+extend-exclude = ["notebooks", "experiments/longbench_official"]
+
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Names used in closures and deleted afterwards to free memory: F821 is a false alarm there.
+"experiments/stage[2-5]_report.py" = ["F821"]
+"experiments/stage_a4.py" = ["F821"]
+"experiments/stage_b1.py" = ["F821"]
+"experiments/stage_c1.py" = ["F821"]
+# Frozen: a report in results/ records the hash of these files (see results/README.md).
+"experiments/llm.py" = ["F401"]
+"experiments/niah.py" = ["F401"]
+"experiments/stage_a3.py" = ["F541"]
+"turboquant/fastsearch.py" = ["F401"]
+"tools/build_stage_c1_notebook.py" = ["F541"]

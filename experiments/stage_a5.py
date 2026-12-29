@@ -39,12 +39,10 @@ DEPTHS = (0, 10, 20, 40, 80, 160)
 RECALL_TARGET = 0.99
 SPLITS = 1000
 SPLIT_SEED = 20261219
-REGRET_TOL = 0.01
 REPRO_SHARE = 0.995
 REPRO_MEAN = 1e-3
 TABLE_TOL = 1e-6
 EVAL_VERSION = "a5-eval-1"
-PARTS = ("repo", "whole", "recall5", "div_repo", "div_whole")
 J1 = len(V.BUDGETS) - 1
 H = V.M_IDX["hit5"]
 

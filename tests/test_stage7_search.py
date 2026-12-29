@@ -6,8 +6,6 @@ PQ baseline: the GPU k-means follows FAISS's algorithm step by step and matches 
 its ADC scores. Engine: ground truth with ties, Recall@1@k against a direct loop. GloVe loader: offline,
 on a local HDF5 file with the ann-benchmarks layout.
 """
-import json
-import math
 import os
 
 import numpy as np

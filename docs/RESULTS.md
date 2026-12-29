@@ -1,7 +1,7 @@
-# Reproduction results (measured on the Colab T4)
+# Results
 
-What each experiment of the paper looks like when reproduced here, including where it does **not** match.
-Numbers are copied from the T4 reports; the reports and their JSON files are the primary record.
+What each stage measured on a Colab T4: the reproduction of the paper (Stages 6–8b), including where it does **not**
+match, then AgentMem (A1–B2b). The primary record is the report of each stage in [`results/`](../results/README.md).
 
 ## Stage 6 — §4.1, Figs. 1–3 (DBpedia OpenAI3 d = 1536, 100,000 × 1,000 pairs, 20 quantizers)
 Run: 39 / 39 checks pass; 303 tests; 276 s; peak GPU 3.2 GB.
@@ -37,10 +37,10 @@ Recall@1@1 (k = 1; at k ≥ 4 nearly every method is ≥ 0.99 on DBpedia):
 Assessment of the paper's claim "TurboQuant consistently outperforms PQ and RabitQ in recall":
 * **Reproduced vs PQ on GloVe** (raw vectors): TurboQuant_mse beats PQ at every k, at both bit-widths, with no
   overlap between seeds.
-* **Not reproduced on DBpedia:** the three methods are within about 1–2.5 points at k = 1 (PQ and RaBitQ slightly
-  ahead) and equal from k ≈ 4.
+* **Not reproduced on DBpedia:** at k = 1 PQ is ahead of TurboQuant_mse by 0.3–1.4 points and RaBitQ by 0.8–2.4; the
+  three are equal from k ≈ 4.
 * **Not reproduced vs RaBitQ:** RaBitQ is ahead of or tied with TurboQuant everywhere. Two caveats favour RaBitQ here:
-  its correction factors cost extra bytes (GloVe 2-bit: 70 vs TurboQuant's 54 bytes/vector, +30 %; DBpedia ≈ +2–4 %),
+  its correction factors cost extra bytes (GloVe 2-bit: 70 vs TurboQuant's 54 bytes/vector, +30 %; DBpedia +1–4 %),
   and it ran in its most accurate mode (float queries, A20). The paper's RabitQ setup is not described.
 * **Sensitivity (A22):** on normalised GloVe (the dataset's own angular metric), PQ beats TurboQuant_mse
   (2-bit 0.564 vs 0.509; 4-bit 0.838 vs 0.821). TurboQuant's GloVe advantage over PQ appears with raw vectors, where it
@@ -71,7 +71,7 @@ Run: 10 / 10 checks pass; 343 tests. Same databases as Stage 7 (checksums). Seco
   at d = 1536, 2.66 s at d = 3072); per database it is 0.0122 / 0.169 / 0.620 s, ≈ 1.7 µs per vector at d = 1536.
 * The per-database time grows ×4.10 from d = 1536 to 3072 — the d² of a dense rotation (SPEC Q1). The paper's
   TurboQuant values would need 363 and 899 TFLOP/s at d = 1536 and 3072, above an A100's peak; what it timed is not stated.
-* FAISS PQ on Colab's CPU (31.5 s at d = 200) is close to the paper's PQ time (37.04 s); FAISS's RaBitQ is ≈ 60–190×
+* FAISS PQ on Colab's CPU (31.5 s at d = 200) is close to the paper's PQ time (37.04 s); FAISS's RaBitQ is ≈ 40–190×
   faster than the paper's RaBitQ times, so the paper's RaBitQ implementation was a much slower one (not described).
 
 ## Stage 8a — KV cache + Needle-In-A-Haystack (§4.2, Fig. 4)
@@ -109,7 +109,7 @@ session carried over 1,001 saved answers after 3 recomputed ones came out identi
   offset, and TurboQuant's error, proportional to the whole key norm, is amplified relative to the part that
   distinguishes tokens (SPEC D5). Independent reports describe the same failure of rotation-based KV quantizers on
   Qwen2.5 and trace it to that bias (A29).
-* A15 applied as fixed: mean recall over the paper's three settings — mse/mse 0.254, prod/prod 0.231, prod/mse 0.198 —
+* A15 applied as fixed: mean recall over the paper's three settings — mse/mse 0.255, prod/prod 0.231, prod/mse 0.198 —
   selects **mse/mse**. Which model and settings Stage 8b uses is decided after Stage 8a2.
 
 ## Stage 8a2 — diagnosis of the Stage 8a gap
@@ -162,7 +162,7 @@ Assessment:
   larger median key offset and also fails at 2.5 bits. Large key offsets appear in both models tested; whether the
   paper's Llama-3.1-8B has them is not known from this stage (Stage 8b measures ρ on its model first).
 * Not pre-registered, to be tested later: severity seems to follow the most extreme layer rather than the median —
-  Qwen2.5-3B's layer 0 (ρ = 0.991, amplification ≈ 111×) against Qwen3-1.7B's worst layer (ρ = 0.942, ≈ 17×).
+  Qwen2.5-3B's layer 0 (ρ = 0.991, amplification ≈ 110×) against Qwen3-1.7B's worst layer (ρ = 0.942, ≈ 17×).
 * Consequence: the paper's 2.5- and 3.5-bit results do not transfer to these two models as published; with mean
   removal (one stored vector per layer, head and kind) 2.5 bits matches the full cache on both. Reported as an
   extension, never as the paper's method.
@@ -171,7 +171,7 @@ Assessment:
 Run (2026-12-09 → 12-10) with the T4 settings (A32) on a Colab T4: 12 / 12 checks pass; tests 444 passed; model
 `meta-llama/Llama-3.2-3B-Instruct` @ 0cb88a4f in fp16 (fp16 = fp32 next-token argmax at 239 / 244 positions = 0.980,
 max relative logit difference 2.0e-3); two sessions (one disconnect, resumed: 650 + 2,340 answers, none missing, none
-twice, all under code version 08b67174bd1ffc85); GPU time 8.8 h (needle 0.9 h, LongBench-E 7.9 h) ≈ 10.5 units;
+twice, all under code version 08b67174bd1ffc85); GPU time 8.8 h (needle 0.9 h, LongBench-E 7.9 h);
 peak GPU memory 13.8 GB; exact cache kept in CPU RAM for the 32k needle prompts (130 answers) and 5 LongBench
 documents (30 answers). LongBench data.zip SHA-256 cb45b11a…; official code unchanged (hashes checked).
 
@@ -203,7 +203,7 @@ as on Qwen2.5-3B in Stage 8a.
 | 3.5b 64/64 Kmse/Vmse (paper) | 50.49 | −1.12 | −2.20 … −0.16 | 97.8 |
 | 3.5b 64/64 KcVc (extension) | 50.94 | −0.67 | −1.72 … +0.33 | 98.7 |
 | 2.5b 64/64 Kmse/Vmse (paper) | 49.69 | −1.92 | −3.14 … −0.66 | 96.3 |
-| 2.25b 32/96 Kmse/Vmse (paper, A12 reading) | 48.39 | −3.23 | −4.77 … −1.74 | 93.8 |
+| 2.25b 32/96 Kmse/Vmse (paper, A12 reading) | 48.39 | −3.23 | −4.77 … −1.74 | 93.7 |
 | 2.5b 64/64 KcVc (extension) | 48.55 | −3.06 | −4.38 … −1.65 | 94.1 |
 
 Paper, Table 1 (Llama-3.1-8B-Instruct, full LongBench-E — another model and sample size, context only): full 50.06,
@@ -216,8 +216,9 @@ uncertainty, but the rule is the rule), (iii) LongBench-E at 2.5 bits MET (49.69
 (i) MET (0.804), (ii) MET (50.94), (iii) NOT MET (48.55 vs ≥ 49.61).
 
 **Assessment.**
-* The paper's method transfers to this Llama model: at 3.5 bits (4.6× smaller cache than 16-bit) the needle result
-  equals the full cache and LongBench-E keeps ≈ 98 % of the full score; at 2.5 bits (6.4×) ≈ 96 %. It did not transfer
+* The paper's method transfers to this Llama model: at 3.5 bits (a 4.27× smaller cache than fp16 with the norms counted;
+  computed from the bits, not measured) the needle result is within 0.008 of the full cache (2 of 50 cells worse) and
+  LongBench-E keeps 97.8 % of the full score; at 2.5 bits (5.82×) 0.023 and 96.3 %. It did not transfer
   to the two Qwen models (Stages 8a, 8a2). The difference matches the offsets: no extreme layer here (max ρ 0.56 vs
   0.99 / 0.94). This is consistent with Stage 8a2's post-hoc "worst layer" observation, now on a third model — still
   an observation, not a pre-registered test.
@@ -228,60 +229,51 @@ uncertainty, but the rule is the rule), (iii) LongBench-E at 2.5 bits MET (49.69
   (plain 2.5 bits: 5 of 30, 9 %; full: 0 of 30, 4 %); multi_news: 16 of 30, 34 %. The cause is not known (open
   question; a mechanism-level test would need GPU time). So the extension is a fix for models with extreme key
   offsets, not a general improvement.
-* Keys quantized with TurboQuant_prod (QJL) are much worse than with TurboQuant_mse on the needle test at every
-  bit width, as on Qwen2.5-3B.
+* Keys quantized with TurboQuant_prod (QJL) are worse than with TurboQuant_mse on the needle test at every bit width:
+  slightly at 3.5 bits (0.772 and 0.784 vs 0.804), clearly at 2.5 and 2.25 bits.
 * Limitations: one model, fp16 on a T4 (not bf16), needle prompts ≤ 32k, 30 of ≈ 230 documents per task; compression
   is simulated (stored reconstructed values), so the memory savings are computed from the bits, not measured.
 
-## AgentMem A1 — data audit (SWE-smith)
-**First run (2026-12-11, CPU, 285 s, code 303fdc93):** 8 of 9 checks pass — every pinned file audited, rows equal
-the files' metadata, 100 % of 102,078 conversations split into steps, ids parse, task ids unique, data identical
-across sessions. **Failed:** "trajectory ids unique within each split" — 4,510 repeated ids. That check encoded an
-assumption about the data, not about the code; A1b tells exact copies from different conversations.
+## AgentMem A1 — data audit (SWE-smith; 2026-12-11, CPU, code fdde27f7)
+**9 / 9 checks pass** (`results/a1/report.json`, run A1b). A first run passed 8 of 9: its check "trajectory ids are
+unique" was wrong about the data, and A1b replaced it with "repeated ids are exact copies". Every pinned file was
+audited, and every conversation splits into steps.
 
-Facts found (they shape A2):
-* **Splits.** tool 24,100 rows / 10,637 tasks; xml 26,076 / 13,501; ticks 25,826 / 13,500; **train has exactly
-  xml's numbers file by file** (rows, steps, models) — apparently a copy (A1b checks the conversations). Every tool
-  task is in xml, and xml and ticks share 13,500 tasks: the splits are the same task pool attempted in different
-  tool formats, ≈ 1.9–2.3 attempts per task, by Claude 3.7 Sonnet (≈ 71–76 %), Claude 3.5 Sonnet (≈ 24–27 %) and
-  GPT-4o (≈ 2–3 %). The tool split mixes structured tool calls (9,116) and text (14,984).
-* **Memory volume.** ≈ 760k–790k steps per split; median 25–26 steps per attempt (p90 ≈ 60).
-* **Tasks.** 59,136 tasks in 222 repositories; **18,033 have an empty bug report** in the task dataset; 278 groups
-  of identical bug reports (587 tasks); 47 groups of identical bug patches. 93–95 % of attempts join to a task.
-  The attempt's own bug report contains the task dataset's report in 87 % (tool) / 68 % (xml, ticks) of attempts
-  where the latter is not empty — so questions should use the report the agent actually saw.
-* **Agent patches.** Solved attempts: 24–29 % have an empty `patch`, and 97–98 % of the non-empty ones touch none of
-  the task's bug files. A raw row confirms the column is misaligned: an xml attempt on `django/channels` edits
-  `channels/security/websocket.py` in its steps, while its `patch` changes `arrow/arrow.py`. Labels therefore come
-  from the task dataset (M2); A1b validates them against the files the agent actually edits.
-* **Label feasibility** (xml): 6,634 solved tasks in 124 repositories; 91.8 % have at least one other solved task in
-  the same repository whose bug patch touches a shared file (73.2 % at least three; median 5); a same-repository task
-  shares a file with probability 0.147 — the label is about 7× more specific than "same repository". 16 tasks have
-  a related task with an identical bug patch (to be kept on the same side of the split).
-* **Lengths.** Step median ≈ 1,400 characters (≈ 350–450 tokens), p90 ≈ 7,300, p99 ≈ 19,500; 38 % of steps exceed
-  2,000 characters and 9 % exceed 8,000 — a 512-token embedding model would cut a large share of steps.
-  Bug report median ≈ 1,330 characters.
+* **Splits.** The dataset has four, and they are not independent:
 
-**A1b (2026-12-11, CPU, 376 s, code fdde27f7): 9 / 9 checks pass.**
-* Repeated trajectory ids are **all exact copies** (xml: 2,156 ids, 2,255 extra rows; train the same). `train` is a
-  copy of `xml` (every conversation identical). 62 % of `tool` conversations are identical to `xml` ones (the tool
-  split mixes 9,116 tool-call attempts with copies of text attempts). `ticks` shares no conversation text with the
-  others, yet has the same tasks and the same edit and label statistics as `xml` to 13 digits — apparently the same
-  attempts rendered in another format. After removing copies: xml 23,821 conversations (13,501 tasks, 7,270 solved,
-  721,566 steps).
-* **Label check passes:** 96.8 % of solved attempts edit a file of their task's bug patch (tool 97.0 %); 98.7 % view
-  or edit one; < 0.1 % edit nothing. Unsolved attempts also edit it 90.6 % of the time — they find the place but not
-  the fix. A median 25 % (p90 44 %) of a solved attempt's steps touch those files.
-* The dataset's `patch` column matches the agent's own edits in only 14–16 % of attempts — confirming it is
-  misaligned; labels use the task dataset (M2).
-* Bug reports: of the xml tasks with several attempts (2,911), 952 carry differing bug reports across attempts.
-* Memory text "thought + action + first 1,000 characters of the observation": median ≈ 1,160 characters, p90 ≈
-  2,740, p99 ≈ 6,700; 17 % exceed 2,000 and 4.5 % exceed 4,000.
+  | split | rows | distinct conversations | tasks | solved attempts | steps |
+  |---|---|---|---|---|---|
+  | tool | 24,100 | 24,100 | 10,637 | 39.1 % | 761,210 |
+  | xml | 26,076 | 23,821 | 13,501 | 42.0 % | 721,566 |
+  | ticks | 25,826 | 23,571 | 13,500 | 42.2 % | 718,068 |
+  | train | 26,076 | 23,821 | 13,501 | 42.0 % | 721,566 |
 
-These facts fixed the Phase 1 protocol: `docs/AGENTMEM_P1_PROTOCOL.md` (A2, pre-registered 2026-12-11).
+  `train` is a copy of `xml`. All of tool's tasks are in xml, and 62 % of its conversations are identical to xml ones.
+  `ticks` shares no conversation text with the others, but it has xml's tasks and, for solved attempts, xml's edit and
+  view rates: apparently the same attempts in another format. The 2,255 extra xml rows are exact copies. AgentMem uses
+  xml without its copies.
+* **Attempts** (xml). 1.76 per task on average; 25 steps at the median (p90 59). By Claude 3.7 Sonnet (68.0 %), Claude
+  3.5 Sonnet (29.7 %) and GPT-4o (2.2 %). 94.0 % join to a task.
+* **Tasks.** 59,136 in 222 repositories; 18,033 have an empty bug report; 278 groups of identical bug reports (587 tasks)
+  and 47 groups of identical bug patches.
+* **Bug reports.** The report the agent saw contains the task dataset's report in only 72.9 % of xml attempts (where the
+  latter is not empty), and 952 of the 2,911 tasks with several attempts carry differing reports. Questions therefore
+  use the report the agent actually saw.
+* **The `patch` column is misaligned.** Of solved attempts, 28.3 % have an empty patch, and 97.7 % of the others touch
+  none of the task's bug files; in 15.7 % of them does the column match the agent's
+  own edits. Labels therefore come
+  from the task dataset.
+* **The label is valid and feasible** (xml). 96.8 % of solved attempts edit a file of their task's bug patch and 98.7 %
+  view or edit one; so do 90.6 % of the unsolved ones (edit): they find the place but not the fix. Of the 6,634 solved
+  tasks that join to the task dataset, 91.8 % have another solved task in the same repository whose bug patch shares a file
+  (median 5), against a chance of 0.147 for a random task of that repository.
+* **Lengths** (xml, characters). A step has 1,404 at the median and 7,105 at p90; 38 % of steps exceed 2,000. The memory
+  text "thought + action + first 1,000 characters of the observation" has 1,164 at the median and 2,735 at p90.
+
+These facts fixed the Phase 1 protocol: [`AGENTMEM_P1_PROTOCOL.md`](AGENTMEM_P1_PROTOCOL.md).
 
 ## AgentMem A3 — memory set, questions, labels, embeddings (2026-12-16 / 17, Tesla T4, code d7d3d6c7)
-**22 / 22 checks pass.** Protocol: `docs/AGENTMEM_P1_PROTOCOL.md` (§2–§6, §11–§12). Nothing here compares compression formats.
+**21 / 21 checks pass.** Protocol: `docs/AGENTMEM_P1_PROTOCOL.md` (§2–§6, §11–§12). Nothing here compares compression formats.
 
 **Corpus (CPU, 89 s after download).** The 19 data files are byte-identical to the ones audited in A1b; 26,076 rows →
 23,821 conversations (2,255 copies), 721,566 steps — A1b's counts exactly; 0 parse failures. 1,428 attempts (6.0 %) have
@@ -314,7 +306,7 @@ counted and left out of A4's averages (§5).
 
 The shard records show the run continued across Colab sessions: the sessions that ended normally computed 51 of Qwen's
 151 memory shards and 128 of gte's 151; the others were saved by sessions that disconnected and were not repeated.
-Total GPU time ≈ 9.4 h on a T4 (estimate was 5–9 h; gte took longer than estimated).
+Total GPU time ≈ 9.4 h on a T4.
 
 **What it means for A4.** The inputs are clean: same data as audited, labels that agree with an independent
 recomputation, embeddings equal to the official code, float16 indistinguishable from float32. Relevant memories are
@@ -341,9 +333,9 @@ that have a relevant memory, over 5 orders × 3 runs. Rules: protocol §10, §13
 | PQ 3 b (392) | 0.347 | 0.402 | 0.433 | 0.433 | 0.433 | 0.433 | all | 0.885 |
 | RaBitQ 3 b (412) | 0.340 | 0.400 | 0.434 | 0.434 | 0.434 | 0.434 | all | 0.924 |
 | binary (136) | 0.434 | 0.439 | 0.439 | 0.439 | 0.439 | 0.439 | all | 0.736 |
-| TurboQuant 4 b, 512 dims (268) — X2 | 0.385 | 0.438 | 0.444 | 0.444 | 0.444 | 0.444 | all | 0.768 |
+| TurboQuant 4 b, 512 dims (268) — X2 | 0.384 | 0.437 | 0.444 | 0.444 | 0.444 | 0.444 | all | 0.768 |
 
-E2 (gte-modernbert) at ⅛: fp32 0.262, fp16 0.333, int8 0.378, TurboQuant 3 b 0.425; at budget 1 all formats are 0.416–0.432.
+E2 (gte-modernbert) at ⅛: fp32 0.262, fp16 0.333, int8 0.378, TurboQuant 3 b 0.424; at budget 1 all formats are 0.416–0.432.
 
 | criterion | verdict | numbers |
 |---|---|---|
@@ -358,11 +350,10 @@ E2 (gte-modernbert) at ⅛: fp32 0.262, fp16 0.333, int8 0.378, TurboQuant 3 b 0
 **Extras (labelled, not criteria).**
 * **X1 — fragile questions** (94 questions with only 1–5 relevant memories). Capacity matters even more here. At ⅛, E1
   Hit@5 is fp32 0.091, fp16 0.126, int8 0.170, TQ3 0.291: TQ3 − int8 +0.121 [+0.059, +0.185], TQ3 − fp16 +0.165
-  [+0.089, +0.243]. On E2 the differences are +0.138 [+0.072, +0.206] and +0.193 [+0.113, +0.275]. Precision matters a
-  little more here than on average. At budget 1, E1 scores fp32 0.309, TQ3 0.291 and binary 0.266, and the re-check
-  restores 0.309.
+  [+0.089, +0.243]. On E2 the differences are +0.138 [+0.072, +0.206] and +0.193 [+0.113, +0.275]. At budget 1, E1 scores fp32 0.309, TQ3 0.291 and binary 0.266, and the re-check
+  restores 0.309; on E2, TQ3 (0.333) is not below fp32 (0.319).
 * **X2 — shorter vectors, more bits** (Qwen3, Matryoshka 512 dimensions). At equal bytes, 512 × 4 b beats 1,024 × 2 b
-  by +0.017 [+0.004, +0.030] at every budget from ⅛ up (+0.013 at 1/32). 512 × 2 b vs 1,024 × 1 b differs by +0.012
+  by +0.016 [+0.004, +0.030] at every budget from ⅛ up (+0.018 at 1/16, +0.013 at 1/32). 512 × 2 b vs 1,024 × 1 b differs by +0.012
   [−0.001, +0.025], which is not significant except at 1/32. Truncating to 512 dimensions loses no usefulness (fp32
   Hit@5 0.445 vs 0.439) but changes rankings (Recall@5 vs full exact 0.796).
 
@@ -392,7 +383,7 @@ CPU, one thread as measured, batch 1: exact NumPy 183 ms, FAISS SQ8 92 ms, FAISS
    cost in usefulness.
 4. **The open gap is speed (G2).** `TurboQuantIndex` decodes every memory for every query: 27× slower than exact fp16
    search on the GPU, and 250× slower than FAISS RaBitQ on the CPU. Plain 3-bit faithfulness (0.858) is also below
-   G2's 0.95; the re-check reaches 0.999. A lookup-table scorer over the packed codes is the first task of Phase 2.
+   G2's 0.95; the re-check reaches 0.999. Phase 2 closed both (B1).
 
 Limits: one task family (Python repository bug fixing, SWE-smith), retrieval only (not the agent's success), two
 embedding models, the L1 label (L2 / L3 agree in direction).
@@ -492,10 +483,12 @@ under ⅛ of fp32, the rule moved it from fp16 (first 123,578 memories) to 4 bit
 |---|---|---|
 | codes = one quantization of all (check 2) | 0 of 632,721,408 coordinates differ; norms identical | 0 of 474,541,056 differ; identical |
 | answers = A5's, plain and re-check 20 (check 3) | 100 % of questions (within the repository, whole memory, Recall@5) | 100 % |
-| Hit@5 within the repository · Recall@5 (re-check 20) | 0.3793 · 0.9993 | 0.3633 · 0.9932 |
+| Hit@5 within the repository, over all 1,500 questions* · Recall@5 (re-check 20) | 0.3793 · 0.9993 | 0.3633 · 0.9932 |
 | CPU = float64 · CPU top 10 = GPU (check 4) | 1.0e-6 · 100 % (200 whole, 1,500 within the repository) | 1.0e-6 · 100 % |
 | RAM by the rule (budget) · disk | 248.9 MB (316.4 MB) · 1.53 GB | 187.7 MB (237.3 MB) · 1.16 GB |
 | added per second (20 batches, re-encodings included) | 21,205 | 30,390 |
+
+\* A4 and A5 average over the 1,295 questions that have a relevant memory: 0.4394 and 0.4208 for the same answers.
 
 Re-encoding Qwen3's store to 1/16 of fp32 took 2.85 s: 1 bit, re-check 80, 90.7 MB of RAM; again 0 differing
 coordinates and 100 % of A5's 1-bit answers (Recall@5 0.9996 with re-check, 0.7355 without).
@@ -526,14 +519,14 @@ that CPU (0.0044 s against 0.0141 s for the portable one on the calibration prob
 2. **Crashes leave either the old state or the new one.** No injected failure and no kill produced a third state,
    and deleted memories never returned.
 3. **The CPU misses its target by 20 %. The main cause is a thread clash in the search code, and the memory layout a
-   second, smaller one.** B2b (below) confirmed this on Colab. *(Corrected 2026-12-23. This paragraph first blamed the layout alone, inferred from the timings and not
-   tested; a test then showed otherwise.)* Before each search NumPy multiplies the question by the rotation on every
+   second, smaller one.** *(Corrected 2026-12-23: this paragraph first blamed the layout alone, inferred from the timings;
+   a test then showed otherwise, and B2b confirmed it on Colab.)* Before each search NumPy multiplies the question by the rotation on every
    core, and its OpenBLAS helper thread keeps spinning afterwards, holding a core that the C kernel needs. On another
    2-core machine with random vectors (`results/b2/cpu_diagnosis.json`, `tools/diagnose_b2_cpu.py`), a search over only
    50 memories took 7.96 ms, and 0.71 ms with OpenBLAS on one thread; over 7,583 memories, 11.62 ms and 3.56 ms (a
    second run: 11.70 and 5.05 ms). The layout adds to it: a repository's memories are scattered, and each one's codes
    are fetched from 96 separate places. That machine's shell sets `OPENBLAS_NUM_THREADS=1`, which hid the clash in the
-   tests before the run. B2b (below) fixes the clash and confirms it on Colab.
+   tests before the run.
 4. **The kill loop's real-data kills clustered at one moment.** 18 of 20 kills landed while the store was switching
    from fp16 to 4 bits (batch 16: the kill loop's budget holds 15,937 memories at fp16), which took longer than the
    longest delay (1.46 s). They tested repeated crashes during re-encoding; later adds and the 4 → 3 bit re-encoding

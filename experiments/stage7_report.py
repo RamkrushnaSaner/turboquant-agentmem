@@ -26,7 +26,7 @@ import turboquant as tq
 from turboquant.index import TurboQuantIndex
 
 from . import data_dbpedia, data_glove
-from .plotting import INK, INK2, MARKERS, SERIES, plt, style
+from .plotting import INK, MARKERS, SERIES, plt, style
 from .section44 import KS, ground_truth, run_dataset, time_median
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

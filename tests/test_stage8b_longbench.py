@@ -23,7 +23,7 @@ pytest.importorskip("rouge")
 pytest.importorskip("fuzzywuzzy")
 pytest.importorskip("jieba")
 
-from experiments import llm, niah                                              # noqa: E402
+from experiments import llm                                              # noqa: E402
 from experiments import longbench as lb                                        # noqa: E402
 from experiments import stage8b_report as S                                   # noqa: E402
 from experiments.standins import IM_END, ByteTokenizer, tiny_llama, tiny_smollm3   # noqa: E402

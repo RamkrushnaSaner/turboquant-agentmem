@@ -13,9 +13,8 @@ import torch
 
 from turboquant import codebook as cb
 from turboquant import distributions as dist
-from turboquant.qjl import QJL, QJLConfig
 from turboquant.quant_mse import TurboQuantMSE, TurboQuantMSEConfig
-from turboquant.quant_prod import ProdCode, TurboQuantProd, TurboQuantProdConfig
+from turboquant.quant_prod import TurboQuantProd, TurboQuantProdConfig
 from turboquant.seeding import derive_seed
 from conftest import requires_cuda
 

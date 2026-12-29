@@ -2,9 +2,8 @@
 
     choose_format(n, d, ram_bytes)                     → {"format", "bits", "dim", "recheck", "keeps_all", ...}
 
-Bytes are counted as in A4 (§14): fixed overheads held in RAM (TurboQuant: the d × d rotation in float32 and the
-codebook) plus, per memory, the code, a float32 norm and an 8-byte id. The float16 copy used for re-checking lives on
-disk and is not part of the RAM budget.
+The byte counts and the re-check depths are the library's (`agentmem/rule.py`); this module adds what the experiments
+need: A4's format names and the share of the memories that fits.
 
 1. Everything fits at fp16 → fp16, exact search (no compression).
 2. Otherwise TurboQuant at the largest b ∈ {4, 3, 2, 1} that keeps every memory, re-checking the top k(b) candidates
@@ -18,27 +17,7 @@ not above 0.
 """
 from __future__ import annotations
 
-ID_BYTES = 8
-NORM_BYTES = 4
-BITS = (4, 3, 2, 1)
-RECHECK_DEPTH = {1: 80, 2: 40, 3: 20, 4: 10}      # A5, 2026-12-21: Recall@5 ≥ 0.99 on Qwen3 and gte-modernbert
-
-
-def fp16_bytes(n: int, d: int) -> int:
-    return n * (2 * d + ID_BYTES)
-
-
-def tq_fixed(d: int, b: int) -> int:
-    """Rotation Π (d × d float32) and the 2ᵇ-entry float32 codebook."""
-    return d * d * 4 + (1 << b) * 4
-
-
-def tq_per_memory(d: int, b: int) -> int:
-    return b * d // 8 + NORM_BYTES + ID_BYTES
-
-
-def tq_bytes(n: int, d: int, b: int) -> int:
-    return tq_fixed(d, b) + n * tq_per_memory(d, b)
+from agentmem.rule import BITS, RECHECK_DEPTH, fp16_bytes, tq_bytes, tq_fixed, tq_per_memory
 
 
 def _share(n: int, ram: float, fixed: int, per: int) -> float:

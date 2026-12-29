@@ -2,128 +2,131 @@
 
 [![tests](https://github.com/RamkrushnaSaner/turboquant-agentmem/actions/workflows/tests.yml/badge.svg)](https://github.com/RamkrushnaSaner/turboquant-agentmem/actions/workflows/tests.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![python](https://img.shields.io/badge/python-3.11%2B-blue)
 
-This repository has two parts:
-
-1. **An independent, test-verified implementation of TurboQuant**: A. Zandieh, M. Daliri, M. Hadian, V. Mirrokni,
+1. **TurboQuant**, an independent, tested PyTorch implementation of A. Zandieh, M. Daliri, M. Hadian, V. Mirrokni,
    *TurboQuant: Online Vector Quantization with Near-optimal Distortion Rate*
-   ([arXiv:2504.19874](https://arxiv.org/abs/2504.19874)).
-2. **TurboQuant-AgentMem**, research on using TurboQuant as a **compressed long-term memory for AI agents**.
+   ([arXiv:2504.19874](https://arxiv.org/abs/2504.19874)), checked against the paper's theorems and experiments,
+   including where the results do **not** match.
+2. **AgentMem**, a compressed long-term memory for AI agents built on it: a store that keeps every memory under a RAM
+   budget, survives crashes, and searches on a GPU or a CPU.
 
-> Not affiliated with Google or the paper's authors. They released no code; everything here is built from the paper
-> alone. Each part is checked against the paper's theorems and experiments, including where the results do **not**
-> match.
+> Built from the paper alone, without any official code. Not affiliated with Google or the paper's authors.
 
-## Contents
-* **`turboquant/`**: the library, in PyTorch, for GPU or CPU, with no training or calibration. It contains
-  TurboQuant_mse and TurboQuant_prod (with QJL), exact bit-packed storage, a vector-search index, and a compressed KV
-  cache for 🤗 Transformers.
-* **The paper reproduction**, Stages 1–8b. Each stage has its own tests and pass / fail criteria fixed before its run,
-  and was run on a Colab T4.
-* **AgentMem Phase 1.** At a fixed memory budget, is an agent better served by remembering *more* experience
-  compressed, or *less* at full precision? The rules were pre-registered before any result.
+## Main results
+Measured on Colab's Tesla T4 and its 2-core CPU. The memory is 617,892 past steps of coding agents (SWE-smith);
+the questions are 1,500 held-out bug reports. *Hit@5* is the share of questions whose top 5 contains a step on a file of
+the bug, from an attempt that solved another bug in that file (over the 1,295 questions that have such a step). Times are medians.
 
-## Results so far
-Measured on Colab GPUs. Every number comes from a report in [`results/`](results/), explained in
-[`docs/RESULTS.md`](docs/RESULTS.md).
+* **Remembering more beats remembering precisely.** With 1/16 of the RAM that float32 needs, 1-bit TurboQuant with a
+  re-check from disk reaches a Hit@5 of 0.439, the same as exact search over every memory. Float16 reaches 0.258 and
+  8-bit 0.328, because they can keep only part of the memories.
+* **Search is fast.** 8.09 ms over all memories on a T4 (3 bits, with re-check), against 212.8 ms for the first index
+  and 7.95 ms for exact float16 search, which needs 5.3× more memory. 5.52 ms within one repository on two CPU cores.
+* **The store is reliable.** It gives the same answers as the reference search for 100 % of the questions, and it
+  recovered from 20 of 20 kills and from a failure injected at every file operation.
+* **The paper is reproduced in part.** The theorems and the distortion figures hold. The recall advantage over RaBitQ
+  does not appear here. At the paper's 2.5 and 3.5 bits, a compressed KV cache nearly keeps the quality of Llama-3.2-3B, but
+  not that of the two Qwen models tested.
 
-| Stage | What was checked | Result |
-|---|---|---|
-| 1–5 | Lemma 1, the optimal codebooks, Theorems 1–3 (distortion bounds), QJL unbiasedness, exact storage accounting | all checks pass |
-| 6 | §4.1 distortion on DBpedia (d = 1,536) | D_mse at b = 1–4 is 0.363 / 0.117 / 0.035 / 0.0095 (paper ≈ 0.36 / 0.117 / 0.03 / 0.009): **reproduced** |
-| 7 | §4.4 nearest-neighbour search vs PQ and RaBitQ | beats PQ on raw GloVe; **not reproduced** vs RaBitQ (ahead or tied everywhere) or on DBpedia (within 1–2.5 points) |
-| 8a / 8a2 | KV cache and needle-in-a-haystack, Qwen2.5-3B | **did not transfer** (recall 0.39 at 3.5 bits vs 0.99 for the full cache); diagnosed as extreme key offsets (ρ up to 0.99) |
-| 8b | KV cache, needle-in-a-haystack and LongBench-E, Llama-3.2-3B | **transfers**: at 3.5 bits (4.6× smaller cache) needle 0.804 vs 0.811 and LongBench-E 50.49 vs 51.61 (97.8 %); at 2.5 bits 96.3 % |
-| A1 | Audit of the SWE-smith agent trajectories | 9 / 9 checks pass; the relevance label is validated (96.8 % of solved attempts edit their bug's file) |
-| A2 | Phase 1 protocol | **pre-registered**: [`docs/AGENTMEM_P1_PROTOCOL.md`](docs/AGENTMEM_P1_PROTOCOL.md) |
-| A3 | 617,892 agent-step memories, 1,500 held-out bug reports, labels, and embeddings from two models | 22 / 22 checks pass |
-| A4 | Equal-budget experiment: 20 formats × 6 budgets × 2 embedding models | **P1-G met**: at ⅛ of the fp32 memory, TurboQuant 3-bit (keeps every memory) finds a useful past fix for 43.2 % of bug reports vs 38.5 % (8-bit) and 32.8 % (fp16); the second model agrees. Usefulness hardly depends on precision; search speed is the open gap (G2 not met) |
-| A5 | Deployment rule: which format, bit width and re-check depth for a given RAM budget | **keep every memory compressed, re-check from disk**: at 1/16 of the fp32 RAM, 1-bit TurboQuant with the top 80 re-checked matches exact search over all memories (0.4394 vs 0.4394; fp16 0.258, 8-bit 0.328). [Phase 1 conclusions](docs/AGENTMEM_P1_CONCLUSIONS.md) |
-| B1 | Fast search over TurboQuant codes on a T4 (Phase 2) | **G2 met with re-check**: 8.09 ms per search over 617,892 memories at 3 bits (was 212.8 ms), answers identical to A5's; every width ≤ 10 ms. As fast as exact fp16 on the GPU, with 5.3× less memory |
-| B2 | The memory store: add, search, delete, survive crashes, run on a CPU (Phase 2) | **answers identical to A5's** (100 %, both models, 3 and 1 bits); every crash test passed (20 kills, a failure at every file operation); GPU 7.93 ms within the repository, 7.77 ms whole memory. **CPU within the repository 11.99 ms: misses its 10 ms target** (a thread clash in the search code, fixed in B2b) |
-| B2b | The CPU search without B2's thread clash; a second code layout (Phase 2) | **CPU target met**: 5.52 ms per search within the repository on 2 CPU cores (was 11.94 ms), answers unchanged; the thread clash is confirmed as the main cause. Large repositories (95th percentile 27.05 ms) and whole-memory search (320.6 ms) stay slow on a CPU |
-| C1 | What to forget when even 1 bit does not fit, and showing five different attempts instead of one (Phase 3) | rules fixed first ([protocol](docs/AGENTMEM_P3_PROTOCOL.md)); built and tested; the Colab run is pending |
-
-## Quick start
+## Install
 ```bash
 git clone https://github.com/RamkrushnaSaner/turboquant-agentmem.git
 cd turboquant-agentmem
-pip install -e .                 # library: torch, numpy, scipy
+pip install .
 ```
+This needs Python 3.11 or later, and installs PyTorch, NumPy and SciPy. The fast CPU search is compiled on first use with
+the system's C compiler (`cc`); without one, a slower PyTorch path is used.
+
+## Quick start
+A vector index. It needs no training, and vectors can be added at any time:
 ```python
 import torch
 from turboquant import TurboQuantIndex
 
 X = torch.nn.functional.normalize(torch.randn(10_000, 256), dim=1)   # vectors to store
-index = TurboQuantIndex(d=256, b=3, variant="mse", seed=0)           # 3 bits per coordinate, no training
-index.add(X)                                                         # vectors can be added at any time
+index = TurboQuantIndex(d=256, b=3, variant="mse", seed=0)           # 3 bits per coordinate
+index.add(X)
 scores, ids = index.search(X[:2], 5)                                 # top 5 by estimated inner product
-print(index.nbytes() / len(X), "bytes per vector")                  # 100 vs 1,024 in float32
+print(index.nbytes() / len(X), "bytes per vector")                   # 100, against 1,024 in float32
 ```
-The memory store (Phase 2) keeps an agent's memories on disk, compressed under a RAM budget, safe across crashes:
+The memory store, on disk and under a RAM budget:
 ```python
 from agentmem import MemoryStore
 
-store = MemoryStore.create("memory/", dim=256, ram_budget=2e6)       # the width follows Phase 1's rule
-ids = store.add(X.numpy(), repos=["owner/repo"] * len(X))           # one segment per add, committed atomically
-hits = store.search(X[:2].numpy(), k=5, repo="owner/repo")          # re-checked against the float16 copy
-store.delete(ids[:10]); store.close()
+store = MemoryStore.create("memory/", dim=256, ram_budget=2e6)       # the budget decides the bit width
+ids = store.add(X.numpy(), repos=["owner/repo"] * len(X))            # committed in one step
+hits = store.search(X[:2].numpy(), k=5, repo="owner/repo")           # re-checked against the float16 copy
+store.delete(ids[:10])
+store.close()
 store = MemoryStore.open("memory/")                                  # after a restart or a crash
 ```
 
-## Running the tests
+## Results by stage
+Each number comes from a report in [`results/`](results/README.md) and is explained in [`docs/RESULTS.md`](docs/RESULTS.md).
+
+**The paper**
+
+| Stage | Question | Result |
+|---|---|---|
+| 1–5 | Do Lemma 1, the codebooks, Theorems 1–3, QJL and the storage formulas hold? | Yes: all 97 checks pass |
+| 6 | §4.1, distortion on DBpedia (d = 1,536) | **Reproduced:** D_mse at 1–4 bits is 0.363 / 0.117 / 0.035 / 0.0095 (paper ≈ 0.36 / 0.117 / 0.03 / 0.009) |
+| 7 | §4.4, nearest-neighbour search against PQ and RaBitQ | **Partly:** beats PQ on raw GloVe; on DBpedia it is 0.3–1.4 points behind PQ, and it is behind or level with RaBitQ everywhere |
+| 8a, 8a2 | §4.2, KV cache of Qwen2.5-3B, needle-in-a-haystack | **Not reproduced:** recall 0.39 at 3.5 bits against 0.99 for the full cache; traced to a large offset shared by the cached keys |
+| 8b | §4.2–4.3, KV cache of Llama-3.2-3B, needle and LongBench-E | **Transfers:** at 3.5 bits (4.27× smaller, computed) needle 0.804 against 0.811, LongBench-E 50.49 against 51.61; one of three fixed criteria missed by 0.12 points |
+
+**AgentMem**
+
+| Stage | Question | Result |
+|---|---|---|
+| A1–A3 | Is the data sound? Protocol, memories, labels, embeddings from two models | Every check passes; 96.8 % of the attempts that solved a bug edited the file that the label names |
+| A4 | At equal RAM, more memories compressed or fewer precise ones? 21 formats, 6 budgets, 2 models | **More memories:** at ⅛ of the float32 RAM, 3-bit TurboQuant has a Hit@5 of 0.432, 8-bit 0.385, float16 0.328 |
+| A5 | Which format for which budget? | Keep every memory, at the widest code that fits, and re-check from disk ([conclusions](docs/AGENTMEM_P1_CONCLUSIONS.md)) |
+| B1 | Can the GPU search the codes in 10 ms? | **Yes:** 6.28–8.97 ms for 1–4 bits, answers unchanged |
+| B2 | Is the store exact, crash-safe and fast? | Exact and crash-safe; 7.93 ms within a repository on the GPU, but 11.99 ms on the CPU: **target of 10 ms missed** |
+| B2b | Was a thread clash the cause? | **Yes:** without it 5.52 ms on the CPU; large repositories stay slow (95th percentile 27.05 ms) |
+| C1 | What to forget when even 1 bit does not fit? | Built and tested; the run is pending |
+
+**Limits.** One kind of task (fixing Python bugs), retrieval only (not whether the agent then fixes more bugs), two
+embedding models, one GPU type. The KV cache simulates compression, so its savings are computed, not measured.
+
+## Tests
 ```bash
 pip install -e ".[experiments,dev]"
-python -m pytest tests/ -q       # 710 tests on a CPU (14 more need a GPU); about 7 minutes
+python -m pytest tests/ -q       # about 7 minutes on a CPU; tests that need a GPU are skipped
+ruff check .
 ```
-GitHub runs the CPU suite on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
+GitHub runs both on every push, and the examples above against a normal (non-editable) install.
 
 ## Reproducing the experiments
-Each stage has a Colab notebook in [`notebooks/`](notebooks/). It writes that stage's code into a project folder on
-Google Drive, runs the tests first, then the experiment with checkpointing and automatic resume, and saves its report
-to `results/`. Run the notebooks in stage order: an earlier notebook writes the earlier versions of its files.
-Requirements:
-* **Stage 8b** needs a Hugging Face token with access to Llama-3.2. Keep it in Colab Secrets as `HF_TOKEN`; it is
-  never printed or written to a file.
-* **The AgentMem notebooks** (A1b, A3, A4) download the pinned SWE-smith data and the two embedding models.
-* **The notebooks are generated** by [`tools/`](tools/) (`build_stage*_notebook.py`). The same folder holds the
-  offline checks used before every delivery: full synthetic runs, and runs killed and resumed mid-way.
+Each stage has a Colab notebook in [`notebooks/`](notebooks/). It writes the code of that stage into a project folder on
+Google Drive, runs the tests, then the experiment, which continues after a disconnect, and saves a report.
 
-## Documentation
-| File | Contents |
+* **A notebook is a snapshot** of the code that produced its report, so its files can be older than the repository's. Run
+  the notebooks in stage order, and in a project folder of their own.
+  [`results/README.md`](results/README.md) lists the notebook and the code version behind each report.
+* **Stage 8b** needs a Hugging Face token with access to Llama-3.2, stored in Colab Secrets as `HF_TOKEN`.
+* **Rules before results.** The questions, checks and pass criteria of each AgentMem stage are written down before its
+  run (`docs/AGENTMEM_P*_PROTOCOL.md`), and later changes are listed there with their date. In the git history, the rules of A4
+  and of every later stage are committed before the results.
+
+## Repository
+| Path | Contents |
 |---|---|
-| [`docs/SPEC.md`](docs/SPEC.md) | the paper as a specification: algorithms, theorems, experiments, open questions |
-| [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md) | every decision the paper leaves open, with its reason and the test that covers it |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | stages, verification gates and status |
-| [`docs/RESULTS.md`](docs/RESULTS.md) | what each experiment showed, including the mismatches |
-| [`docs/AGENTMEM_P1_PROTOCOL.md`](docs/AGENTMEM_P1_PROTOCOL.md) | AgentMem Phase 1: hypotheses, data, labels, formats, budgets, metrics and criteria, fixed before running; dated clarifications and deviations |
-| [`docs/AGENTMEM_P1_CONCLUSIONS.md`](docs/AGENTMEM_P1_CONCLUSIONS.md) | AgentMem Phase 1: what it shows, the deployment rule, what it does not show, the Phase 2 brief |
+| [`turboquant/`](turboquant/) | the library: quantizers, packed storage, index, GPU and CPU search, KV cache for 🤗 Transformers |
+| [`agentmem/`](agentmem/) | the memory store and the rule that picks the bit width |
+| [`experiments/`](experiments/) | code of the stages; `longbench_official/` is LongBench's own evaluation code |
+| [`tests/`](tests/) | tests of the library, the stages and the documentation |
+| [`notebooks/`](notebooks/) · [`results/`](results/README.md) | one notebook and one report per stage |
+| [`tools/`](tools/) | builder of the current notebook, local notebook runner, a CPU diagnosis |
+| [`docs/RESULTS.md`](docs/RESULTS.md) | what each stage showed, including the mismatches |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | stages, gates, criteria, status |
+| [`docs/SPEC.md`](docs/SPEC.md) · [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md) | the paper as a specification, and every decision that it leaves open |
+| Protocols: [P1](docs/AGENTMEM_P1_PROTOCOL.md) · [P2](docs/AGENTMEM_P2_PROTOCOL.md) · [P3](docs/AGENTMEM_P3_PROTOCOL.md) | AgentMem's rules, fixed before each run |
 
-## Pre-registration
-The AgentMem Phase 1 protocol was written before any compressed result existed. The first commit (`23705be`, pushed
-2026-12-19 while A4 was still running) holds the frozen A4 rules; the results came in a later commit, so the git
-history shows the rules came before the results. Any later change is reported as a dated deviation next to the result it affects.
+## Citation and licence
+To cite this work, use [`CITATION.cff`](CITATION.cff), and please also cite the TurboQuant paper.
 
-## Repository layout
-```
-turboquant/      the library
-experiments/     stage code: data, evaluation, reports (experiments/longbench_official/ = LongBench's code, MIT)
-tests/           test suite (CPU; GPU tests skip automatically)
-notebooks/       Colab notebooks, one per stage
-results/         reports and figures of the real runs (large files are downloaded by the notebooks, not stored)
-docs/            specification, assumptions, roadmap, results, protocol
-tools/           notebook builders and offline verification scripts
-```
-
-## Citation
-To cite this work, use the metadata in [`CITATION.cff`](CITATION.cff), and please also cite the TurboQuant paper
-(arXiv:2504.19874).
-
-## Licence and credits
-* **Code:** MIT ([`LICENSE`](LICENSE)), © 2026 Ramkrushna Saner.
-* **LongBench** evaluation code in `experiments/longbench_official/`: MIT, © THU-KEG & Zhipu AI, vendored unchanged
-  (see its `NOTICE.md`).
-* **Data and models** are not redistributed. The notebooks download them at pinned revisions: DBpedia OpenAI
-  embeddings, GloVe (ann-benchmarks), LongBench, SWE-smith and SWE-smith-trajectories, Qwen3-Embedding-0.6B,
-  gte-modernbert-base, Qwen2.5-3B, Qwen3-1.7B and Llama-3.2-3B, each under its own licence.
+The code is under the MIT licence ([`LICENSE`](LICENSE)). `experiments/longbench_official/` is LongBench's code, © THU-KEG & Zhipu AI,
+MIT, unchanged ([`NOTICE.md`](experiments/longbench_official/NOTICE.md)). Datasets and models are not included: the notebooks download them at
+pinned revisions, each under its own licence. The reports quote short excerpts of the data as examples.

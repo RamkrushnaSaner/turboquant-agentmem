@@ -24,7 +24,6 @@ import numpy as np
 import torch
 
 import turboquant as tq
-from turboquant import codebook as cb
 from turboquant.quant_mse import TurboQuantMSE, TurboQuantMSEConfig
 from turboquant.quant_prod import TurboQuantProd, TurboQuantProdConfig
 from turboquant.storage import pack_mse_code, pack_prod_code

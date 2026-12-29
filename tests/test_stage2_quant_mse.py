@@ -7,13 +7,12 @@ randomness (Π). The tests therefore check both regimes:
 """
 import math
 
-import numpy as np
 import pytest
 import torch
 
 from turboquant import codebook as cb
 from turboquant import distributions as dist
-from turboquant.quant_mse import MSECode, TurboQuantMSE, TurboQuantMSEConfig
+from turboquant.quant_mse import TurboQuantMSE, TurboQuantMSEConfig
 from conftest import requires_cuda
 
 BITS = [1, 2, 3, 4]

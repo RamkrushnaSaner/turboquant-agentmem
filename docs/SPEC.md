@@ -2,8 +2,7 @@
 
 Paper: A. Zandieh, M. Daliri, M. Hadian, V. Mirrokni,
 "TurboQuant: Online Vector Quantization with Near-optimal Distortion Rate",
-arXiv:2504.19874v1 (28 Apr 2025), ICLR 2026. Only one arXiv version exists.
-No official code has been released by the authors; this spec is extracted from the paper only.
+arXiv:2504.19874v1 (28 Apr 2025), ICLR 2026. This spec is extracted from the paper alone; no official code was used.
 
 Every implementation decision in this repository must trace back to a line in this
 file or to an entry in `ASSUMPTIONS.md`. Nothing else is allowed.
@@ -205,7 +204,7 @@ because sign² = 1. Tested in `test_stage3_qjl.py::test_lemma4_variance_exact_an
 For y uniform on the sphere and independent of x: `d·D_prod = (π/2 − 1/d)·D_mse(b−1)`.
 *Proof.* Conditional on Π (so on r), Lemma 4 / D2 applied to r/γ and rescaled by γ = ||r|| give
 E_S<y, x̃> = <y, x> and Var_S = (γ²(π/2)||y||² − <y, r>²)/d; take the expectation over Π
-(E γ² = D_mse(b−1)). b = 1 recovers D2. Measured within 0.4 % at d = 1536 (72 quantizers).
+(E γ² = D_mse(b−1)). b = 1 recovers D2. Measured within 0.6 % at d = 1536 (Stage 4, 20 quantizers).
 Per-quantizer spread of D_prod: about 3 % (one Π, one S, many inputs).
 
 **O2 — which variant estimates inner products better?** TurboQuant_mse has error
@@ -234,8 +233,8 @@ operation, or launches without GPU synchronisation — the paper does not say wh
 affect the algorithm. On the T4 our synchronised times grow ~d², as O(d²) predicts (Stage 2: 140 ms →
 546 ms for 100k vectors from d = 1536 to 3072). Stage 7 measured synchronised T4 times for the database
 and the rotation-only throughput (2.1 / 3.5 / 3.9 TFLOP/s at d = 200 / 1536 / 3072). Its TurboQuant block time also
-contained the one-time construction of the quantizer (a float64 QR of a d×d matrix on the CPU: ≈ 0.3 s at d = 1536,
-≈ 1.5 s at d = 3072 on a 2-core CPU), which does not depend on the data; Stage 7b reports setup, quantize and
+contained the one-time construction of the quantizer (a float64 QR of a d×d matrix on the CPU: 0.41 s at d = 1536,
+2.66 s at d = 3072 on Colab's CPU), which does not depend on the data; Stage 7b reports setup, quantize and
 quantize + pack separately.
 
 **D5 — a shared offset amplifies the error relative to what distinguishes the vectors (Stage 8a2).** For vectors

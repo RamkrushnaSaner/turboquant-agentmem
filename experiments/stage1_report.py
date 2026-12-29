@@ -28,7 +28,7 @@ RESULTS = os.path.join(ROOT, "results")
 FIGS = os.path.join(RESULTS, "figures")
 
 # Validated categorical slots (light mode), fixed order.
-C1, C2, C3, C4 = "#257de0", "#f47230", "#00b894", "#f2a600"
+C1, C2, C3 = "#257de0", "#f47230", "#00b894"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 
 

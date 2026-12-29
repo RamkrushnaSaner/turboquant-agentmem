@@ -10,7 +10,7 @@ import pytest
 import torch
 from scipy import stats
 
-from turboquant.qjl import QJL, QJLCode, QJLConfig
+from turboquant.qjl import QJL, QJLConfig
 from turboquant.rotation import random_rotation
 from turboquant.seeding import derive_seed
 from conftest import requires_cuda
