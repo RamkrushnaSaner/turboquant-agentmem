@@ -29,9 +29,9 @@ comparisons, honest novelty claims · a memory system that solves a real problem
 
 | Phase | Question / build | Gate | Status |
 |---|---|---|---|
-| 1 | Remember more, or remember more precisely? Equal-budget comparison on SWE-smith (A1–A5) | go / no-go: does compressed memory beat fp16 / 8-bit at realistic budgets? | **done**: go |
+| 1 | Remember more, or remember more precisely? Equal-budget comparison on SWE-smith (A1–A5) | go / no-go: does compressed memory beat fp16 / 8-bit at realistic budgets? | **done**: go; the margin is much smaller when the others forget single steps (C1) |
 | 2 | Reliable memory store: metadata, search per repository, deletion, re-checking finalists with the full copy, crash-safe saving, fast GPU and CPU search (B1–B2b) | reliability and latency tests | **done**; a pluggable backend (Qdrant) was planned and not built |
-| 3 | What to remember: which memories to forget when they do not fit, and showing different attempts (C1–C2) | usefulness at equal budget | C1's run is pending |
+| 3 | What to remember: which memories to forget when they do not fit, and showing different attempts (C1–C2) | usefulness at equal budget | C1 done; C2 next |
 | 4 | Integration: LangGraph store adapter, MCP server, package on PyPI | two-line integration test | planned |
 | 5 | End to end: does a coding agent fix more bugs, or the same at less cost? (experience-reuse benchmark) | go / no-go for production claims | planned |
 | 6 | Production v1.0: monitoring, embedding-model migration, isolation per user, release | — | planned |
@@ -59,8 +59,8 @@ Phase 3 sub-stages (rules: `docs/AGENTMEM_P3_PROTOCOL.md`):
 
 | | Builds | Gate (must pass) | Status |
 |---|---|---|---|
-| C1 | What to forget and how to show different attempts, measured with exact search: ≈ 10,900 candidate tasks turned into new questions in 10 folds (each fold's own attempts leave the store first), 7 ways to diversify the top 5, 5 forgetting policies × 3 scopes against random forgetting at 50 / 25 / 12.5 / 6 % kept; choices made on A3's questions, judged on the new ones | A4's curve reproduced; labels recomputed independently; no policy can see a test question; P3-D: Hit@5 +0.02; P3-F: half of random forgetting's loss recovered at 25 % | **built** 2026-12-27; first run crashed before any measurement, fixed 2026-12-29; run on a Colab T4 pending |
-| C2 | The winners in the store: `search(distinct=…)`, `forget(keep=…)`, crash-safe, used when even 1 bit does not fit | fixed after C1 | — |
+| C1 | What to forget and how to show different attempts, measured with exact search: ≈ 10,900 candidate tasks turned into new questions in 10 folds (each fold's own attempts leave the store first), 7 ways to diversify the top 5, 5 forgetting policies × 3 scopes against random forgetting at 50 / 25 / 12.5 / 6 % kept; choices made on A3's questions, judged on the new ones | A4's curve reproduced; labels recomputed independently; no policy can see a test question; P3-D: Hit@5 +0.02; P3-F: half of random forgetting's loss recovered at 25 % | **done** 2026-12-29: 25 / 25 checks; P3-D MET (one memory per task: +0.034 / +0.031); **P3-F NOT MET** (keeping edits and views of edited files is 0.0014 below random under the looser label on gte), so the store forgets single steps at random (RESULTS) |
+| C2 | In the store: one memory per task in the top 5 (`search(distinct=…)`), forgetting single steps at random (`forget(keep=…)`), crash-safe, used when even 1 bit does not fit | to be fixed before it runs | next |
 
 ## Goal criteria (fixed on 2026-12-08, before Stages 8a2, 8b and P1 were run)
 Goal: show whether compressing an agent's memory with TurboQuant costs almost no quality, so a small model on cheap

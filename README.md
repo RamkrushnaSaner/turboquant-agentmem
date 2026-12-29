@@ -18,9 +18,12 @@ Measured on Colab's Tesla T4 and its 2-core CPU. The memory is 617,892 past step
 the questions are 1,500 held-out bug reports. *Hit@5* is the share of questions whose top 5 contains a step on a file of
 the bug, from an attempt that solved another bug in that file (over the 1,295 questions that have such a step). Times are medians.
 
-* **Remembering more beats remembering precisely.** With 1/16 of the RAM that float32 needs, 1-bit TurboQuant with a
-  re-check from disk reaches a Hit@5 of 0.439, the same as exact search over every memory. Float16 reaches 0.258 and
-  8-bit 0.328, because they can keep only part of the memories.
+* **Every memory fits in 1/16 of the RAM, with nothing lost.** 1-bit TurboQuant with a re-check from disk reaches a Hit@5 of
+  0.439 there, the same as exact float32 search over every memory. At the same RAM, 8-bit and float16 must forget
+  memories. If they forget whole attempts they reach 0.328 and 0.258; if they forget single steps at random, 0.416 and 0.385.
+  On the second embedding model that last margin is small: 0.421 against 0.418 and 0.396.
+* **Five different tasks beat the five nearest memories.** Showing at most one memory per past task raises Hit@5 by 3.4 and
+  3.1 points on the two models (9,289 new questions).
 * **Search is fast.** 8.09 ms over all memories on a T4 (3 bits, with re-check), against 212.8 ms for the first index
   and 7.95 ms for exact float16 search, which needs 5.3× more memory. 5.52 ms within one repository on two CPU cores.
 * **The store is reliable.** It gives the same answers as the reference search for 100 % of the questions, and it
@@ -80,12 +83,12 @@ Each number comes from a report in [`results/`](results/README.md) and is explai
 | Stage | Question | Result |
 |---|---|---|
 | A1–A3 | Is the data sound? Protocol, memories, labels, embeddings from two models | Every check passes; 96.8 % of the attempts that solved a bug edited the file that the label names |
-| A4 | At equal RAM, more memories compressed or fewer precise ones? 21 formats, 6 budgets, 2 models | **More memories:** at ⅛ of the float32 RAM, 3-bit TurboQuant has a Hit@5 of 0.432, 8-bit 0.385, float16 0.328 |
+| A4 | At equal RAM, more memories compressed or fewer precise ones? 21 formats, 6 budgets, 2 models | **More memories:** at ⅛ of the float32 RAM, 3-bit TurboQuant has a Hit@5 of 0.432, 8-bit 0.385, float16 0.328. Those two forget whole attempts here; with single steps the margin is far smaller (C1) |
 | A5 | Which format for which budget? | Keep every memory, at the widest code that fits, and re-check from disk ([conclusions](docs/AGENTMEM_P1_CONCLUSIONS.md)) |
 | B1 | Can the GPU search the codes in 10 ms? | **Yes:** 6.28–8.97 ms for 1–4 bits, answers unchanged |
 | B2 | Is the store exact, crash-safe and fast? | Exact and crash-safe; 7.93 ms within a repository on the GPU, but 11.99 ms on the CPU: **target of 10 ms missed** |
 | B2b | Was a thread clash the cause? | **Yes:** without it 5.52 ms on the CPU; large repositories stay slow (95th percentile 27.05 ms) |
-| C1 | What to forget when even 1 bit does not fit? | Built and tested; the run is pending |
+| C1 | What to forget, and which five memories to show? | One memory per task: **+3.4 and +3.1 points**. The chosen forgetting rule missed its test, so the store will forget single steps at random: keeping half costs 1.0 and 0.0 points |
 
 **Limits.** One kind of task (fixing Python bugs), retrieval only (not whether the agent then fixes more bugs), two
 embedding models, one GPU type. The KV cache simulates compression, so its savings are computed, not measured.

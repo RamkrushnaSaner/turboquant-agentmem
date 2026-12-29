@@ -24,7 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPORTS = {"1": "stage1_report", "2": "stage2_report", "3": "stage3_report", "4": "stage4_report", "5": "stage5_report",
            "6": "stage6_report", "7": "stage7_report", "7b": "stage7b_timing", "8a": "stage8a_report",
            "8a2": "stage8a2_report", "8b": "stage8b_t4_report", "A1": "a1/report", "A3": "a3/report", "A4": "a4/report",
-           "A5": "a5/report", "B1": "b1/report", "B2": "b2/report", "B2 cause": "b2/cpu_diagnosis", "B2b": "b2b/report"}
+           "A5": "a5/report", "B1": "b1/report", "B2": "b2/report", "B2 cause": "b2/cpu_diagnosis", "B2b": "b2b/report",
+           "C1": "c1/report"}
 CONCLUSIONS = "docs/AGENTMEM_P1_CONCLUSIONS.md"
 
 
@@ -91,6 +92,18 @@ def derived(stage: str) -> list:
         q, g = (r["models"][m]["latency"]["repo"] for m in ("qwen3-0.6b", "gte-modernbert"))
         b2, fix, mem = (q[a]["median_ms"] for a in ("b2", "fix", "fix-mem"))
         return [b2 - mem, b2 - fix, fix - mem, g["fix-mem"]["p95_ms"] / g["fix"]["p95_ms"]]
+    if stage == "C1":
+        out = [sum(len(x) for x in ([0] * 1500 for m in r["models"].values() for _ in m["reproduction"]))]
+        for key, m in r["models"].items():
+            for f, x in m["forgetting"].items():              # points lost by random forgetting; L2 against random steps
+                out += [100 * (m["all"]["L1"] - x["policies"][a]["hit5"]) for a in ("random-steps", "random-attempts")]
+                out += [p["hit5_L2"] - x["random"]["L2"] for p in x["policies"].values()]
+            tuning = r["tuning"][key]["policies"]             # A3's questions: the five seeds, and Phase 1's formats
+            steps = {f: np.mean([tuning[f"random-steps#{i}"][f] for i in range(5)]) for f in ("1/2", "1/4", "1/8", "1/16")}
+            z = np.load(os.path.join(ROOT, "results", "a5", "per_question.npz"))
+            at = z[f"{key}/a4/tq3/hit5_repo"][2][z[f"{key}/mask_L1"].astype(bool)].mean()
+            out += [*steps.values(), at - steps["1/2"], at - steps["1/4"]]
+        return out
     return []
 
 
@@ -114,8 +127,9 @@ SECTIONS = [
         "99.93": "1,499 of 1,500 questions", "2,048": "bytes per memory at fp16", "15.5": "2,048 / 132 bytes"}),
     ("docs/RESULTS.md", "## AgentMem B2 ", ("B2", "B2 cause", "B1", "A5"), {}),
     ("docs/RESULTS.md", "## AgentMem B2b ", ("B2b", "B2"), {"1.05": "bar fixed in the protocol, P2 §3"}),
-    (CONCLUSIONS, None, ("A3", "A4", "A5", "B1"), {"2.5": "quantile", "97.5": "quantile"}),
-    ("README.md", "## Main results", ("A4", "A5", "B1", "B2", "B2b"), {
+    ("docs/RESULTS.md", "## AgentMem C1 ", ("C1", "A4", "A5"), {}),
+    (CONCLUSIONS, None, ("A3", "A4", "A5", "B1", "C1"), {"2.5": "quantile", "97.5": "quantile"}),
+    ("README.md", "## Main results", ("A4", "A5", "B1", "B2", "B2b", "C1"), {
         "3.2": "model name", "2.5": "bits", "3.5": "bits"}),
     ("README.md", "| 6 |", ("6",), {}),
     ("README.md", "| 7 |", ("7",), {}),
@@ -126,6 +140,7 @@ SECTIONS = [
     ("README.md", "| B1 |", ("B1",), {}),
     ("README.md", "| B2 |", ("B2",), {}),
     ("README.md", "| B2b |", ("B2b",), {}),
+    ("README.md", "| C1 |", ("C1",), {}),
 ]
 NUMBER = re.compile(r"(?<![\w.,§])[+−-]?(\d{1,3}(?:,\d{3})+|\d+\.\d+)(?:e-(\d+))?(?!\w|\.\d)(?:\s?(%|MB|GB|ms|minutes|h\b))?")
 SCALES = {"%": 100, "MB": 1e-6, "GB": 1e-9, "ms": 1000, "minutes": 1 / 60, "h": 1 / 3600}
@@ -226,7 +241,8 @@ def table(doc: str) -> list:
 
 
 VERSION_CODE = {"8a": "stage8a_report", "8a2": "stage8a2_report", "8b": "stage8b_report", "A1": "stage_a1_audit",
-                "A3": "stage_a3", "A4": "stage_a4", "A5": "stage_a5", "B1": "stage_b1", "B2": "stage_b2", "B2b": "stage_b2b"}
+                "A3": "stage_a3", "A4": "stage_a4", "A5": "stage_a5", "B1": "stage_b1", "B2": "stage_b2", "B2b": "stage_b2b",
+                "C1": "stage_c1"}
 
 
 def reported_version(stage: str) -> str:

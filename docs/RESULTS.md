@@ -373,6 +373,8 @@ CPU, one thread as measured, batch 1: exact NumPy 183 ms, FAISS SQ8 92 ms, FAISS
    are within about 1 point (at ¼: 8-bit 0.440 vs TurboQuant 3 b 0.432; the re-check closes the gap). Both models
    agree, and the effect is strongest for the rare experiences. The gain comes from coverage: at ⅛, fp16 keeps a
    relevant memory for 75 % of questions, 8-bit for 90 %, and TurboQuant for all.
+   *(Added 2026-12-30: this holds when the precise formats forget whole attempts, as this experiment made them. When they
+   forget single steps at random, most of the margin disappears: C1, point 5.)*
 2. **Usefulness hardly depends on precision, but faithfulness does.** With no budget limit, every format, 1-bit sign
    codes included, is within about 1–2 points of fp32 on Hit@1/5/10, MRR and nDCG. Agreement with exact search ranges
    from 0.64 to 1.00. Questions have many relevant memories (median 31.5), and the embeddings' own ranking quality
@@ -575,3 +577,84 @@ returns. The store's tests pass in both layouts on the GPU runtime (93 passed).
 
 Limits: one CPU type with 2 cores on a shared virtual machine; the fixed cost rose in one round of each arm (to 2.92 and
 4.02 ms after the fix), for a reason not tested.
+
+## AgentMem C1 — what to forget, and five different attempts (2026-12-29, Tesla T4, code d5afe076, protocol P3 §1)
+**All 25 checks pass. P3-D is MET. P3-F is NOT MET.** 10,750 new questions, one for every group of tasks in the memory, each
+answered from a store without its own group; 9,289 have a relevant memory (L1), 9,342 under the looser label (L2).
+Exact search within the bug's repository. Arm and policy were chosen on A3's 1,500 questions.
+
+**Different attempts (P3-D).** Hit@5, and the gain over the nearest five with 95 % intervals over repositories:
+
+| top 5 made of | Qwen3 Hit@5 | gain | gte Hit@5 | gain | useful attempts (Qwen3 · gte) |
+|---|---|---|---|---|---|
+| the nearest 5 (`plain`) | 0.438 | — | 0.434 | — | 0.59 · 0.61 |
+| no identical texts (`text`) | 0.440 | +0.002 [+0.000, +0.003] | 0.437 | +0.003 [+0.001, +0.004] | 0.59 · 0.61 |
+| at most 2 per attempt (`att2`) | 0.451 | +0.013 [+0.007, +0.019] | 0.442 | +0.008 [+0.000, +0.014] | 0.64 · 0.65 |
+| 1 per attempt (`att1`) | 0.449 | +0.011 [+0.002, +0.020] | 0.445 | +0.011 [−0.000, +0.022] | 0.68 · 0.70 |
+| **1 per task (`task1`), chosen** | 0.472 | +0.034 [+0.023, +0.045] | 0.465 | +0.031 [+0.018, +0.043] | 0.70 · 0.71 |
+| MMR, λ = 0.9 | 0.448 | +0.010 [+0.006, +0.014] | 0.443 | +0.009 [+0.004, +0.013] | 0.59 · 0.60 |
+| MMR, λ = 0.7 | 0.446 | +0.008 [+0.000, +0.016] | 0.428 | −0.006 [−0.016, +0.003] | 0.56 · 0.54 |
+| MMR, λ = 0.5 | 0.406 | −0.032 [−0.043, −0.022] | 0.386 | −0.048 [−0.063, −0.036] | 0.49 · 0.46 |
+
+**Forgetting (P3-F).** Hit@5 by the share of memories kept, Qwen3 · gte; for each value its best scope on the tuning
+questions:
+
+| kept by | 1/2 | 1/4 | 1/8 | 1/16 | L2 at 1/4 |
+|---|---|---|---|---|---|
+| everything | 0.438 · 0.434 | | | | 0.588 · 0.610 |
+| random, whole attempts | 0.378 · 0.391 | 0.322 · 0.336 | 0.251 · 0.264 | 0.187 · 0.202 | 0.424 · 0.446 |
+| random, single steps | 0.428 · 0.435 | 0.407 · 0.421 | 0.378 · 0.392 | 0.340 · 0.353 | 0.605 · 0.620 |
+| copies first (`copies/all`) | 0.443 · 0.445 | 0.429 · 0.425 | 0.402 · 0.369 | 0.345 · 0.313 | 0.655 · 0.673 |
+| closeness to the own bug report (`report/att`) | 0.433 · 0.434 | 0.416 · 0.425 | 0.394 · 0.395 | 0.342 · 0.356 | 0.587 · 0.612 |
+| past use (`use/att`) | 0.433 · 0.433 | 0.423 · 0.426 | 0.413 · 0.415 | 0.400 · 0.396 | 0.607 · 0.616 |
+| learned value (`learned/repo`) | 0.491 · 0.482 | 0.596 · 0.603 | 0.641 · 0.647 | 0.660 · 0.661 | 0.629 · 0.630 |
+| **kind of step (`kind/all`), chosen** | 0.538 · 0.545 | 0.596 · 0.608 | 0.583 · 0.597 | 0.549 · 0.562 | 0.607 · 0.619 |
+| solved attempts first (not judged) | 0.540 · 0.559 | 0.768 · 0.777 | 0.818 · 0.814 | 0.844 · 0.856 | 0.849 · 0.857 |
+
+| P3-F at 1/4 kept, `kind/all` against random single steps | Qwen3 | gte |
+|---|---|---|
+| (a) recovers ≥ half of random forgetting's loss | yes (6.2 times the loss) | yes (14.5 times) |
+| (b) Hit@5 above random | +0.189 [+0.175, +0.203] | +0.187 [+0.171, +0.203] |
+| (c) not below random under L2 | +0.002 [−0.008, +0.011]: yes | −0.001 [−0.018, +0.013]: **no** |
+
+![Hit@5 against the share of memories kept](../results/figures/c1_forgetting.png)
+
+**What it shows.**
+1. **Show one memory per task.** The gain holds on both models. Under L2 it is larger: 0.588 → 0.736 on Qwen3 and 0.610 →
+   0.733 on gte. The price is depth: the fifth memory shown is at rank 14 at the median and rank 60 at the 95th percentile
+   (gte: 11 and 47), so a compressed store must re-check more memories than for a plain top 5.
+2. **Keeping edits and views of edited files does not find more relevant attempts.** It changes which step of them is shown.
+   With a random quarter, a question finds a step of a relevant attempt for 0.605 of the questions (L2) and one that touches
+   the file for 0.407 (L1). With `kind/all` these are 0.607 and 0.596: nearly every attempt that is found is shown by a step on
+   the file. That is why Hit@5 rises above the full store's. L1 asks for a step that touches the file, and the policy keeps
+   steps that touch files, so part of this gain is built into the label. Criterion (c) was written to catch this.
+3. **The verdict rests on a difference of 0.0014 on one model,** far inside its interval. The rule was fixed in advance and
+   asks for a value not below random, so the criterion is missed. As the protocol says, the store forgets single steps
+   at random.
+4. **Forgetting single steps at random costs little.** Keeping half costs 1.0 points of Hit@5 on Qwen3 and none on gte; a
+   quarter 3.1 and 1.3; an eighth 6.0 and 4.2; a sixteenth 9.8 and 8.1. Forgetting whole attempts, as A4 did, costs 11.6 and
+   9.8 points at a quarter.
+5. **This shrinks Phase 1's margin.** A4 made the precise formats forget whole attempts. On the same 1,295 questions of A3,
+   with single steps forgotten instead (C1's five seeds, exact search standing in for float16 and 8-bit):
+
+   | RAM, share of fp32 | Phase 1's rule | 8-bit: whole attempts → single steps | float16: whole attempts → single steps |
+   |---|---|---|---|
+   | 1/32 | 0.417 · 0.419 | 0.259 · 0.261 → 0.385 · 0.396 | 0.198 · 0.208 → 0.351 · 0.360 |
+   | 1/16 | 0.439 · 0.421 | 0.328 · 0.332 → 0.416 · 0.418 | 0.258 · 0.261 → 0.385 · 0.396 |
+   | ⅛ | 0.439 · 0.421 | 0.385 · 0.378 → 0.429 · 0.427 | 0.328 · 0.333 → 0.416 · 0.418 |
+
+   P1-G compared TurboQuant 3 bits without re-check at ⅛: +0.047 over 8-bit and +0.104 over float16 on Qwen3 become +0.003
+   and +0.016 (gte: −0.002 and +0.006). P1-G stays met under the rule it was fixed with, but against formats that
+   forget single steps it would not have been a clear win over 8-bit. The rule is still level or ahead in every cell but one
+   (gte at ⅛, −0.006), and it never has to choose what to forget. These are means without paired intervals: exploratory.
+6. **Leads, not results.** At a quarter, some policies that were not chosen are above random under both labels on both models
+   (`learned/repo` under L2: +0.023 and +0.009), and `kind/att` holds up better than `kind/all` at a sixteenth (0.632 · 0.642).
+   They were seen only after the fact and need new questions to be tested.
+
+**Checks.** On A3's questions, exact search and A4's random forgetting give A4's answers (1 of 15,000 differs). Replacing a
+fold's memories, bug reports and questions by noise changes no keep order. A plain re-implementation gives the same 1,100 lists per
+model. 2 groups span repositories, with 28,946 memories outside their question's repository: the case that crashed the first run
+(P3 §1.9).
+
+Limits: exact search (C2 tests the compressed store); one task family; whether an agent fixes more bugs with such a memory is
+not measured. `task1` needs to know which memories belong to the same task.

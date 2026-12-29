@@ -15,6 +15,11 @@ TurboQuant 1 bit with the top 80 re-checked gives a Hit@5 of **0.4394 on Qwen3-E
 over everything (0.4394)** — and 0.4206 on gte-modernbert (exact: 0.4208). At that budget fp16 gets 0.258 / 0.261 and
 8-bit 0.328 / 0.332, because they can only keep part of the memory.
 
+*Update 2026-12-30: these margins are too large. They hold when fp16 and 8-bit forget whole attempts, as A4 made them. Stage
+C1 found that forgetting single steps at random is much cheaper: at the same RAM, fp16 then gets about 0.385 / 0.396 and 8-bit
+0.416 / 0.418. Keeping everything compressed is still level or ahead, by far less
+([RESULTS, C1, point 5](RESULTS.md)). The comparisons below are with whole attempts.*
+
 ## What Phase 1 shows
 **1 · The pre-registered decision is go** (§10, A4). At ⅛ of the fp32 RAM, TurboQuant 3 bits beats 8-bit by +0.047
 [+0.031, +0.063] and fp16 by +0.104 [+0.084, +0.125] on Qwen3; the second model agrees (+0.046 [+0.031, +0.062] vs 8-bit).

@@ -19,8 +19,12 @@
   links, code versions and packaging are checked on every push).
 
 **AgentMem Phase 3**
+* C1 done (2026-12-29): showing one memory per task is worth +3.4 and +3.1 points of Hit@5 (P3-D met). No forgetting policy
+  is adopted (P3-F not met): the store will forget single steps at random.
+* Correction from C1: Phase 1's margins over 8-bit and float16 hold when those forget whole attempts. When they forget single
+  steps, most of the margin disappears. README, RESULTS, ROADMAP and the Phase 1 conclusions now say so.
 * C1 fixed (2026-12-29): the first run crashed on groups of tasks that span repositories, before anything was measured
-  (protocol P3 §1.9). The tests now contain such groups. Run pending.
+  (protocol P3 §1.9). The tests now contain such groups.
 * C1 built (2026-12-27): what to forget, and showing five different attempts instead of one.
 
 **AgentMem Phase 2**

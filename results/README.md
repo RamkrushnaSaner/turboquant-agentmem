@@ -23,9 +23,10 @@ One report per stage, written by the notebook that ran it on Colab and committed
 | B1 | `Stage_B1_FastSearch` | [`b1/report.json`](b1/report.json) | `d4e77236fcc4226b` | 38 / 38 |
 | B2 | `Stage_B2_Store` | [`b2/report.json`](b2/report.json) | `7e66b60cc9cefde2` | 22 / 22 |
 | B2b | `Stage_B2b_CPU` | [`b2b/report.json`](b2b/report.json) | `cdc395a28854f357` | 16 / 16 |
+| C1 | `Stage_C1_Forget` | [`c1/report.json`](c1/report.json) | `d5afe0762585d5ea` | 25 / 25 |
 
 **Checks** say whether the measurement can be trusted. The pass criteria of a stage are separate, and can fail while all
-checks pass (as in B2).
+checks pass (as in B2 and C1).
 
 **Code version.** From Stage 8a on, a report stores a SHA-256 over the source files that produced it. The table gives its
 first 16 digits; the `code_version()` of the stage names the files. The notebook holds exactly those files, and
@@ -38,4 +39,5 @@ edited, and neither are the library and stage files whose current version still 
 * `stage8b_t4_*.csv`: the tables of Stage 8b.
 * `a5/per_question.npz`: A5's results per question.
 * `b2/cpu_diagnosis.json`: the test that found B2's thread clash, made on another machine by `tools/diagnose_b2_cpu.py`.
-* `figures/`: the figures that the reports name (A1's was not kept).
+* `figures/`: the figures that the reports name (A1's was not kept; C1's was redrawn from its
+  report by the same code).
