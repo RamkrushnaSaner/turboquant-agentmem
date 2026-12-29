@@ -9,7 +9,8 @@ disk and is not part of the RAM budget.
 1. Everything fits at fp16 → fp16, exact search.
 2. Otherwise TurboQuant at the largest b ∈ {4, 3, 2, 1} that keeps every memory, re-checking the top k(b) candidates
    against the float16 copy: k(b) = 80, 40, 20, 10 for b = 1, 2, 3, 4 (A5: Recall@5 vs exact ≥ 0.99 on both models).
-3. Nothing fits → not every memory can be kept (which ones to forget is Phase 3's question).
+3. Nothing fits → not every memory can be kept. The store then refuses, or forgets random single memories (Phase 3,
+   `docs/AGENTMEM_P3_PROTOCOL.md`) until FORGET_TO of what 1 bit can hold is left.
 """
 from __future__ import annotations
 
@@ -17,6 +18,9 @@ ID_BYTES = 8
 NORM_BYTES = 4
 BITS = (4, 3, 2, 1)
 RECHECK_DEPTH = {1: 80, 2: 40, 3: 20, 4: 10}
+DISTINCT_DEPTH = {0: 80, 1: 640, 2: 320, 3: 160, 4: 80}   # first re-check with one memory per task; 0: exact search.
+#                                                           Provisional (8 × k(b)) until C2 has chosen them.
+FORGET_TO = 0.9
 
 
 def fp16_bytes(n: int, d: int) -> int:
@@ -33,6 +37,11 @@ def tq_per_memory(d: int, b: int) -> int:
 
 def tq_bytes(n: int, d: int, b: int) -> int:
     return tq_fixed(d, b) + n * tq_per_memory(d, b)
+
+
+def capacity(d: int, ram_bytes: float) -> int:
+    """How many memories 1 bit per coordinate can hold in ram_bytes."""
+    return max(0, int((ram_bytes - tq_fixed(d, 1)) // tq_per_memory(d, 1)))
 
 
 def choose(n: int, d: int, ram_bytes: float) -> dict:

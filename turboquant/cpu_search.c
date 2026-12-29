@@ -14,6 +14,8 @@
  * tq_prepare rotates a question and builds its lookup table here rather than with NumPy's matrix product, whose BLAS
  * helper threads go on spinning after it returns and hold cores that the search needs (AgentMem B2b).
  *
+ * tq_rescore re-checks candidates: exact float64 scores against float16 vectors read from files.
+ *
  * Two implementations give bit-for-bit the same scores (one float32 accumulator per memory, the groups added in the
  * same order): a portable one (impl 0, vectorized by the compiler) and, where the compiler targets AVX2, one with
  * AVX2 gathers that keeps 16 memories' accumulators in registers (impl 1). The loader times both and keeps the faster.
@@ -21,8 +23,12 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#if defined(__AVX2__)
+#if defined(__AVX2__) || defined(__F16C__)
 #include <immintrin.h>
+#endif
+#if !defined(_WIN32)
+#include <errno.h>
+#include <unistd.h>
 #endif
 
 #define BLOCK 256
@@ -313,6 +319,64 @@ void tq_prepare(const float* q, const float* PiT, int d, const float* cent, int 
     }
     free(a);
     free(C);
+}
+
+/* ---------------------------------------------------------------------------------------- the re-check */
+static float half_to_float(uint16_t h)
+{
+    const uint32_t s = (uint32_t)(h & 0x8000u) << 16, e = (h >> 10) & 31u, f = h & 1023u;
+    union { uint32_t u; float x; } v;
+    if (e == 0) {                                                       /* zero or subnormal: f · 2⁻²⁴, exact */
+        v.x = (float)f * (1.0f / 16777216.0f);
+        v.u |= s;
+    } else {
+        v.u = s | (e == 31u ? 0x7f800000u : (e + 112u) << 23) | (f << 13);
+    }
+    return v.x;
+}
+
+/* out[i] = ⟨q, x_i⟩ in float64 for the float16 vector x_i of d values at byte at[i] of the open file fds[i]. The same
+ * operations in the same order for every i, so equal vectors tie exactly. Returns 0, or 1 + an i that could not be read. */
+int64_t tq_rescore(const int32_t* fds, const int64_t* at, int64_t n, int d, const float* q, double* out, int threads)
+{
+    int64_t bad = 0;
+#if defined(_WIN32)
+    (void)fds; (void)at; (void)d; (void)q; (void)out; (void)threads;
+    return n ? 1 : 0;
+#else
+    #pragma omp parallel num_threads(threads)
+    {
+        uint16_t* h = (uint16_t*)malloc((size_t)d * 2);
+        float* x = (float*)malloc((size_t)d * sizeof(float));
+        #pragma omp for schedule(static)
+        for (int64_t i = 0; i < n; i++) {
+            size_t got = 0, want = (size_t)d * 2;
+            while (h && x && got < want) {
+                const ssize_t r = pread(fds[i], (char*)h + got, want - got, (off_t)(at[i] + (int64_t)got));
+                if (r > 0) got += (size_t)r;
+                else if (r == 0 || errno != EINTR) break;
+            }
+            if (got < want) {
+                #pragma omp critical
+                bad = i + 1;
+                continue;
+            }
+            int j = 0;
+#if defined(__F16C__)
+            for (; j + 8 <= d; j += 8) _mm256_storeu_ps(x + j, _mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(h + j))));
+#endif
+            for (; j < d; j++) x[j] = half_to_float(h[j]);
+            double a[8] = {0};
+            for (j = 0; j + 8 <= d; j += 8)
+                for (int l = 0; l < 8; l++) a[l] += (double)q[j + l] * (double)x[j + l];
+            for (; j < d; j++) a[0] += (double)q[j] * (double)x[j];
+            out[i] = ((a[0] + a[1]) + (a[2] + a[3])) + ((a[4] + a[5]) + (a[6] + a[7]));
+        }
+        free(h);
+        free(x);
+    }
+    return bad;
+#endif
 }
 
 /* impl: 0 portable, 1 AVX2 (the portable one where AVX2 is not compiled in or g is not the standard group size). */

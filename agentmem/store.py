@@ -1,17 +1,18 @@
-"""AgentMem memory store (Phase 2 · B2; protocol `docs/AGENTMEM_P2_PROTOCOL.md` §2).
+"""AgentMem memory store (protocols: `docs/AGENTMEM_P2_PROTOCOL.md` §2, `docs/AGENTMEM_P3_PROTOCOL.md` §2).
 
 A long-term memory for an AI agent: embedding vectors with a repository (and optional metadata), kept compressed with
 TurboQuant under a RAM budget, searched with a re-check against a float16 copy on disk, safe across crashes.
 
     store = MemoryStore.create("mem/", dim=1024, ram_budget=500e6)
-    ids = store.add(vectors, repos=["owner/repo", ...], meta=[{"attempt": 3}, ...])
-    hits = store.search(question_vectors, k=5, repo="owner/repo")       # hits.ids, hits.scores (exact, float64)
+    ids = store.add(vectors, repos=["owner/repo", ...], tasks=["bug-17", ...], meta=[{"attempt": 3}, ...])
+    hits = store.search(question_vectors, k=5, repo="owner/repo", distinct=True)   # hits.ids, hits.scores (float64)
     store.delete(ids[:10]); store.compact()
+    store.forget(keep=0.5)                                               # a random half of the memories
     store.close()
     store = MemoryStore.open("mem/")                                     # after a restart or a crash
 
 **On disk.** Write-once segments (`segments/<name>/`: bit-plane codes, float32 norms, ids, repository codes, the
-float16 copy, optional metadata) and one `MANIFEST` (JSON with its own checksum) that lists them with the SHA-256 and
+float16 copy, optional task hashes and metadata) and one `MANIFEST` (JSON with its own checksum) that lists them with the SHA-256 and
 size of every file. A change writes new files and fsyncs them and their folder, then replaces the manifest in one step
 (temporary file, fsync, rename, fsync of the store folder). A crash leaves the old manifest or the new one; files it does
 not list are removed the next time the store is opened for writing. One writer at a time (a lock file, released by the
@@ -19,8 +20,15 @@ operating system if the process dies); any number of read-only openers.
 
 **The rule** (`agentmem/rule.py`, Phase 1): fp16 with exact search while every memory fits; otherwise TurboQuant at the
 largest bit width that keeps every memory, re-checking the top k(b) against the float16 copy. When the store outgrows
-its width (or its budget changes), every segment is re-encoded from its float16 copy within the same change. A store
-that would not fit even at 1 bit refuses the add (`BudgetError`): which memories to forget is Phase 3's question.
+its width (or its budget changes), every segment is re-encoded from its float16 copy within the same change. When even
+1 bit does not fit, the store refuses the change (`BudgetError`) or, created with `when_full="forget"`, forgets.
+
+**Forgetting** (Phase 3) removes random single memories from RAM and disk: C1 found no rule that reliably beats chance.
+Each id has a fixed pseudo-random priority under the store's seed and the highest are kept, so what is kept is a uniform
+sample of everything ever added, however it was batched. To choose yourself, use `delete` and `compact`.
+
+**One memory per task** (`search(distinct=True)`): memories added with the same task label (say, the same bug) take one
+place in the answer, so that five results come from five tasks (C1: useful fixes are found more often).
 
 **Codes are made from the float16 copy** (vectors rounded to float16, then quantized in float32), so re-encoding
 reproduces them. TurboQuant needs no training: a memory's code does not depend on the other memories (up to float32
@@ -142,9 +150,35 @@ def _json_default(o):
     raise TypeError(f"{type(o).__name__} is not JSON serializable")
 
 
+def _task_hashes(tasks) -> np.ndarray:
+    """A 64-bit hash per task label; 0 for None (a memory without a task)."""
+    table = {None: 0}
+    for t in tasks:
+        if t not in table:
+            table[t] = int.from_bytes(hashlib.blake2b(str(t).encode(), digest_size=8).digest(), "little", signed=True) or 1
+    return np.fromiter((table[t] for t in tasks), np.int64, len(tasks))
+
+
+def keep_priority(ids, seed: int) -> np.ndarray:
+    """Which memories stay when the store forgets: the ones with the highest value. Element `id` of the SplitMix64
+    sequence that starts at the seed's hash — uniform, and different for different ids."""
+    start = int.from_bytes(hashlib.blake2b(b"forget %d" % int(seed), digest_size=8).digest(), "little")
+    with np.errstate(over="ignore"):
+        z = np.uint64(start) + np.asarray(ids, np.int64).astype(np.uint64) * np.uint64(0x9E3779B97F4A7C15)
+        z = (z ^ (z >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+        z = (z ^ (z >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    return z ^ (z >> np.uint64(31))
+
+
 def _manifest_checksum(man: dict) -> str:
     body = {k: v for k, v in man.items() if k != "checksum"}
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+
+def _check_when_full(w: str) -> str:
+    if w not in ("refuse", "forget"):
+        raise ValueError("when_full: refuse or forget")
+    return w
 
 
 # ---------------------------------------------------------------------------------- helpers
@@ -250,17 +284,20 @@ class MemoryStore:
     # ---------------------------------------------------------------- create / open / close
     @classmethod
     def create(cls, path: str, dim: int, ram_budget: float, seed: int = 0, device=None,
-               ops: FileOps | None = None, layout: str | None = None) -> "MemoryStore":
-        """A new, empty store. dim: a multiple of 32. seed: the quantizer's (rotation) seed. layout: how the codes lie
-        in RAM, "plane" or "memory" (default: "plane" on a GPU, DEFAULT_CPU_LAYOUT on a CPU); answers and files are the
-        same."""
+               ops: FileOps | None = None, layout: str | None = None, when_full: str = "refuse") -> "MemoryStore":
+        """A new, empty store. dim: a multiple of 32. seed: of the quantizer's rotation and of what is forgotten. layout:
+        how the codes lie in RAM, "plane" or "memory" (default: "plane" on a GPU, DEFAULT_CPU_LAYOUT on a CPU); answers
+        and files are the same. when_full: when even 1 bit does not fit, "refuse" the change (BudgetError) or "forget"
+        random single memories."""
+        _check_when_full(when_full)
         if os.path.exists(os.path.join(path, MANIFEST)):
             raise StoreError(f"a store already exists at {path}")
         if int(dim) != dim or dim < 32 or dim % 32:
             raise ValueError("dim must be a positive multiple of 32")
         os.makedirs(path, exist_ok=True)
         man = {"format": FORMAT, "generation": 0, "dim": int(dim), "seed": int(seed), "ram_budget": float(ram_budget),
-               "mode": None, "bits": 0, "recheck": 0, "next_id": 0, "repos": [], "segments": [], "tombstones": None}
+               "mode": None, "bits": 0, "recheck": 0, "next_id": 0, "repos": [], "segments": [], "tombstones": None,
+               "when_full": when_full, "forgotten": 0}
         store = cls(path, man, device, ops or FileOps(), readonly=False, layout=layout)
         try:
             for sub in ("segments", "tomb"):
@@ -345,6 +382,7 @@ class MemoryStore:
         self._dead = np.zeros(0, bool)
         self._seg_start: list = []
         self._copies: list = []
+        self._tasks: list = []                     # per segment: its task hashes on disk (memory-mapped), or None
         self._dev: dict = {}
         self._repo_rows: dict = {}
         self._id_pos = None
@@ -357,7 +395,7 @@ class MemoryStore:
                 os.close(fd)
             except OSError:
                 pass
-        self._copies = []
+        self._copies, self._tasks = [], []
         self._dev = {}
         if self._lock_fd is not None:
             try:
@@ -408,6 +446,10 @@ class MemoryStore:
     def ram_budget(self) -> float:
         return float(self.man["ram_budget"])
 
+    @property
+    def when_full(self) -> str:
+        return self.man.get("when_full", "refuse")
+
     def ids(self, include_deleted: bool = False) -> np.ndarray:
         a = self._ids.view()
         return a.copy() if include_deleted else a[~self._dead].copy()
@@ -417,14 +459,37 @@ class MemoryStore:
         ram = R.fp16_bytes(n, d) if self.mode == "fp16" else R.tq_bytes(n, d, self.bits) if self.mode == "tq" else 0
         return {"memories": n, "live": self.n_live, "mode": self.mode, "bits": self.bits, "recheck": self.recheck_depth,
                 "segments": len(self.man["segments"]), "ram_bytes_rule": int(ram), "ram_budget": self.ram_budget,
-                "generation": self.man["generation"], "repos": len(self.man["repos"])}
+                "generation": self.man["generation"], "repos": len(self.man["repos"]), "when_full": self.when_full,
+                "forgotten": int(self.man.get("forgotten", 0))}
 
     # ---------------------------------------------------------------- the rule and the quantizer
-    def _target(self, n: int, ram: float) -> dict:
-        t = R.choose(n, self.d, ram)
-        if t["mode"] is None:
-            raise BudgetError(f"{n:,} memories of dimension {self.d} do not fit in {ram:,.0f} bytes even at 1 bit")
-        return t
+    def _fit(self, new_ids: np.ndarray, ram: float, when_full: str) -> tuple:
+        """The rule for the store plus new memories: (the format, which held memories stay, which new ones, how many
+        are forgotten)."""
+        n, n_new = self.n, len(new_ids)
+        t = R.choose(n + n_new, self.d, ram)                            # deleted memories hold RAM until compact
+        if t["mode"] is not None:
+            return t, np.ones(n, bool), np.ones(n_new, bool), 0
+        if when_full == "forget":
+            live = np.concatenate([~self._dead, np.ones(n_new, bool)])
+            total = int(live.sum())
+            t = R.choose(total, self.d, ram)                            # leaving out the deleted ones may be enough
+            if t["mode"] is not None:
+                return t, live[:n], live[n:], 0
+            room = int(R.FORGET_TO * R.capacity(self.d, ram))
+            if room >= 1:
+                keep = self._highest(np.concatenate([self._ids.view(), new_ids]), live, room)
+                return R.choose(room, self.d, ram), keep[:n], keep[n:], total - room
+        raise BudgetError(f"{n + n_new:,} memories of dimension {self.d} do not fit in {ram:,.0f} bytes even at 1 bit"
+                          + ("" if when_full == "forget" else " (when_full=\"forget\" would forget some of them)"))
+
+    def _highest(self, ids: np.ndarray, live: np.ndarray, n: int) -> np.ndarray:
+        """Mask of the n live memories with the highest priority."""
+        rows = np.flatnonzero(live)
+        p = keep_priority(ids[rows], self.man["seed"])
+        keep = np.zeros(len(ids), bool)
+        keep[rows[np.argsort(p)[len(rows) - n:]]] = True
+        return keep
 
     def _quantizer(self, b: int):
         if b not in self._quantizers:
@@ -512,15 +577,40 @@ class MemoryStore:
         self.ops.fsync_dir(d)
         return s
 
-    def _reencode(self, man: dict, b: int) -> list:
-        """Codes and norms at b bits for every listed segment, from its float16 copy (written, not yet committed)."""
+    def _rewrite(self, man: dict, keep: np.ndarray, target: dict) -> list:
+        """The store's segments holding only the memories in `keep` (a mask over its rows), in the target format; order
+        kept. Written, not yet committed. A segment that loses memories is written anew; one that only changes its width
+        gets new codes and norms, made from its float16 copy; any other stays as it is."""
+        g, b, tq = man["generation"], target["bits"], target["mode"] == "tq"
+        encode = tq and (self.mode != "tq" or self.bits != b)
         out = []
-        for seg in man["segments"]:
-            x16 = self._read_copy(seg)
-            planes, norms = self._encode(x16, b)
-            g = man["generation"]
-            out.append(self._write_extra(seg, {"planes": (f"planes_b{b}_g{g}.npy", _npy(planes)),
-                                               "norms": (f"norms_g{g}.npy", _npy(norms))}))
+        for i, seg in enumerate(self.man["segments"]):
+            lo, hi = self._seg_start[i], self._seg_start[i] + seg["n"]
+            k = keep[lo:hi]
+            if k.all():
+                if encode:
+                    planes, norms = self._encode(self._read_copy(seg), b)
+                    seg = self._write_extra(seg, {"planes": (f"planes_b{b}_g{g}.npy", _npy(planes)),
+                                                  "norms": (f"norms_g{g}.npy", _npy(norms))})
+                out.append(seg)
+                continue
+            if not k.any():
+                continue
+            x16 = np.ascontiguousarray(self._read_copy(seg)[k])
+            planes, norms = self._encode(x16, b) if encode else (self._planes.view(lo, hi)[:, :, k] if tq else None,
+                                                                 self._norms.view()[lo:hi][k])
+            files = {"ids": ("ids.npy", _npy(self._ids.view()[lo:hi][k])),
+                     "repo": ("repo.npy", _npy(self._repo.view()[lo:hi][k])),
+                     "norms": ("norms.npy", _npy(norms)), "copy": ("copy.f16", x16.tobytes())}
+            if tq:
+                files["planes"] = (f"planes_b{b}_g{g}.npy", _npy(planes))
+            if self._tasks[i] is not None:
+                files["task"] = ("task.npy", _npy(self._tasks[i][k]))
+            if "meta" in seg["files"]:
+                with open(os.path.join(self._seg_dir(seg["name"]), seg["files"]["meta"]), "rb") as f:
+                    lines = f.read().splitlines(keepends=True)
+                files["meta"] = ("meta.jsonl", b"".join(ln for ln, kk in zip(lines, k) if kk))
+            out.append(self._write_segment(files, int(k.sum())))
         return out
 
     def _read_copy(self, seg: dict) -> np.ndarray:
@@ -529,9 +619,11 @@ class MemoryStore:
 
     # ---------------------------------------------------------------- changes
     @_mutating
-    def add(self, vectors, repos, ids=None, meta=None) -> np.ndarray:
-        """Add memories (n, d) with one repository each (strings) and optional metadata (JSON-able dicts); returns
-        their ids. One segment, one commit (re-encoding every segment first if the rule's width changes)."""
+    def add(self, vectors, repos, ids=None, meta=None, tasks=None) -> np.ndarray:
+        """Add memories (n, d) with one repository each (strings), optional task labels (strings, None for a memory
+        without one; for `search(distinct=True)`) and optional metadata (JSON-able dicts); returns their ids. One
+        segment, one commit (re-encoding every segment first if the rule's width changes). A full store that forgets does
+        so in the same commit; `get` then gives None for a forgotten id, which can be one of the new ones."""
         x16 = np.asarray(vectors).astype(np.float16)
         if x16.ndim != 2 or x16.shape[1] != self.d:
             raise ValueError(f"expected (n, {self.d}) vectors")
@@ -541,15 +633,16 @@ class MemoryStore:
         if not np.isfinite(x16).all():
             raise ValueError("vectors must be finite after rounding to float16")
         repos = [str(r) for r in repos]
-        if len(repos) != n_new or (meta is not None and len(meta) != n_new):
-            raise ValueError("one repository (and one metadata entry, if any) per memory")
+        if any(a is not None and len(a) != n_new for a in (repos, meta, tasks)):
+            raise ValueError("one repository (and one task and one metadata entry, if any) per memory")
+        tasks = None if tasks is None else _task_hashes(list(tasks))
         if ids is None:
             ids = np.arange(self.man["next_id"], self.man["next_id"] + n_new, dtype=np.int64)
         else:
             ids = np.asarray(ids, np.int64).reshape(-1)
             if len(ids) != n_new or len(np.unique(ids)) != n_new or (ids < 0).any() or np.isin(ids, self._ids.view()).any():
                 raise ValueError("ids must be new, unique and ≥ 0")
-        target = self._target(self.n + n_new, self.ram_budget)          # deleted memories hold RAM until compact
+        target, keep_old, keep_new, forgotten = self._fit(ids, self.ram_budget, self.when_full)
         man = self._new_manifest()
         table = {r: i for i, r in enumerate(man["repos"])}
         for r in repos:
@@ -557,9 +650,31 @@ class MemoryStore:
                 table[r] = len(man["repos"])
                 man["repos"].append(r)
         rcodes = np.fromiter((table[r] for r in repos), np.int32, n_new)
-        changes = target["mode"] != self.mode or target["bits"] != self.bits
-        if changes and self.n and target["mode"] == "tq":
-            man["segments"] = self._reencode(man, target["bits"])
+        changes = target["mode"] != self.mode or target["bits"] != self.bits or not keep_old.all()
+        if changes:
+            man["segments"] = self._rewrite(man, keep_old, target)
+        if not keep_old.all():
+            man["tombstones"] = None
+        man["forgotten"] = man.get("forgotten", 0) + forgotten
+        man["next_id"] = int(max(man["next_id"], ids.max() + 1))
+        added = ids
+        if not keep_new.all():
+            x16, ids, rcodes = x16[keep_new], ids[keep_new], rcodes[keep_new]
+            tasks = None if tasks is None else tasks[keep_new]
+            meta = None if meta is None else [m for m, k in zip(meta, keep_new) if k]
+        planes = norms = None
+        if len(ids):
+            planes, norms = self._add_segment(man, target, x16, ids, rcodes, tasks, meta)
+        man["mode"], man["bits"], man["recheck"] = target["mode"], target["bits"], target["recheck"]
+        self._commit(man)
+        if changes:                                       # a new format or fewer memories: load the committed state
+            self._reload()
+        else:
+            self._append_memory(man["segments"][-1], ids, rcodes, norms, planes, x16)
+        self._collect_garbage()
+        return added
+
+    def _add_segment(self, man, target, x16, ids, rcodes, tasks, meta) -> tuple:
         files = {"ids": ("ids.npy", _npy(ids)), "repo": ("repo.npy", _npy(rcodes)),
                  "copy": ("copy.f16", np.ascontiguousarray(x16).tobytes())}
         planes = None
@@ -569,23 +684,18 @@ class MemoryStore:
         else:
             norms = np.linalg.norm(x16.astype(np.float32), axis=1).astype(np.float32)
         files["norms"] = ("norms.npy", _npy(norms))
+        if tasks is not None:
+            files["task"] = ("task.npy", _npy(tasks))
         if meta is not None:
             files["meta"] = ("meta.jsonl", "".join(json.dumps(m, sort_keys=True, default=_json_default) + "\n"
                                                    for m in meta).encode())
-        man["segments"].append(self._write_segment(files, n_new))
-        man["mode"], man["bits"], man["recheck"] = target["mode"], target["bits"], target["recheck"]
-        man["next_id"] = int(max(man["next_id"], ids.max() + 1))
-        self._commit(man)
-        if changes:                                       # a new mode or width: load the committed state from disk
-            self._reload()
-        else:
-            self._append_memory(man["segments"][-1], ids, rcodes, norms, planes, x16)
-        self._collect_garbage()
-        return ids
+        man["segments"].append(self._write_segment(files, len(ids)))
+        return planes, norms
 
     def _append_memory(self, entry, ids, rcodes, norms, planes, x16):
         self._seg_start.append(self.n)
         self._copies.append(os.open(os.path.join(self._seg_dir(entry["name"]), entry["files"]["copy"]), os.O_RDONLY))
+        self._tasks.append(self._map_tasks(entry))
         self._ids.append(ids)
         self._repo.append(rcodes)
         self._norms.append(norms)
@@ -606,20 +716,47 @@ class MemoryStore:
         self._version += 1
 
     @_mutating
-    def set_budget(self, ram_budget: float):
-        """A new RAM budget; one commit, re-encoding every segment when the rule's width changes."""
-        target = self._target(self.n, float(ram_budget))
+    def set_budget(self, ram_budget: float, when_full: str | None = None):
+        """A new RAM budget (and, if given, a new `when_full`); one commit, re-encoding every segment when the rule's
+        width changes, forgetting when not even 1 bit fits and the store may forget."""
+        when_full = self.when_full if when_full is None else _check_when_full(when_full)
+        target, keep, _, forgotten = self._fit(np.zeros(0, np.int64), float(ram_budget), when_full)
         man = self._new_manifest()
-        man["ram_budget"] = float(ram_budget)
-        changes = self.mode is not None and (target["mode"] != self.mode or target["bits"] != self.bits)
-        if changes and self.n and target["mode"] == "tq":
-            man["segments"] = self._reencode(man, target["bits"])
+        man["ram_budget"], man["when_full"] = float(ram_budget), when_full
+        self._change_format(man, keep, target, forgotten)
+
+    def _change_format(self, man: dict, keep: np.ndarray, target: dict, forgotten: int):
+        """Commit `man` with only the memories in `keep`, in the target format."""
+        changes = self.mode is not None and (target["mode"] != self.mode or target["bits"] != self.bits
+                                             or not keep.all())
         if changes:
+            man["segments"] = self._rewrite(man, keep, target)
             man["mode"], man["bits"], man["recheck"] = target["mode"], target["bits"], target["recheck"]
+            if not keep.all():
+                man["tombstones"] = None
+            man["forgotten"] = man.get("forgotten", 0) + forgotten
         self._commit(man)
         if changes:
             self._reload()
         self._collect_garbage()
+
+    @_mutating
+    def forget(self, keep) -> int:
+        """Keep random single memories and remove the others from RAM and disk, in one commit. keep: a share (a float,
+        0 < keep ≤ 1) or a number (an int) of the live memories. Returns how many were forgotten. Deleted memories go
+        too, and the rule picks the width for what is left."""
+        live = self.n_live
+        if isinstance(keep, (float, np.floating)):
+            if not 0 < keep <= 1:
+                raise ValueError("a share to keep must be above 0 and at most 1; for a number, pass an int")
+            keep = int(np.floor(keep * live + 1e-9))
+        elif isinstance(keep, bool) or not isinstance(keep, (int, np.integer)) or keep < 0:
+            raise ValueError("keep: a share (float) or a number (int ≥ 0) of memories")
+        if keep >= live:
+            return 0
+        mask = self._highest(self._ids.view(), ~self._dead, int(keep))
+        self._change_format(self._new_manifest(), mask, R.choose(int(keep), self.d, self.ram_budget), live - int(keep))
+        return live - int(keep)
 
     @_mutating
     def delete(self, ids) -> int:
@@ -652,31 +789,7 @@ class MemoryStore:
             return 0
         removed = int(self._dead.sum())
         man = self._new_manifest()
-        segs = []
-        for i, seg in enumerate(self.man["segments"]):
-            lo, hi = self._seg_start[i], self._seg_start[i] + seg["n"]
-            keep = ~self._dead[lo:hi]
-            if keep.all():
-                segs.append(seg)
-                continue
-            if not keep.any():
-                continue
-            files = {"ids": ("ids.npy", _npy(self._ids.view()[lo:hi][keep])),
-                     "repo": ("repo.npy", _npy(self._repo.view()[lo:hi][keep])),
-                     "norms": ("norms.npy", _npy(self._norms.view()[lo:hi][keep])),
-                     "copy": ("copy.f16", np.ascontiguousarray(self._read_copy(seg)[keep]).tobytes())}
-            if self.mode == "tq":
-                files["planes"] = (f"planes_b{self.bits}_g{man['generation']}.npy",
-                                   _npy(self._planes.view(lo, hi)[:, :, keep]))
-            if "meta" in seg["files"]:
-                with open(os.path.join(self._seg_dir(seg["name"]), seg["files"]["meta"]), "rb") as f:
-                    lines = f.read().splitlines(keepends=True)
-                files["meta"] = ("meta.jsonl", b"".join(ln for ln, k in zip(lines, keep) if k))
-            segs.append(self._write_segment(files, int(keep.sum())))
-        man["segments"], man["tombstones"] = segs, None
-        self._commit(man)
-        self._reload()
-        self._collect_garbage()
+        self._change_format(man, ~self._dead, {k: man[k] for k in ("mode", "bits", "recheck")}, 0)
         return removed
 
     # ---------------------------------------------------------------- loading and checking
@@ -698,7 +811,7 @@ class MemoryStore:
                 p = os.path.join(sd, fname)
                 if not os.path.exists(p) or os.path.getsize(p) != seg["bytes"][key]:
                     raise ChecksumError(f"{seg['name']}/{fname}: missing or the wrong size")
-            check = (sorted(need - {"copy"}) if verify == "quick" else list(seg["files"]) if verify == "full" else [])
+            check = (sorted((need | {"task"} & set(seg["files"])) - {"copy"}) if verify == "quick" else list(seg["files"]) if verify == "full" else [])
             for key in check:
                 if _sha256_file(os.path.join(sd, seg["files"][key])) != seg["sha256"][key]:
                     raise ChecksumError(f"{seg['name']}/{seg['files'][key]}: checksum differs")
@@ -713,6 +826,7 @@ class MemoryStore:
             self._repo.append(repo.astype(np.int32))
             self._norms.append(norms.astype(np.float32))
             self._copies.append(os.open(os.path.join(sd, seg["files"]["copy"]), os.O_RDONLY))
+            self._tasks.append(self._map_tasks(seg))
             if tq:
                 p = _load_npy(os.path.join(sd, seg["files"]["planes"]))
                 if p.shape != (man["bits"], d // 32, n) or p.dtype != np.int32:
@@ -733,6 +847,15 @@ class MemoryStore:
                 raise ChecksumError(f"tombstones {t['file']}: missing, the wrong size or checksum differs")
             self._dead = np.isin(self._ids.view(), _load_npy(p))
         self._version += 1
+
+    def _map_tasks(self, seg: dict):
+        """A segment's task hashes, left on disk (memory-mapped); None if it was added without task labels."""
+        if "task" not in seg["files"]:
+            return None
+        t = np.load(os.path.join(self._seg_dir(seg["name"]), seg["files"]["task"]), mmap_mode="r", allow_pickle=False)
+        if t.shape != (seg["n"],) or t.dtype != np.int64:
+            raise ChecksumError(f"{seg['name']}: task hashes do not match the manifest")
+        return t
 
     def verify(self, full: bool = True):
         """Check listed files against their checksums (every file with full=True; raises ChecksumError)."""
@@ -783,6 +906,17 @@ class MemoryStore:
             s = seg[j]
             out[j] = np.frombuffer(os.pread(self._copies[s], rb, int(flat[j] - starts[s]) * rb), np.float16)
         return out.reshape(*np.shape(rows), self.d)
+
+    def _read_tasks(self, rows: np.ndarray) -> np.ndarray:
+        """Task hashes of rows (0: no task), from the memory-mapped files."""
+        flat = np.asarray(rows, np.int64).reshape(-1)
+        starts = np.asarray(self._seg_start, np.int64)
+        seg, out = np.searchsorted(starts, flat, side="right") - 1, np.zeros(len(flat), np.int64)
+        for s in np.unique(seg):
+            if self._tasks[s] is not None:
+                at = np.flatnonzero(seg == s)
+                out[at] = self._tasks[s][flat[at] - starts[s]]
+        return out.reshape(np.shape(rows))
 
     def _pos(self, ids) -> np.ndarray:
         """Rows of live memories by id (−1: unknown or deleted)."""
@@ -869,13 +1003,15 @@ class MemoryStore:
 
     # ---------------------------------------------------------------- searching
     def search(self, queries, k: int = 5, repo: str | None = None, device=None, recheck: int | None = None,
-               engine: str | None = None) -> SearchResult:
+               engine: str | None = None, distinct: bool = False) -> SearchResult:
         """Top-k memories for each question (m, d): the whole store, or one repository. TurboQuant scores → top k(b),
         ties to the lower row → float64 re-check against the float16 copy → top k. fp16 mode: exact float32 scores,
         the top k re-scored in float64. device: "cuda" or "cpu" (default: the store's). recheck: override k(b) (0:
         TurboQuant's own order and scores). engine: "fastsearch" (B1's kernels on `device`; the default on a GPU;
         `gpu_config` passes block sizes or a backend), "c" (the C kernel; the default on a CPU) or "torch"
-        (PyTorch on the CPU; used when no C compiler is available)."""
+        (PyTorch on the CPU; used when no C compiler is available). distinct: at most one memory per task (`add(tasks=)`;
+        one without a task always counts as its own). More memories are then re-checked, `rule.DISTINCT_DEPTH` or
+        `recheck` at first and twice as many while fewer than k tasks are found."""
         import torch
 
         if self._closed:
@@ -902,8 +1038,11 @@ class MemoryStore:
             kb = k if recheck is None else int(recheck)
         else:
             kb = self.recheck_depth if recheck is None else int(recheck)
+        if distinct:
+            kb = R.DISTINCT_DEPTH[self.bits] if recheck is None else kb
+            if kb <= 0:
+                raise ValueError("distinct needs a re-check: recheck must be above 0")
         depth = min(pool, max(kb, k))
-        L = min(pool, depth + TIE_MARGIN)
         if engine is None:
             engine = "fastsearch" if dev.type == "cuda" else "c"
         if engine not in ("fastsearch", "c", "torch"):
@@ -942,18 +1081,63 @@ class MemoryStore:
                 s = FS.scores(codes, qrot=torch.from_numpy(qrot), backend="torch")
                 if rows is not None:
                     s = s[:, torch.from_numpy(rows)]
-        vals, idx = torch.topk(s, L, dim=1)
-        vals, idx = vals.cpu().numpy(), idx.cpu().numpy().astype(np.int64)
-        cand = idx if rows is None else rows[idx]
-        o = np.lexsort((cand, -vals), axis=1)                     # score descending, ties to the lower row (A5)
-        cand, vals = np.take_along_axis(cand, o, axis=1), np.take_along_axis(vals, o, axis=1)
+        if distinct:
+            found = self._distinct(s, rows, q, k, depth)
+            for j, (r, e) in enumerate(found):
+                out_rows[j, :len(r)], out_s[j, :len(r)], out_ids[j, :len(r)] = r, e, self._ids.view()[r]
+            return SearchResult(out_ids, out_s, out_rows)
+        c, vals = self._shortlist(s, rows, depth)
         if kb > 0:
-            c = cand[:, :depth]
-            ex = np.einsum("mcd,md->mc", self._read_rows(c).astype(np.float64), q.astype(np.float64))
-            o = np.lexsort((c, -ex), axis=1)
-            top, sc = np.take_along_axis(c, o, axis=1)[:, :k], np.take_along_axis(ex, o, axis=1)[:, :k]
+            top, sc = self._recheck(c, q)
+            top, sc = top[:, :k], sc[:, :k]
         else:
-            top, sc = cand[:, :k], vals[:, :k].astype(np.float64)
+            top, sc = c[:, :k], vals[:, :k].astype(np.float64)
         kk = top.shape[1]
         out_rows[:, :kk], out_s[:, :kk], out_ids[:, :kk] = top, sc, self._ids.view()[top]
         return SearchResult(out_ids, out_s, out_rows)
+
+    @staticmethod
+    def _shortlist(s, rows, depth: int) -> tuple:
+        """Rows (m, depth) with the highest scores s (m, pool), ties to the lower row (as A5), and those scores."""
+        import torch
+
+        vals, idx = torch.topk(s, min(s.shape[1], depth + TIE_MARGIN), dim=1)
+        vals, idx = vals.cpu().numpy(), idx.cpu().numpy().astype(np.int64)
+        cand = idx if rows is None else rows[idx]
+        o = np.lexsort((cand, -vals), axis=1)[:, :depth]
+        return np.take_along_axis(cand, o, axis=1), np.take_along_axis(vals, o, axis=1)
+
+    def _recheck(self, c: np.ndarray, q: np.ndarray) -> tuple:
+        """Candidates (m, depth) in the order of their exact float64 scores against the float16 copy, and those."""
+        from turboquant import cpu_search as CS
+
+        if CS.available():
+            starts = np.asarray(self._seg_start, np.int64)
+            seg = np.searchsorted(starts, c, side="right") - 1
+            ex = CS.rescore(np.asarray(self._copies, np.int32)[seg], (c - starts[seg]) * (2 * self.d), q, self.threads)
+        else:
+            ex = np.einsum("mcd,md->mc", self._read_rows(c).astype(np.float64), q.astype(np.float64))
+        o = np.lexsort((c, -ex), axis=1)
+        return np.take_along_axis(c, o, axis=1), np.take_along_axis(ex, o, axis=1)
+
+    def _distinct(self, s, rows, q: np.ndarray, k: int, depth: int) -> list:
+        """Per question the best k memories of different tasks: (rows, exact scores), fewer if there are no more tasks."""
+        out, todo, pool = [None] * len(q), np.arange(len(q)), s.shape[1]
+        while True:
+            c, _ = self._shortlist(s if len(todo) == len(q) else s[todo.tolist()], rows, depth)
+            c, ex = self._recheck(c, q[todo])
+            tasks = self._read_tasks(c)
+            for i, j in enumerate(todo):
+                take, seen = [], set()
+                for at, t in enumerate(tasks[i].tolist()):
+                    if t and t in seen:
+                        continue
+                    seen.add(t)
+                    take.append(at)
+                    if len(take) == k:
+                        break
+                out[j] = (c[i, take], ex[i, take])
+            todo = np.array([j for j in todo if len(out[j][0]) < k], np.int64)
+            if not len(todo) or depth == pool:
+                return out
+            depth = min(pool, 2 * depth)

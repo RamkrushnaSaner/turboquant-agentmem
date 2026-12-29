@@ -218,3 +218,21 @@ not released. C2-S — recorded as missed; the answers stay.
 **Reported, not judged:** L2 and L3; useful attempts; `distinct` in C1's arm (with the text rule) against the store's;
 the margins at 1/32 and 1/64 of the RAM, where ours forgets too; 95th percentiles; the plain search's times; how long an
 `add` that forgets takes. The new questions are not searched over the whole memory.
+
+### 2.6 Details settled while building C2 (2026-12-30, before any measurement)
+Nothing above changes; these fill gaps that the code had to decide.
+* **The re-check runs in C** (`tq_rescore` in `turboquant/cpu_search.c`): the candidates' float16 vectors are read from the
+  files and summed in float64 there. In Python, 640 candidates took most of a question's time. Sums can differ from NumPy's
+  in the last bit, so check 1 also requires the *plain* search to give B2's saved answers (3 bits, top 10, both models, within
+  the repository and over the whole memory) for ≥ 99.5 % of the tuning questions.
+* **Deleted memories go first:** a full store that forgets drops them before it forgets anything else, and needs not forget
+  if that is enough.
+* **Fold stores:** each measurement opens a copy of the filled store (its files are never changed in place, so the copy shares
+  them), re-encoded to the width in question, with the fold's memories deleted. For `f32` and `f64`, "the memories they
+  kept" are therefore those without the fold's.
+* **Depth before C2 has chosen it:** the library starts at 8 × k(b).
+* **Kill loop:** the budget holds 40 % of its 64,000 memories at 1 bit, so the store forgets in more than half of the adds.
+  The kills begin three batches after it first forgets, at random moments within three batches of the process's own pace;
+  all of them must hit a store that has begun to forget.
+* **Another GPU after a disconnect** can round a few codes differently. If a store that was lost cannot be filled again
+  identically, that model's steps start again, so that all its numbers come from one store.

@@ -130,6 +130,41 @@ def test_rotation_and_table_equal_float64(b, monkeypatch):
     assert np.abs(CS.build_lut(qrot[0], cent, b) - lut).max() <= 2 ** -23 * np.abs(lref).max()
 
 
+def test_recheck_from_files_equals_float64(tmp_path):
+    """Every finite float16 value (subnormals and signed zeros too), both conversions (vector and one by one), several
+    files, one and two threads."""
+    h = np.arange(65536, dtype=np.uint16).view(np.float16)
+    h = h[np.isfinite(h)]
+    q1 = np.ones((1, 1), np.float32)
+    (tmp_path / "all").write_bytes(h.tobytes())
+    with open(tmp_path / "all", "rb") as f:
+        got = CS.rescore(np.full((1, len(h)), f.fileno()), 2 * np.arange(len(h))[None], q1)
+        assert np.array_equal(got[0], h.astype(np.float64))                          # d = 1: the plain conversion
+        n = len(h) // 8
+        one = np.zeros((8, 8), np.float32)
+        np.fill_diagonal(one, 1)
+        at = np.broadcast_to(16 * np.arange(n), (8, n))
+        got = CS.rescore(np.full((8, n), f.fileno()), at, one)
+        assert np.array_equal(got.T.ravel(), h[:8 * n].astype(np.float64))           # d = 8: the vector conversion
+    rng = np.random.default_rng(0)
+    for d in (32, 100, 768):
+        X = rng.standard_normal((50, d)).astype(np.float16)
+        X[7] = X[33]
+        Q = rng.standard_normal((3, d)).astype(np.float32)
+        (tmp_path / "a").write_bytes(X[:20].tobytes()), (tmp_path / "b").write_bytes(X[20:].tobytes())
+        with open(tmp_path / "a", "rb") as a, open(tmp_path / "b", "rb") as b:
+            c = np.stack([rng.permutation(50) for _ in Q])
+            fds, at = np.where(c < 20, a.fileno(), b.fileno()), np.where(c < 20, c, c - 20) * 2 * d
+            ref = np.einsum("mcd,md->mc", X[c].astype(np.float64), Q.astype(np.float64))
+            one = CS.rescore(fds, at, Q, threads=1)
+            assert np.allclose(one, ref, rtol=0, atol=1e-11) and np.array_equal(one, CS.rescore(fds, at, Q, threads=2))
+            assert np.array_equal(one[c == 7], one[c == 33])                         # equal vectors tie exactly
+            with pytest.raises(OSError):
+                CS.rescore(fds, at + 2 * d * 30, Q)                                  # past the end of a file
+            with pytest.raises(ValueError):
+                CS.rescore(fds[:2], at[:2], Q)
+
+
 def test_build_details():
     assert [CS.group_size(b) for b in (1, 2, 3, 4)] == [8, 4, 2, 2]
     i = CS.info()

@@ -59,12 +59,18 @@ The memory store, on disk and under a RAM budget:
 from agentmem import MemoryStore
 
 store = MemoryStore.create("memory/", dim=256, ram_budget=2e6)       # the budget decides the bit width
-ids = store.add(X.numpy(), repos=["owner/repo"] * len(X))            # committed in one step
-hits = store.search(X[:2].numpy(), k=5, repo="owner/repo")           # re-checked against the float16 copy
+ids = store.add(X.numpy(), repos=["owner/repo"] * len(X),            # committed in one step
+                tasks=[f"bug-{i // 20}" for i in range(len(X))])
+hits = store.search(X[:2].numpy(), k=5, repo="owner/repo",           # re-checked against the float16 copy
+                    distinct=True)                                   # five different tasks
 store.delete(ids[:10])
 store.close()
 store = MemoryStore.open("memory/")                                  # after a restart or a crash
 ```
+
+When not even 1 bit per coordinate fits, the store raises an error, or forgets random single memories if it was created
+with `when_full="forget"`; `store.forget(keep=0.5)` does so at any time. Task labels and forgetting are new and tested; how they
+do on the real memory is being measured (stage C2).
 
 ## Results by stage
 Each number comes from a report in [`results/`](results/README.md) and is explained in [`docs/RESULTS.md`](docs/RESULTS.md).
@@ -97,7 +103,7 @@ embedding models, one GPU type. The KV cache simulates compression, so its savin
 ## Tests
 ```bash
 pip install -e ".[experiments,dev]"
-python -m pytest tests/ -q       # about 7 minutes on a CPU; tests that need a GPU are skipped
+python -m pytest tests/ -q       # about 15 minutes on two CPU cores; tests that need a GPU are skipped
 ruff check .
 ```
 GitHub runs both on every push, and the examples above against a normal (non-editable) install.

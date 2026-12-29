@@ -29,7 +29,7 @@ import tempfile
 
 import numpy as np
 
-__all__ = ["available", "group_size", "rotate", "build_lut", "scores", "to_memory_wise", "to_plane_wise",
+__all__ = ["available", "group_size", "rotate", "build_lut", "scores", "rescore", "to_memory_wise", "to_plane_wise",
            "build_error", "info"]
 
 _SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cpu_search.c")
@@ -86,6 +86,8 @@ def _load():
             lib.tq_scores_mem.restype = None
             lib.tq_prepare.argtypes = [P, P, ctypes.c_int, P, ctypes.c_int, ctypes.c_int, P, P]
             lib.tq_prepare.restype = None
+            lib.tq_rescore.argtypes = [P, P, ctypes.c_int64, ctypes.c_int, P, P, ctypes.c_int]
+            lib.tq_rescore.restype = ctypes.c_int64
             lib.tq_has_avx2.restype = ctypes.c_int
             lib.flags = flags
             _LIB = lib
@@ -196,6 +198,26 @@ def build_lut(qrot: np.ndarray, centroids: np.ndarray, b: int) -> np.ndarray:
     lut = np.empty((qrot.size // g, 1 << (g * b)), np.float32)
     lib.tq_prepare(None, None, qrot.size, cent.ctypes.data, b, g, qrot.ctypes.data, lut.ctypes.data)
     return lut
+
+
+def rescore(fds: np.ndarray, offsets: np.ndarray, q: np.ndarray, threads: int | None = None) -> np.ndarray:
+    """Exact float64 scores (m, k) of questions q (m, d) against float16 vectors on disk: candidate (i, j) is the d
+    values at byte offsets[i, j] of the open file fds[i, j]. Read and summed in C; OSError if one cannot be read."""
+    lib = _load()
+    if lib is None:
+        raise RuntimeError(f"the CPU kernel could not be built: {_ERR}")
+    q = np.ascontiguousarray(np.atleast_2d(q), np.float32)
+    fds, offsets = np.ascontiguousarray(fds, np.int32), np.ascontiguousarray(offsets, np.int64)
+    if fds.shape != offsets.shape or fds.ndim != 2 or len(fds) != len(q):
+        raise ValueError("one row of files and offsets per question")
+    out = np.empty(fds.shape, np.float64)
+    th = int(threads or os.cpu_count() or 1)
+    for i in range(len(q)):
+        bad = lib.tq_rescore(fds[i].ctypes.data, offsets[i].ctypes.data, fds.shape[1], q.shape[1], q[i].ctypes.data,
+                             out[i].ctypes.data, th)
+        if bad:
+            raise OSError(f"vector at byte {offsets[i, bad - 1]} of file {fds[i, bad - 1]} could not be read")
+    return out
 
 
 def to_memory_wise(planes: np.ndarray) -> np.ndarray:

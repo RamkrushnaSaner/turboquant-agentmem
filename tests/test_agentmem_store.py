@@ -1,5 +1,5 @@
-"""AgentMem memory store (Phase 2 · B2; protocol docs/AGENTMEM_P2_PROTOCOL.md §2): answers, the rule, re-encoding,
-deleting, reopening, checksums, locking, and a failure injected at every file operation of every change (check 8)."""
+"""AgentMem memory store (protocols P2 §2 and P3 §2): answers, the rule, re-encoding, deleting, one memory per task,
+forgetting, reopening, checksums, locking, and a failure injected at every file operation of every change."""
 import os
 import sys
 
@@ -45,11 +45,18 @@ def budget_for(n, d, b):
     return AR.fp16_bytes(n, d) if b == 0 else AR.tq_bytes(n, d, b)
 
 
-def build(path, X, repos, budget, batches, device="cpu", seed=SEED, meta=True):
-    s = MemoryStore.create(path, X.shape[1], budget, seed=seed, device=device)
+def build(path, X, repos, budget, batches, device="cpu", seed=SEED, meta=True, tasks=None, when_full="refuse"):
+    s = MemoryStore.create(path, X.shape[1], budget, seed=seed, device=device, when_full=when_full)
     for lo, hi in batches:
-        s.add(X[lo:hi], repos[lo:hi], meta=[{"i": int(i)} for i in range(lo, hi)] if meta else None)
+        s.add(X[lo:hi], repos[lo:hi], meta=[{"i": int(i)} for i in range(lo, hi)] if meta else None,
+              tasks=None if tasks is None else tasks[lo:hi])
     return s
+
+
+def some_tasks(n, n_tasks=40, seed=3):
+    """A task label per memory; every 50th memory has none."""
+    t = np.random.default_rng(seed).integers(0, n_tasks, n)
+    return [None if i % 50 == 7 else f"bug-{int(t[i])}" for i in range(n)]
 
 
 def even(n, k):
@@ -214,7 +221,7 @@ def test_cpu_kernel_and_pytorch_fallback_agree(tmp_path, monkeypatch):
     monkeypatch.setattr(CS, "available", lambda: False)
     b = [s.search(Q, k=10, repo=r) for r in (None, "owner/repo1")]
     for x, y in zip(a, b):
-        assert np.array_equal(x.ids, y.ids) and np.array_equal(x.scores, y.scores)
+        assert np.array_equal(x.ids, y.ids) and np.allclose(x.scores, y.scores, rtol=0, atol=1e-14)
     s.close()
 
 
@@ -250,13 +257,19 @@ def test_fastsearch_engine_agrees_with_the_cpu_kernel(tmp_path):
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA GPU")
 def test_gpu_and_cpu_answers_agree(tmp_path):
     X, repos, Q = data(20_000)
-    s = build(str(tmp_path / "s"), X, repos, budget_for(len(X), D, 3), even(len(X), 4), device="cuda")
+    s = build(str(tmp_path / "s"), X, repos, budget_for(len(X), D, 3), even(len(X), 4), device="cuda",
+              tasks=some_tasks(len(X), 8))
     for repo in (None, "owner/repo3"):
-        g, c = s.search(Q, k=10, repo=repo, device="cuda"), s.search(Q, k=10, repo=repo, device="cpu")
-        assert (g.ids == c.ids).all(1).mean() >= 0.95
+        for how in ({"k": 10}, {"k": 5, "distinct": True}, {"k": 8, "distinct": True, "recheck": 8}):   # the last goes deeper
+            g, c = s.search(Q, repo=repo, device="cuda", **how), s.search(Q, repo=repo, device="cpu", **how)
+            assert (g.ids == c.ids).all(1).mean() >= 0.95 and (g.ids >= 0).all()
     s.delete(s.ids()[:50])
     g, c = s.search(Q, k=10, device="cuda"), s.search(Q, k=10, device="cpu")
     assert not np.isin(g.ids, np.arange(50)).any() and (g.ids == c.ids).all(1).mean() >= 0.95
+    s.forget(keep=0.5)
+    s.set_budget(budget_for(s.n // 2, D, 1), when_full="forget")
+    g, c = (s.search(Q, k=5, distinct=True, device=dev) for dev in ("cuda", "cpu"))
+    assert s.bits == 1 and np.isin(g.ids, s.ids()).all() and (g.ids == c.ids).all(1).mean() >= 0.95
     s.close()
 
 
@@ -358,11 +371,244 @@ def test_deleted_ids_stay_deleted_across_reopen_and_adds(tmp_path):
     s.close()
 
 
+# ---------------------------------------------------------------------------------- one memory per task
+def one_per_task(X, Q, tasks, k, ok):
+    """Exact search in plain Python: down each question's complete ranking, the first memory of every task."""
+    ex = Q.astype(np.float64) @ X.astype(np.float16).astype(np.float64).T
+    out = np.full((len(Q), k), -1)
+    for q in range(len(Q)):
+        got, seen = [], set()
+        for i in np.lexsort((np.arange(len(X)), -ex[q])):
+            if not ok[i] or (tasks[i] is not None and tasks[i] in seen):
+                continue
+            seen.add(tasks[i])
+            got.append(i)
+        out[q, :min(k, len(got))] = got[:k]
+    return out
+
+
+@pytest.mark.parametrize("b", [0, 1, 3])
+def test_distinct_shows_one_memory_per_task(tmp_path, b):
+    X, repos, Q = data()
+    tasks = some_tasks(len(X))
+    s = build(str(tmp_path / "s"), X, repos, budget_for(len(X), D, b), even(len(X), 5), tasks=tasks)
+    s.delete(np.arange(0, len(X), 9))
+    live = np.arange(len(X)) % 9 != 0
+    for repo in (None, "owner/repo2"):
+        ok = live & np.array([repo is None or r == repo for r in repos])
+        ref = one_per_task(X, Q, tasks, 5, ok)
+        r = s.search(Q, k=5, repo=repo, distinct=True)
+        full = s.search(Q, k=5, repo=repo, distinct=True, recheck=len(X))
+        assert np.array_equal(full.ids, ref)                           # every memory re-checked: exact
+        assert (r.ids == ref).mean() >= (1.0 if b == 0 else 0.9)
+        for row in r.ids:
+            named = [tasks[i] for i in row if tasks[i] is not None]
+            assert len(named) == len(set(named)) and (row >= 0).all()
+        assert (np.diff(r.scores, axis=1) <= 0).all()
+        exact = np.einsum("mkd,md->mk", X.astype(np.float16)[r.ids].astype(np.float64), Q.astype(np.float64))
+        assert np.allclose(r.scores, exact, rtol=0, atol=1e-12)
+    with pytest.raises(ValueError):
+        s.search(Q, distinct=True, recheck=0)
+    s.close()
+
+
+def test_distinct_goes_deeper_until_enough_tasks_are_found(tmp_path):
+    """A task whose memories fill the whole first re-check hides the others: D doubles until k tasks are there."""
+    X, _, _ = data(3000)
+    q = X[0]
+    X[:2990] = q + 0.05 * X[:2990]                                      # 2,990 near copies, all of one task
+    X /= np.linalg.norm(X, axis=1, keepdims=True)
+    tasks = ["big"] * 2990 + [f"small-{i // 2}" for i in range(10)]
+    for b in (0, 1):
+        s = build(str(tmp_path / f"s{b}"), X, ["r"] * 3000, budget_for(3000, D, b), [(0, 3000)], tasks=tasks)
+        r = s.search(q[None], k=5, distinct=True)
+        assert np.array_equal(r.ids, one_per_task(X, q[None], tasks, 5, np.ones(3000, bool)))
+        r = s.search(q[None], k=8, distinct=True)                       # only six tasks exist
+        assert (r.ids[0, :6] >= 0).all() and (r.ids[0, 6:] == -1).all() and np.isinf(r.scores[0, 6:]).all()
+        s.close()
+
+
+def test_tasks_survive_every_change_and_old_segments_have_none(tmp_path):
+    X, repos, Q = data()
+    tasks, p = some_tasks(len(X)), str(tmp_path / "s")
+    s = build(p, X, repos, budget_for(len(X), D, 3), [(0, 1000)])       # as before C2: no task file
+    assert "task" not in s.man["segments"][0]["files"]
+    s.add(X[1000:2000], repos[1000:2000], tasks=tasks[1000:2000])
+    s.add(X[2000:], repos[2000:], tasks=[None] * 1000)
+    want = {i: tasks[i] if 1000 <= i < 2000 else None for i in range(len(X))}
+
+    def check():
+        h = dict(zip(s.ids(True).tolist(), s._read_tasks(np.arange(s.n)).tolist()))
+        groups = {}
+        for i, v in h.items():
+            assert (v == 0) == (want[i] is None)
+            if v:
+                groups.setdefault(v, set()).add(want[i])
+        assert all(len(g) == 1 for g in groups.values()) and len(groups) == len({want[i] for i in h} - {None})
+
+    check()
+    s.set_budget(budget_for(len(X), D, 1))
+    check()
+    s.delete(np.arange(0, len(X), 4))
+    s.compact()
+    check()
+    s.forget(keep=0.5)
+    check()
+    a = s.search(Q, k=5, distinct=True)
+    s.close()
+    s = MemoryStore.open(p, device="cpu", verify="full")
+    check()
+    b = s.search(Q, k=5, distinct=True)
+    assert np.array_equal(a.ids, b.ids) and np.array_equal(a.scores, b.scores)
+    s.close()
+
+
+def test_a_store_written_before_phase_3_still_opens(tmp_path):
+    from agentmem.store import _manifest_checksum
+
+    X, repos, Q = data()
+    p = str(tmp_path / "s")
+    s = build(p, X, repos, budget_for(len(X), D, 1), even(len(X), 2))
+    a = s.search(Q, k=5).ids
+    s.close()
+    man = json.load(open(os.path.join(p, "MANIFEST")))
+    del man["when_full"], man["forgotten"]
+    man["checksum"] = _manifest_checksum(man)
+    json.dump(man, open(os.path.join(p, "MANIFEST"), "w"))
+    s = MemoryStore.open(p, device="cpu", verify="full")
+    assert s.when_full == "refuse" and s.stats()["forgotten"] == 0
+    assert np.array_equal(s.search(Q, k=5).ids, a)                       # and without tasks, distinct changes nothing:
+    assert np.array_equal(s.search(Q, k=5, distinct=True, recheck=80).ids, s.search(Q, k=5, recheck=80).ids)
+    with pytest.raises(BudgetError):
+        s.add(X[:9], repos[:9])
+    s.set_budget(s.ram_budget, when_full="forget")
+    s.add(X[:9], repos[:9])
+    assert s.n == int(AR.FORGET_TO * AR.capacity(D, s.ram_budget)) and s.when_full == "forget"
+    s.close()
+
+
+# ---------------------------------------------------------------------------------- forgetting
+def priority(i, seed):
+    """`keep_priority` again, in plain Python integers."""
+    import hashlib
+
+    mask = (1 << 64) - 1
+    z = (int.from_bytes(hashlib.blake2b(b"forget %d" % seed, digest_size=8).digest(), "little")
+         + i * 0x9E3779B97F4A7C15) & mask
+    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
+    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
+    return z ^ (z >> 31)
+
+
+def highest(ids, n, seed=SEED):
+    return sorted(sorted(ids, key=lambda i: priority(i, seed))[len(ids) - n:])
+
+
+def test_priorities_are_uniform_and_differ_between_seeds():
+    from agentmem.store import keep_priority
+
+    ids = np.arange(20_000)
+    p = keep_priority(ids, SEED)
+    assert p[:50].tolist() == [priority(i, SEED) for i in range(50)] and len(np.unique(p)) == len(p)
+    u = p / 2.0**64
+    assert np.abs(np.histogram(u, 20, (0, 1))[0] - 1000).max() < 150
+    assert abs(np.corrcoef(u[:-1], u[1:])[0, 1]) < 0.03 and abs(np.corrcoef(ids, u)[0, 1]) < 0.03
+    assert abs(np.corrcoef(u, keep_priority(ids, SEED + 1) / 2.0**64)[0, 1]) < 0.03
+
+
+def test_forget_keeps_a_random_sample_and_answers_from_it(tmp_path):
+    X, repos, Q = data()
+    p = str(tmp_path / "s")
+    s = build(p, X, repos, budget_for(len(X), D, 1), even(len(X), 4))
+    s.delete(np.arange(0, 600, 2))
+    live = s.ids().tolist()
+    n = len(live)
+    assert s.forget(1.0) == 0 and s.forget(n + 5) == 0 and s.n == len(X)
+    assert s.forget(keep=0.5) == n - n // 2
+    keep = highest(live, n // 2)
+    assert s.ids(True).tolist() == keep and s.stats()["forgotten"] == n - n // 2   # the deleted ones left as well
+    t = AR.choose(n // 2, D, s.ram_budget)
+    assert (s.mode, s.bits) == (t["mode"], t["bits"]) and s.bits > 1               # room for wider codes
+    dead = np.setdiff1d(np.arange(len(X)), keep)
+    for repo in (None, "owner/repo1"):
+        r = s.search(Q, k=5, repo=repo)
+        ref, gap = reference(X, repos, Q, s.bits, 5, s.recheck_depth, repo, dead=dead)
+        assert np.array_equal(r.ids[gap > 1e-5], ref[gap > 1e-5])
+    assert [m["i"] for m in s.get(keep[:5])] == keep[:5] and s.get([int(dead[1])]) == [None]
+    assert s.forget(keep=100) == n // 2 - 100 and s.ids().tolist() == highest(keep, 100)
+    s.close()
+    s = MemoryStore.open(p, device="cpu", verify="full")
+    assert s.n == 100
+    assert s.forget(keep=0) == 100 and s.n == 0 and (s.search(Q, k=5).ids == -1).all()
+    s.add(X[:50], repos[:50])
+    assert s.ids().tolist() == list(range(len(X), len(X) + 50)) and s.search(X[:1], k=1).ids[0, 0] == len(X)
+    for bad in (0.0, 1.5, -1, True, "half", None):
+        with pytest.raises(ValueError):
+            s.forget(bad)
+    s.close()
+
+
+def test_a_full_store_forgets_within_its_budget_whatever_the_batches(tmp_path):
+    X, repos, Q = data(6000)
+    tasks = some_tasks(6000)
+    budget = budget_for(2500, D, 1)
+    room, cap = int(AR.FORGET_TO * AR.capacity(D, budget)), AR.capacity(D, budget)
+    assert cap == 2500 and room == 2250
+    stores = []
+    for name, batches in (("a", even(6000, 20)), ("b", even(6000, 7)), ("c", [(0, 6000)])):
+        s = MemoryStore.create(str(tmp_path / name), D, budget, seed=SEED, device="cpu", when_full="forget")
+        have = []
+        for lo, hi in batches:
+            got = s.add(X[lo:hi], repos[lo:hi], tasks=tasks[lo:hi], meta=[{"i": i} for i in range(lo, hi)])
+            assert got.tolist() == list(range(lo, hi))
+            have += got.tolist()
+            if len(have) > cap:
+                have = highest(have, room)
+                assert have == highest(range(hi), room)                 # = the sample of everything ever added
+            assert s.ids(True).tolist() == have
+            t = AR.choose(len(have), D, budget)
+            assert (s.mode, s.bits) == (t["mode"], t["bits"]) and s.stats()["ram_bytes_rule"] <= budget
+            assert s.stats()["forgotten"] == hi - len(have)
+        assert s.bits == 1
+        s.forget(keep=2000)
+        assert s.ids().tolist() == highest(range(6000), 2000)
+        assert [m["i"] for m in s.get(s.ids()[-3:])] == s.ids()[-3:].tolist()
+        stores.append(s)
+    for s in stores[1:]:
+        assert np.array_equal(s._planes.view(), stores[0]._planes.view())
+        assert np.array_equal(s._norms.view(), stores[0]._norms.view())
+        assert np.array_equal(s.search(Q, k=5, distinct=True).ids, stores[0].search(Q, k=5, distinct=True).ids)
+    for s in stores:
+        s.close()
+
+
+def test_forgetting_when_the_budget_is_cut_or_deleted_memories_fill_it(tmp_path):
+    X, repos, _ = data()
+    s = build(str(tmp_path / "s"), X, repos, budget_for(3000, D, 1), even(2900, 3), when_full="forget")
+    s.delete(np.arange(1500))
+    s.add(X[2900:], repos[2900:])                                       # fits beside the deleted ones
+    assert s.n == 3000 and s.stats()["forgotten"] == 0
+    s.add(X[:100], repos[:100])                                         # fits once they are gone: nothing forgotten
+    assert s.n == s.n_live == 1600 and s.stats()["forgotten"] == 0 and s.man["tombstones"] is None
+    ids = s.ids().tolist()
+    s.set_budget(budget_for(1000, D, 1))
+    assert s.ids().tolist() == highest(ids, 900) and s.stats()["forgotten"] == 700
+    before = s.man["generation"]
+    with pytest.raises(BudgetError):
+        s.set_budget(AR.tq_fixed(D, 1))                                 # not even one memory
+    with pytest.raises(BudgetError):
+        s.set_budget(budget_for(100, D, 1), when_full="refuse")
+    assert s.man["generation"] == before and s.n == 900 and s.when_full == "forget"
+    s.close()
+    with pytest.raises(ValueError):
+        MemoryStore.create(str(tmp_path / "t"), D, 1e6, when_full="maybe")
+
+
 # ---------------------------------------------------------------------------------- reopening, checksums, locking
 def test_reopen_gives_identical_answers_and_detects_corruption(tmp_path):
     X, repos, Q = data()
     p = str(tmp_path / "s")
-    s = build(p, X, repos, budget_for(len(X), D, 3), even(len(X), 3))
+    s = build(p, X, repos, budget_for(len(X), D, 3), even(len(X), 3), tasks=some_tasks(len(X)))
     a = s.search(Q, k=10)
     s.close()
     for verify in ("none", "quick", "full"):
@@ -372,7 +618,7 @@ def test_reopen_gives_identical_answers_and_detects_corruption(tmp_path):
         r.close()
     man = json.load(open(os.path.join(p, "MANIFEST")))
     seg = man["segments"][1]
-    for key, verify in (("planes", "quick"), ("norms", "quick"), ("copy", "full")):
+    for key, verify in (("planes", "quick"), ("norms", "quick"), ("task", "quick"), ("copy", "full")):
         f = os.path.join(p, "segments", seg["name"], seg["files"][key])
         raw = bytearray(open(f, "rb").read())
         raw[len(raw) // 2] ^= 0x10
@@ -437,7 +683,9 @@ def state(path, Q):
         out = {"ids": s.ids().tolist(), "all": s.ids(include_deleted=True).tolist(), "mode": s.mode, "bits": s.bits,
                "budget": s.ram_budget, "planes": None if s._planes is None else s._planes.view().tobytes(),
                "norms": s._norms.view().tobytes(), "answers": s.search(Q, k=8).ids.tolist(),
-               "repo": s.search(Q, k=8, repo="owner/repo1").ids.tolist(), "meta": s.get(s.ids()[:20])}
+               "repo": s.search(Q, k=8, repo="owner/repo1").ids.tolist(), "meta": s.get(s.ids()[:20]),
+               "distinct": s.search(Q, k=5, distinct=True).ids.tolist(), "tasks": s._read_tasks(np.arange(s.n)).tolist(),
+               "forgotten": s.stats()["forgotten"], "when_full": s.when_full}
     finally:
         s.close()
     listed = set()
@@ -458,7 +706,12 @@ CHANGES = {
     "delete": lambda s, X, R: s.delete(np.arange(0, 2400, 7)),
     "compact": lambda s, X, R: s.compact(),
     "re-encoding (new budget)": lambda s, X, R: s.set_budget(budget_for(2400, D, 1)),
+    "forget": lambda s, X, R: s.forget(keep=0.6),
+    "add that forgets": lambda s, X, R: s.add(X[2400:3000], R[2400:3000], tasks=some_tasks(600),
+                                              meta=[{"i": i} for i in range(2400, 3000)]),
+    "budget cut that forgets": lambda s, X, R: s.set_budget(budget_for(1500, D, 1), when_full="forget"),
 }
+FULL = {"add that forgets"}                                               # start from a store with no room left
 
 
 @pytest.mark.parametrize("change", list(CHANGES))
@@ -470,7 +723,8 @@ def test_a_crash_at_every_file_operation_leaves_before_or_after(tmp_path, change
         MemoryStore.create(base, D, budget, seed=SEED, device="cpu").close()
         fn = lambda s, X, R: s.add(X[:400], R[:400])           # noqa: E731
     else:
-        s = build(base, X, repos, budget, [(0, 1200), (1200, 2400)])
+        s = build(base, X, repos, budget_for(2500, D, 1) if change in FULL else budget, [(0, 1200), (1200, 2400)],
+                  tasks=some_tasks(2400), when_full="forget" if change in FULL else "refuse")
         if change == "compact":
             s.delete(np.arange(0, 2400, 5))
         s.close()
