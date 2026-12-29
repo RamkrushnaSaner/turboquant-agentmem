@@ -9,8 +9,10 @@
   of its committed report; and several last-digit roundings. No verdict changed.
 * Corrected claims: at 3.5 bits Stage 8b's needle score is close to the full cache, not equal to it; A4's fragile
   questions do not show that precision matters more there; the tag `phase1-preregistered` was never published.
-* Changed: Python 3.11 or later (3.10 was never tested); the package installs only `turboquant` and `agentmem`, and
-  no longer `experiments`; the deployment rule is defined once, in `agentmem/rule.py`.
+* Changed: PyTorch 2.14 or later, the oldest version that was run (the GPU search's kernels fail their tests with 2.4,
+  which was allowed before); Python 3.11 or later (3.10 was never tested).
+* Changed: the package installs only `turboquant` and `agentmem`, no longer `experiments`; the deployment rule is defined
+  once, in `agentmem/rule.py`.
 * Removed: `Stage_08b_LongBench.ipynb` (a variant for another GPU that never ran); the builders of notebooks that have
   run, which would overwrite them with newer code; one-off check scripts. All remain in the git history.
 * Added: `results/README.md` (the notebook and the code version behind each report) and `tests/test_docs.py` (numbers,
