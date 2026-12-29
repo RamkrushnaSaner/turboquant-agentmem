@@ -21,7 +21,8 @@ the bug, from an attempt that solved another bug in that file (over the 1,295 qu
 * **Every memory fits in 1/16 of the RAM, with nothing lost.** 1-bit TurboQuant with a re-check from disk reaches a Hit@5 of
   0.439 there, the same as exact float32 search over every memory. At the same RAM, 8-bit and float16 must forget
   memories. If they forget whole attempts they reach 0.328 and 0.258; if they forget single steps at random, 0.416 and 0.385.
-  On the second embedding model that last margin is small: 0.421 against 0.418 and 0.396.
+  On 9,289 new questions the last margin over 8-bit is 3.1 points, and 1.3 on the second embedding model (both 95 %
+  intervals above 0).
 * **Five different tasks beat the five nearest memories.** Showing at most one memory per past task raises Hit@5 by 3.4 and
   3.1 points on the two models (9,289 new questions).
 * **Search is fast.** 8.09 ms over all memories on a T4 (3 bits, with re-check), against 212.8 ms for the first index
@@ -121,7 +122,7 @@ Google Drive, runs the tests, then the experiment, which continues after a disco
 | [`experiments/`](experiments/) | code of the stages; `longbench_official/` is LongBench's own evaluation code |
 | [`tests/`](tests/) | tests of the library, the stages and the documentation |
 | [`notebooks/`](notebooks/) · [`results/`](results/README.md) | one notebook and one report per stage |
-| [`tools/`](tools/) | builder of the current notebook, local notebook runner, a CPU diagnosis |
+| [`tools/`](tools/) | builder of the current notebook, local notebook runner, two follow-up analyses |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | what each stage showed, including the mismatches |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | stages, gates, criteria, status |
 | [`docs/SPEC.md`](docs/SPEC.md) · [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md) | the paper as a specification, and every decision that it leaves open |

@@ -17,8 +17,8 @@ over everything (0.4394)** — and 0.4206 on gte-modernbert (exact: 0.4208). At 
 
 *Update 2026-12-30: these margins are too large. They hold when fp16 and 8-bit forget whole attempts, as A4 made them. Stage
 C1 found that forgetting single steps at random is much cheaper: at the same RAM, fp16 then gets about 0.385 / 0.396 and 8-bit
-0.416 / 0.418. Keeping everything compressed is still level or ahead, by far less
-([RESULTS, C1, point 5](RESULTS.md)). The comparisons below are with whole attempts.*
+0.416 / 0.418. Keeping everything compressed is still level or ahead, by far less: at 1/16 of the RAM by 0.031 [+0.021, +0.041] /
+0.013 [+0.002, +0.025] over 8-bit on C1's new questions ([RESULTS, C1, point 5](RESULTS.md)). The comparisons below are with whole attempts.*
 
 ## What Phase 1 shows
 **1 · The pre-registered decision is go** (§10, A4). At ⅛ of the fp32 RAM, TurboQuant 3 bits beats 8-bit by +0.047

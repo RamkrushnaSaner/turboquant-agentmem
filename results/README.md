@@ -38,6 +38,8 @@ edited, and neither are the library and stage files whose current version still 
   session's 1,001 answers, and the final 1,040, which reuse them after three recomputed answers came out identical.
 * `stage8b_t4_*.csv`: the tables of Stage 8b.
 * `a5/per_question.npz`: A5's results per question.
+* `c1/per_question.npz`: C1's results per question. `c1/margin.json`: compression's margin with intervals, computed from it
+  by `tools/c1_margin.py`.
 * `b2/cpu_diagnosis.json`: the test that found B2's thread clash, made on another machine by `tools/diagnose_b2_cpu.py`.
 * `figures/`: the figures that the reports name (A1's was not kept; C1's was redrawn from its
   report by the same code).

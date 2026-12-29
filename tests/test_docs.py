@@ -25,7 +25,7 @@ REPORTS = {"1": "stage1_report", "2": "stage2_report", "3": "stage3_report", "4"
            "6": "stage6_report", "7": "stage7_report", "7b": "stage7b_timing", "8a": "stage8a_report",
            "8a2": "stage8a2_report", "8b": "stage8b_t4_report", "A1": "a1/report", "A3": "a3/report", "A4": "a4/report",
            "A5": "a5/report", "B1": "b1/report", "B2": "b2/report", "B2 cause": "b2/cpu_diagnosis", "B2b": "b2b/report",
-           "C1": "c1/report"}
+           "C1": "c1/report", "C1 margin": "c1/margin"}
 CONCLUSIONS = "docs/AGENTMEM_P1_CONCLUSIONS.md"
 
 
@@ -98,6 +98,7 @@ def derived(stage: str) -> list:
             for f, x in m["forgetting"].items():              # points lost by random forgetting; L2 against random steps
                 out += [100 * (m["all"]["L1"] - x["policies"][a]["hit5"]) for a in ("random-steps", "random-attempts")]
                 out += [p["hit5_L2"] - x["random"]["L2"] for p in x["policies"].values()]
+            out += [100 * x["L1"]["diff"] for x in report("C1 margin")["models"][key].values()]
             tuning = r["tuning"][key]["policies"]             # A3's questions: the five seeds, and Phase 1's formats
             steps = {f: np.mean([tuning[f"random-steps#{i}"][f] for i in range(5)]) for f in ("1/2", "1/4", "1/8", "1/16")}
             z = np.load(os.path.join(ROOT, "results", "a5", "per_question.npz"))
@@ -127,9 +128,9 @@ SECTIONS = [
         "99.93": "1,499 of 1,500 questions", "2,048": "bytes per memory at fp16", "15.5": "2,048 / 132 bytes"}),
     ("docs/RESULTS.md", "## AgentMem B2 ", ("B2", "B2 cause", "B1", "A5"), {}),
     ("docs/RESULTS.md", "## AgentMem B2b ", ("B2b", "B2"), {"1.05": "bar fixed in the protocol, P2 §3"}),
-    ("docs/RESULTS.md", "## AgentMem C1 ", ("C1", "A4", "A5"), {}),
-    (CONCLUSIONS, None, ("A3", "A4", "A5", "B1", "C1"), {"2.5": "quantile", "97.5": "quantile"}),
-    ("README.md", "## Main results", ("A4", "A5", "B1", "B2", "B2b", "C1"), {
+    ("docs/RESULTS.md", "## AgentMem C1 ", ("C1", "C1 margin", "A4", "A5"), {}),
+    (CONCLUSIONS, None, ("A3", "A4", "A5", "B1", "C1", "C1 margin"), {"2.5": "quantile", "97.5": "quantile"}),
+    ("README.md", "## Main results", ("A4", "A5", "B1", "B2", "B2b", "C1", "C1 margin"), {
         "3.2": "model name", "2.5": "bits", "3.5": "bits"}),
     ("README.md", "| 6 |", ("6",), {}),
     ("README.md", "| 7 |", ("7",), {}),
@@ -219,7 +220,7 @@ def test_check_counts():
     """Passed checks, as published in results/README.md (every stage), RESULTS and the README."""
     counts = {}
     for stage in REPORTS:
-        if stage != "B2 cause":
+        if stage not in ("B2 cause", "C1 margin"):
             checks = report(stage)["checks"]
             counts[stage] = (sum(bool(c["pass"]) for c in checks), len(checks))
     rows = {r[0]: r for r in table("results/README.md")}

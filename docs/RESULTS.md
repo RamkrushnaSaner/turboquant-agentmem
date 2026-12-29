@@ -646,7 +646,22 @@ questions:
    P1-G compared TurboQuant 3 bits without re-check at ⅛: +0.047 over 8-bit and +0.104 over float16 on Qwen3 become +0.003
    and +0.016 (gte: −0.002 and +0.006). P1-G stays met under the rule it was fixed with, but against formats that
    forget single steps it would not have been a clear win over 8-bit. The rule is still level or ahead in every cell but one
-   (gte at ⅛, −0.006), and it never has to choose what to forget. These are means without paired intervals: exploratory.
+   (gte at ⅛, −0.006), and it never has to choose what to forget.
+
+   On C1's 9,289 new questions the same margin has intervals (over repositories; `results/c1/margin.json`, computed after
+   the fact by `tools/c1_margin.py`): keeping everything, which 1 bit does in 1/16 of fp32's RAM, minus a random share of
+   single steps, Qwen3 · gte:
+
+   | share kept | what keeps this share | Hit@5 (L1) | under L2 |
+   |---|---|---|---|
+   | 1/2 | 8-bit at ⅛ | +0.010 [+0.001, +0.019] · −0.000 [−0.008, +0.008] | −0.010 · −0.007 |
+   | 1/4 | 8-bit at 1/16, float16 at ⅛ | +0.031 [+0.021, +0.041] · +0.013 [+0.002, +0.025] | −0.017 · −0.010 |
+   | 1/8 | 8-bit at 1/32, float16 at 1/16 | +0.060 [+0.046, +0.075] · +0.042 [+0.029, +0.057] | −0.013 · +0.002 |
+   | 1/16 | float16 at 1/32 | +0.098 [+0.079, +0.120] · +0.081 [+0.061, +0.103] | +0.009 · +0.033 |
+
+   So compression's gain is real where RAM is tight (a quarter of the memories or fewer), and nothing at half. Under L2 the
+   full store is slightly *below* a thinned one: its five places go to steps of fewer attempts. One memory per task
+   addresses exactly that; C2 measures both together.
 6. **Leads, not results.** At a quarter, some policies that were not chosen are above random under both labels on both models
    (`learned/repo` under L2: +0.023 and +0.009), and `kind/att` holds up better than `kind/all` at a sixteenth (0.632 · 0.642).
    They were seen only after the fact and need new questions to be tested.
