@@ -126,3 +126,11 @@ Nothing above changes; these fill gaps that the code had to decide.
   the complete keep orders, which is stricter than comparing the kept memories.
 * **Reported, not judged:** the chosen policy together with the chosen arm, at every fraction, because that is what C2
   builds into the store.
+
+### 1.9 A crash in the first run, and its fix (2026-12-29, before any measurement)
+The first run stopped while computing `use` for the first model. By then it had made the questions and embedded their bug
+reports; no value, arm or policy had been scored. The code assumed that a group of tasks lies in one repository, but tasks
+of different repositories can share a bug report or a bug patch. A question searches its own repository only (§1.1), so
+memories of its group in other repositories are never candidates for it, and the code now skips them there. No rule
+changes: such a group is still one question, in one fold, and all of its memories leave that fold's store. The report
+states how many groups span repositories.

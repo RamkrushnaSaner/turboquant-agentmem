@@ -70,7 +70,11 @@ def world(seed=0, n=240, d=16, n_att=40, n_repo=3, n_folds=4, m=30, dtype=np.flo
     tasks = np.unique(task)
     qt = rng.choice(tasks, m)
     Q = unit(m).astype(np.float32)
-    own = [np.flatnonzero(task == t) for t in qt]
+    # a question's group: its task, and the first other task of the same fold in another repository (as in the real data,
+    # where tasks of two repositories can share a bug report or a fix)
+    other = [next((u for u in tasks if fold_of_task[u] == fold_of_task[t] and repo_of_task[u] != repo_of_task[t]), t) for t in qt]
+    own = [np.flatnonzero((task == t) | (task == u)) for t, u in zip(qt, other)]
+    assert any((repo_of_task[task[rows]] != repo_of_task[t]).any() for t, rows in zip(qt, own))
     return {"mem": mem, "X": X, "R": R, "ok": ok, "Q": Q, "q_repo": repo_of_task[qt].astype(np.int32),
             "q_fold": fold_of_task[qt].astype(np.int8), "own": own, "F": n_folds, "rng": rng}
 

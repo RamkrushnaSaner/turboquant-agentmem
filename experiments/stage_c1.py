@@ -208,6 +208,7 @@ def build_corpus(synthetic: bool, P: dict, fp: str, log) -> dict:
     o = np.argsort(g_of_row, kind="stable")
     cut = np.searchsorted(g_of_row[o], np.arange(len(group_code) + 1))
     own = [o[cut[group_code[q["group"]]]:cut[group_code[q["group"]] + 1]] for q in qs]
+    elsewhere = [int((cols["repo"][rows] != rcode[q["repo"]]).sum()) for q, rows in zip(qs, own)]
     arrs = {**cols, "q_repo": np.array([rcode[q["repo"]] for q in qs], np.int32), "q_fold": q_fold,
             "q_report": np.array([rep_code[q["text"]] for q in qs], np.int32),
             "own_offsets": np.cumsum([0] + [len(x) for x in own]), "own_rows": np.concatenate(own).astype(np.int32),
@@ -229,6 +230,8 @@ def build_corpus(synthetic: bool, P: dict, fp: str, log) -> dict:
                        "distinct_reports": len(reports), "attempts_without_report": sum(not t for t in text_of_attempt),
                        "identical_texts": int(n - len(np.unique(cols["text_id"]))),
                        "largest_repository": int(np.bincount(cols["repo"]).max()),
+                       "groups_across_repositories": sum(x > 0 for x in elsewhere),
+                       "their_memories_in_another_repository": sum(elsewhere),
                        "kinds": {str(k): int(c) for k, c in enumerate(kinds)}},
             "kind_by_solved": {str(k): round(float(cols["solved"][kind == k].mean()), 4) if c else None
                                for k, c in enumerate(kinds)},
@@ -628,7 +631,9 @@ def _run(synthetic: bool, log) -> int:
     C = load_corpus(P)
     n = C["info"]["counts"]
     log(f"  {n['questions_new']:,} new questions, {n['questions_tuning']:,} for tuning, {n['groups']:,} groups in {C['F']} "
-        f"folds; steps by kind (0–5) {list(n['kinds'].values())}; largest repository {n['largest_repository']:,}")
+        f"folds; steps by kind (0–5) {list(n['kinds'].values())}; largest repository {n['largest_repository']:,}; "
+        f"{n['groups_across_repositories']:,} groups span repositories ({n['their_memories_in_another_repository']:,} "
+        "memories outside their question's repository)")
     done = {}
 
     def prepare(key):

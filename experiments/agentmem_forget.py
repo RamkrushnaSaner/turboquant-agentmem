@@ -235,7 +235,8 @@ class Features:
                 q_group_rows, q_fold: np.ndarray, device, only: int | None = None, block: int = 2048, log=None):
         """X (n, d) memories; R (reports, d) bug reports; Q (m, d) the new questions, which are the past questions of
         the stores that hold their tasks; q_group_rows[i]: memory rows of question i's own group (never its past
-        use). only: fold k whose store alone is wanted."""
+        use; a group can span repositories, and question i searches its own repository only). only: fold k whose store
+        alone is wanted."""
         import torch
 
         mem = self.mem
@@ -281,7 +282,7 @@ class Features:
             qq = qi[s:s + 128]
             S = snap(torch.as_tensor(Q[qq], device=device).double() @ Xd.T)
             for j, q in enumerate(qq):
-                own = [pos[int(m)] for m in q_group_rows[q]]
+                own = [pos[m] for m in map(int, q_group_rows[q]) if m in pos]
                 if own:
                     S[j, torch.as_tensor(own, device=device)] = -torch.inf
             for k in (range(self.F + 1) if only is None else (only,)):

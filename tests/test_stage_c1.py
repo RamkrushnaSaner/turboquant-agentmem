@@ -5,6 +5,8 @@ import json
 import shutil
 
 import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 import torch
 
@@ -19,10 +21,25 @@ QUIET = {"log": lambda *a: None}
 CPU = {"device": "cpu", "name": "cpu", "memory_gb": 0.0, "bf16_native": False, "capability": None}
 
 
+def _shared_fix(make):
+    """A3's generated data, with the same bug patch in tasks of two repositories: one group across repositories."""
+    def made(d):
+        traj, files, expected = make(d)
+        tables = {name: pq.read_table(p) for name, p in files.items()}
+        patch = {r["instance_id"]: r["patch"] for t in tables.values() for r in t.to_pylist()}
+        source, target = (next(i for i in sorted(patch) if i.startswith(r) and i.endswith("0004")) for r in ("alpha", "gamma"))
+        for name, t in tables.items():
+            rows = [{**r, "patch": patch[source]} if r["instance_id"] == target else r for r in t.to_pylist()]
+            pq.write_table(pa.Table.from_pylist(rows, schema=t.schema), files[name])
+        return traj, files, expected
+    return made
+
+
 @pytest.fixture(scope="module")
 def a5_synthetic(tmp_path_factory):
     root = tmp_path_factory.mktemp("res_c1")
     mp = pytest.MonkeyPatch()
+    mp.setattr(S3, "make_synthetic", _shared_fix(S3.make_synthetic))
     for mod in (S3, S4, S5):
         mp.setattr(mod, "RESULTS", str(root))
         mp.setattr(mod, "FIGS", str(root / "figures"))
@@ -64,6 +81,7 @@ def test_stage_passes_and_a_rerun_repeats_nothing(results, capsys, monkeypatch):
     rep = json.load(open(d / "report.json"))
     assert rep["all_pass"] and {c["check"].split(" · ")[0] for c in rep["checks"]} == {str(i) for i in range(1, 10)}
     assert rep["n_folds"] == 3 and set(rep["models"]) == set(C1.MODELS)
+    assert rep["counts"]["groups_across_repositories"] == 1 and rep["counts"]["their_memories_in_another_repository"] > 0
     for r in rep["models"].values():
         assert set(r["arms"]) == set(G.ARMS) and set(r["forgetting"]) == set(G.FRACTION_NAMES)
         for f in r["forgetting"].values():
@@ -92,6 +110,29 @@ def test_stage_passes_and_a_rerun_repeats_nothing(results, capsys, monkeypatch):
     assert C1.run(synthetic=True, **QUIET) == 0 and called == ["one_fold"]
     assert _numbers(json.load(open(d / "report.json"))) == _numbers(rep)
     assert before == {p: p.stat().st_mtime_ns for p in before}
+
+
+def test_after_a_fix_in_the_code_only_the_embedded_reports_are_kept(results, monkeypatch):
+    """What a rerun with corrected code does: every step again, except the bug reports that are already embedded."""
+    stop = RuntimeError("the first version of the code stops here")
+    real = C1.compute_features
+
+    def crash(*a, **k):
+        raise stop
+
+    monkeypatch.setattr(C1, "code_version", lambda: "before-the-fix")
+    monkeypatch.setattr(C1, "compute_features", crash)
+    with pytest.raises(RuntimeError, match="stops here"):
+        C1.run(synthetic=True, **QUIET)
+    monkeypatch.setattr(C1, "code_version", lambda: "after-the-fix")
+    monkeypatch.setattr(C1, "compute_features", real)
+    rebuilt = []
+    build = C1.build_corpus
+    monkeypatch.setattr(C1, "build_corpus", lambda *a: (rebuilt.append(1), build(*a))[1])
+    assert C1.run(synthetic=True, **QUIET) == 0 and rebuilt == [1]
+    rep = json.load(open(results / "c1_synthetic" / "report.json"))
+    first, second = (rep["models"][k]["embed"]["shards_new"] for k in C1.MODELS)
+    assert rep["version"] == "after-the-fix" and first == 0 and second > 0
 
 
 def test_a_policy_that_peeks_is_caught(results, monkeypatch):

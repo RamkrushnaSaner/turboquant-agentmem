@@ -19,7 +19,9 @@
   links, code versions and packaging are checked on every push).
 
 **AgentMem Phase 3**
-* C1 built (2026-12-27): what to forget, and showing five different attempts instead of one. Run pending.
+* C1 fixed (2026-12-29): the first run crashed on groups of tasks that span repositories, before anything was measured
+  (protocol P3 §1.9). The tests now contain such groups. Run pending.
+* C1 built (2026-12-27): what to forget, and showing five different attempts instead of one.
 
 **AgentMem Phase 2**
 * B2b (2026-12-24): the CPU search rotates the question and builds its lookup table in C, without NumPy's threads; codes

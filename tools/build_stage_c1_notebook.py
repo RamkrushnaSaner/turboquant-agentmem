@@ -23,6 +23,8 @@ nb.md(rf"""
 
 **Runtime:** a **T4** GPU (another GPU works too). ≈ 45–60 min: tests ≈ 12 min, reading A3's fingerprints ≈ 4 min, embedding ≈ 14,000 bug reports with both models ≈ 12 min, measuring ≈ 15–25 min. A3–B2b results are only read. **Disconnects:** every step is saved; **Run all** continues.
 
+**Version of 29 December.** The first version crashed at `features`, because tasks of different repositories can share one bug report. That is fixed. Use the same project folder: the bug reports that are already embedded are kept.
+
 **Gate:** **Tests: {N_GPU} passed**, every check `[PASS]`, `ALL CHECKS PASS`. Then send me `results/c1/report.json` and the printed report (section 5).
 """)
 
@@ -80,6 +82,7 @@ nb.md(r"""
 | **no peeking** | everything of a fold replaced by noise: its store keeps exactly the same memories; a policy that peeks **is caught** |
 | budgets | every policy keeps exactly its share; smaller stores are nested; random forgetting = A4's own orders |
 | arms, search, measures | equal to a plain walk through the ranked list |
+| tasks of two repositories in one group | in the small world and in the generated run (this crashed the first version) |
 | learned value | minimises its loss; every question weighs the same; memories outside the store have no say |
 | stage (generated data) | passes; a rerun repeats nothing; a lost step gives the same numbers; wrong labels, a wrong A4 curve and a wrong budget each fail their check |
 """)
