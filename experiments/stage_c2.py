@@ -437,6 +437,7 @@ class Model:
         cuda = self.device.type == "cuda"
         sets = B1.question_sets(len(self.Qold))
         Q, names, out = self.Qold, self.old_repo, {}
+        load = [os.getloadavg()[0]]                                     # processes wanting a core: other programs slow this
         for b in (3, 1):
             s = self.open(f"full-{b}")
             if cuda:
@@ -465,7 +466,8 @@ class Model:
                          f"{row[f'{where}/distinct']['p95_ms']:.2f}), plain {row[f'{where}/plain']['median_ms']:.2f} ms")
             s.close()
             out[str(b)] = row
-        out["cpu"] = {"cores": os.cpu_count(), "model": B2._cpu_model(), "kernel": CS.info()}
+        load.append(os.getloadavg()[0])
+        out["cpu"] = {"cores": os.cpu_count(), "model": B2._cpu_model(), "kernel": CS.info(), "load_before_after": load}
         return out
 
 
@@ -776,7 +778,8 @@ def print_report(rep: dict) -> None:
             print(f"  {a}: {f['stats']['forgotten']:,} forgotten, {f['stats']['memories']:,} held; an add of ≈ "
                   f"{f['adds'][0]['added']:,} memories takes {np.median(s):.1f} s (median), {max(s):.1f} s at most")
     lat = rep["latency"]
-    print(f"\n  per question, one at a time (median / p95 ms; CPU: {lat['cpu']['cores']} cores, {lat['cpu']['model']}):")
+    print(f"\n  per question, one at a time (median / p95 ms; CPU: {lat['cpu']['cores']} cores, {lat['cpu']['model']}; load "
+          f"before and after {' / '.join(f'{x:.1f}' for x in lat['cpu']['load_before_after'])}):")
     for b in ("3", "1"):
         print(f"    {b} bit(s), first re-check {lat[b]['depth']}: " + "; ".join(
             f"{w.replace('_', ' ')} {lat[b][w + '/distinct']['median_ms']:.2f} / {lat[b][w + '/distinct']['p95_ms']:.2f} (plain "

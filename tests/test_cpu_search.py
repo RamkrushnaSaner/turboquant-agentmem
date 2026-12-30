@@ -165,6 +165,23 @@ def test_recheck_from_files_equals_float64(tmp_path):
                 CS.rescore(fds[:2], at[:2], Q)
 
 
+def test_the_recheck_uses_one_thread_unless_asked(monkeypatch):
+    """A second one saves a fraction of a millisecond, and costs about ten when other programs keep the cores busy."""
+    asked = []
+
+    class Lib:
+        @staticmethod
+        def tq_rescore(*args):
+            asked.append(args[-1])
+            return 0
+
+    monkeypatch.setattr(CS, "_load", lambda: Lib)
+    at = np.zeros((1, 3), np.int64)
+    CS.rescore(at, at, np.zeros((1, 8), np.float32))
+    CS.rescore(at, at, np.zeros((1, 8), np.float32), threads=2)
+    assert asked == [1, 2]
+
+
 def test_build_details():
     assert [CS.group_size(b) for b in (1, 2, 3, 4)] == [8, 4, 2, 2]
     i = CS.info()

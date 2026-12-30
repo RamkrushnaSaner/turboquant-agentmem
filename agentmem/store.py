@@ -1114,7 +1114,7 @@ class MemoryStore:
         if CS.available():
             starts = np.asarray(self._seg_start, np.int64)
             seg = np.searchsorted(starts, c, side="right") - 1
-            ex = CS.rescore(np.asarray(self._copies, np.int32)[seg], (c - starts[seg]) * (2 * self.d), q, self.threads)
+            ex = CS.rescore(np.asarray(self._copies, np.int32)[seg], (c - starts[seg]) * (2 * self.d), q)
         else:
             ex = np.einsum("mcd,md->mc", self._read_rows(c).astype(np.float64), q.astype(np.float64))
         o = np.lexsort((c, -ex), axis=1)

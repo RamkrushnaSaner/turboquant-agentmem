@@ -200,9 +200,11 @@ def build_lut(qrot: np.ndarray, centroids: np.ndarray, b: int) -> np.ndarray:
     return lut
 
 
-def rescore(fds: np.ndarray, offsets: np.ndarray, q: np.ndarray, threads: int | None = None) -> np.ndarray:
+def rescore(fds: np.ndarray, offsets: np.ndarray, q: np.ndarray, threads: int = 1) -> np.ndarray:
     """Exact float64 scores (m, k) of questions q (m, d) against float16 vectors on disk: candidate (i, j) is the d
-    values at byte offsets[i, j] of the open file fds[i, j]. Read and summed in C; OSError if one cannot be read."""
+    values at byte offsets[i, j] of the open file fds[i, j]. Read and summed in C; OSError if one cannot be read. One
+    thread: a second saves 0.2 ms for 640 candidates (d = 1,024, 2 cores), but when other programs keep the cores busy the
+    first waits about 10 ms for it."""
     lib = _load()
     if lib is None:
         raise RuntimeError(f"the CPU kernel could not be built: {_ERR}")
@@ -211,10 +213,9 @@ def rescore(fds: np.ndarray, offsets: np.ndarray, q: np.ndarray, threads: int | 
     if fds.shape != offsets.shape or fds.ndim != 2 or len(fds) != len(q):
         raise ValueError("one row of files and offsets per question")
     out = np.empty(fds.shape, np.float64)
-    th = int(threads or os.cpu_count() or 1)
     for i in range(len(q)):
         bad = lib.tq_rescore(fds[i].ctypes.data, offsets[i].ctypes.data, fds.shape[1], q.shape[1], q[i].ctypes.data,
-                             out[i].ctypes.data, th)
+                             out[i].ctypes.data, int(threads))
         if bad:
             raise OSError(f"vector at byte {offsets[i, bad - 1]} of file {fds[i, bad - 1]} could not be read")
     return out

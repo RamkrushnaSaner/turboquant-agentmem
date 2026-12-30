@@ -224,7 +224,9 @@ Nothing above changes; these fill gaps that the code had to decide.
 * **The re-check runs in C** (`tq_rescore` in `turboquant/cpu_search.c`): the candidates' float16 vectors are read from the
   files and summed in float64 there. In Python, 640 candidates took most of a question's time. Sums can differ from NumPy's
   in the last bit, so check 1 also requires the *plain* search to give B2's saved answers (3 bits, top 10, both models, within
-  the repository and over the whole memory) for ≥ 99.5 % of the tuning questions.
+  the repository and over the whole memory) for ≥ 99.5 % of the tuning questions. It uses one thread (changed the same day,
+  still before any measurement): with two, a question waited about 10 ms for the second whenever other programs kept both
+  cores busy.
 * **Deleted memories go first:** a full store that forgets drops them before it forgets anything else, and needs not forget
   if that is enough.
 * **Fold stores:** each measurement opens a copy of the filled store (its files are never changed in place, so the copy shares

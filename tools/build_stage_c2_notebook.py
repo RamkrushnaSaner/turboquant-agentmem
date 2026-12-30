@@ -17,7 +17,7 @@ nb.md(rf"""
 * `search(…, distinct=True)` — like asking five *different* colleagues instead of the same one five times.
 * `forget(keep=0.5)` — a fixed lottery number per memory decides who stays. Because the number never changes, the result is the same whether memories arrived in 20 batches or all at once.
 * `create(…, when_full="forget")` — a store that would overflow even at 1 bit per number forgets by itself instead of refusing. Like a shelf that clears a tenth of its space when it is full, so it need not tidy up for every new book.
-* The re-check from disk is now done in C. At 1 bit with 640 candidates that took a question from 7.7 to 3.1 ms on the machine it was written on (made-up vectors, 2 cores).
+* The re-check from disk is now done in C: 640 candidates in 0.6 ms instead of 1.9 ms on the machine it was written on (made-up vectors).
 
 **What C2 measures** (`docs/AGENTMEM_P3_PROTOCOL.md` §2, pushed to GitHub before this code existed)
 | | Bar |
@@ -30,7 +30,7 @@ nb.md(rf"""
 
 C2-E is the interesting one: it is the fairest test so far of the project's main claim, and I do not know how it will come out.
 
-**Runtime:** a **T4** GPU (another GPU works too), ≈ 65–80 min: tests ≈ 15 min, reading A3's fingerprints ≈ 4 min, measuring ≈ 45–60 min (an estimate: this stage has not run on a T4 yet). A3–C1 results are only read. **Disconnects:** every step is saved; **Run all** continues; a store lost with the runtime is filled again.
+**Runtime:** a **T4** GPU (another GPU works too), ≈ 70–85 min: tests ≈ 20 min, reading A3's fingerprints ≈ 4 min, measuring ≈ 45–60 min (an estimate: this stage has not run on a T4 yet). A3–C1 results are only read. **Disconnects:** every step is saved; **Run all** continues; a store lost with the runtime is filled again.
 
 **Gate:** **Tests: {N_GPU} passed**, every check `[PASS]`, `ALL CHECKS PASS`. Then send me `results/c2/report.json` and the printed report (section 4).
 """)
@@ -100,7 +100,7 @@ for rel in ("tests/test_agentmem_store.py", "tests/test_cpu_search.py", "tests/t
             "tests/test_b2_killloop.py", "tests/test_stage_c2.py"):
     nb.writefile(rel)
 nb.code(r"""
-import os, platform, subprocess, sys, time
+import os, platform, re, subprocess, sys, time
 import torch, transformers
 from experiments.checkpoint import code_fingerprint, read_json, write_json_atomic
 os.makedirs('results', exist_ok=True)
@@ -119,8 +119,10 @@ else:
         f.write(summary + '\n')
     failed = [l for l in r.stdout.splitlines() if l.startswith(('FAILED', 'ERROR'))]
     if failed:
-        print('\n==== Failing tests (send me these lines and the traceback above them) ====')
+        print('\n==== Failing tests (send me everything from here on) ====')
         print('\n'.join(failed))
+        print('--- what went wrong, and where:')
+        print('\n'.join([l for l in r.stdout.splitlines() if re.match(r'E   |(tests|experiments|agentmem|turboquant)/\S+:\d+: ', l)][:40]))
     assert r.returncode == 0, 'Gate FAILED — do not continue to the run'
     write_json_atomic('results/tests_passed.json', {**fp, 'summary': summary, 'when': time.strftime('%Y-%m-%d %H:%M')})
 print('\nAll tests (Stages 1–8b, A1b, A3, A4, A5, B1, B2, B2b, C1, C2): GATE PASSED')
