@@ -673,3 +673,85 @@ model. 2 groups span repositories, with 28,946 memories outside their question's
 
 Limits: exact search (C2 tests the compressed store); one task family; whether an agent fixes more bugs with such a memory is
 not measured. `task1` needs to know which memories belong to the same task.
+
+## AgentMem C2 — one memory per task and forgetting, in the store (2026-12-31, Tesla T4 + its 2-core CPU, code e5967f41, protocol P3 §2)
+**All 24 checks pass, and all six criteria are MET.** The real store, filled in 20 batches, asked C1's 10,750 new questions
+(9,289 with a relevant memory) within the bug's repository. "One per task" is `search(distinct=True)`. Two results were
+known from C1's exact search before the rules were written (protocol §2): that one per task helps, and that a full store is
+ahead with the *plain* top 5. The equal-RAM comparison with one per task for every format was new.
+
+**Equal RAM (C2-E).** Hit@5 with one memory per task everywhere. 8-bit and float16 are their best case: exact search over the
+random single steps they have room for (mean of five draws). Margins: ours minus theirs, 95 % intervals over repositories.
+
+| RAM, share of fp32 | | ours (1 bit) | 8-bit | margin | float16 | margin |
+|---|---|---|---|---|---|---|
+| **1/16** (judged) | Qwen3 | 0.472, keeps all | 0.436, keeps 1/4 | **+0.036 [+0.023, +0.048]** | 0.398, keeps 1/8 | **+0.074 [+0.059, +0.089]** |
+| | gte | 0.465, keeps all | 0.439 | **+0.026 [+0.016, +0.036]** | 0.407 | **+0.058 [+0.044, +0.074]** |
+| 1/32 | Qwen3 | 0.468, keeps 78 % | 0.398, keeps 1/8 | +0.071 [+0.057, +0.085] | 0.350, keeps 1/16 | +0.118 [+0.099, +0.139] |
+| | gte | 0.469, keeps 77 % | 0.407 | +0.062 [+0.047, +0.077] | 0.361 | +0.108 [+0.088, +0.129] |
+| 1/64 | Qwen3 | 0.442, keeps 37 % | 0.350, keeps 1/16 | +0.092 [+0.072, +0.110] | 0.293, keeps 1/32 | +0.149 [+0.126, +0.172] |
+| | gte | 0.449, keeps 37 % | 0.361 | +0.089 [+0.067, +0.112] | 0.305 | +0.144 [+0.118, +0.171] |
+
+![Hit@5 against the RAM budget](../results/figures/c2_equal_ram.png)
+
+**Answers (C2-A).** The store with one per task against exact search with the same rule over the complete ranking:
+
+| store | first re-check | Recall@5 Qwen3 · gte | Hit@5 Qwen3 (exact) | Hit@5 gte (exact) |
+|---|---|---|---|---|
+| 4 bits, all memories | 40 | 0.9984 · 0.9977 | 0.4724 (0.4722) | 0.4650 (0.4651) |
+| 3 bits, all | 80 | 0.9993 · 0.9984 | 0.4722 (0.4722) | 0.4649 (0.4651) |
+| 2 bits, all | 160 | 0.9996 · 0.9993 | 0.4723 (0.4722) | 0.4652 (0.4651) |
+| 1 bit, all | 320 | 0.9999 · 0.9993 | 0.4722 (0.4722) | 0.4651 (0.4651) |
+| 1 bit, had to forget at 1/32 | 320 | 1.0000 · 0.9995 | 0.4684 (0.4684) | 0.4686 (0.4685) |
+| 1 bit, had to forget at 1/64 | 320 | 1.0000 · 0.9999 | 0.4417 (0.4417) | 0.4493 (0.4493) |
+
+The first re-check was chosen on the 1,500 tuning questions, before the new ones were searched: the smallest with Recall@5 ≥ 0.995
+for both models, within the repository and over the whole memory. It is four times the plain search's depth at every width,
+and is now the library's default (`agentmem/rule.py`).
+
+**Different tasks (C2-D).** One per task minus the plain top 5, 1 bit, all memories:
+
+| what counts as useful | Qwen3 | gte |
+|---|---|---|
+| **L1** (judged): a step on the bug's file, from an attempt that solved its bug | +0.034 [+0.023, +0.045] | +0.031 [+0.019, +0.043] |
+| L2: any step of such an attempt | +0.148 [+0.138, +0.159] | +0.124 [+0.113, +0.135] |
+| L3: as L1, unsolved attempts too | −0.008 [−0.018, +0.002] | −0.014 [−0.027, −0.002] |
+
+**Speed (C2-S).** Qwen3, one question at a time, median (95th percentile) in ms:
+
+| | GPU, whole memory | GPU, repository | CPU, repository | CPU, whole memory (not judged) |
+|---|---|---|---|---|
+| 3 bits, one per task | 8.25 (8.65) | 8.32 (8.85) | 6.88 (33.97) | 341.7 (558.5) |
+| 3 bits, plain | 8.16 (8.39) | 8.22 (8.59) | 5.21 (28.13) | 343.5 (562.3) |
+| 1 bit, one per task | 6.90 (7.52) | 7.06 (7.70) | 4.56 (16.04) | 110.0 (127.3) |
+| 1 bit, plain | 6.49 (6.76) | 6.63 (7.06) | 2.32 (8.84) | 123.0 (205.0) |
+
+**Forgetting (C2-F).** Within its budget after each of the 20 adds, in both budgets and on both models, and holding exactly the
+memories that a separate implementation of the rule expects. Filled in 20 batches or in one, the store ends with the same
+memories and the same codes. An add that forgets rewrites the store on disk: 13–14 s with 481,473 memories left (Qwen3), 4–6 s with
+227,254, against about 1 s for an ordinary one.
+
+**Reliability (C2-R).** 20 of 20 `kill -9` recovered, all while the store was forgetting and all with unfinished files on disk. A
+failure injected at every file operation of forgetting leaves the store as before or as after. A reopened store gives
+identical answers, and a flipped byte in a task file is detected.
+
+**What it shows.**
+1. **At equal RAM, keeping everything at 1 bit now wins clearly,** although 8-bit and float16 forget in the way that costs them
+   least. With one memory per task the margin over 8-bit is larger than with the plain top 5 (C1's exact search: +0.031 and
+   +0.013). C1's weak spot is gone: under L2, where the full store was behind 8-bit by 0.017 and 0.010, it is now ahead by
+   0.025 [+0.019, +0.031] and 0.027 [+0.019, +0.036].
+2. **Compression costs no answers.** At every width and after forgetting, the store finds what exact search finds, to within
+   0.0003 Hit@5.
+3. **About a quarter of the memories can go for free** (asked after the fact, `results/c2/followup.json`). Keeping 78 % and
+   77 % changes Hit@5 by −0.004 [−0.009, +0.002] and +0.004 [−0.004, +0.011]. Keeping 37 % costs 0.030 [0.020, 0.041] and 0.016
+   [0.002, 0.030].
+4. **The same answers in a quarter of 8-bit's RAM** (also after the fact). Ours in 1/64 of the RAM against 8-bit in 1/16: +0.005
+   [−0.007, +0.017] and +0.010 [−0.003, +0.023], so no difference is shown.
+5. **One per task is not better under every label.** If unsolved attempts count as useful too (L3), it is slightly behind the
+   plain top 5. Whoever wants failed attempts as warnings gains nothing from it.
+
+Limits. The other formats are represented by exact search, not by built stores. The new questions had been used in C1, so C2-D
+is a confirmation in the store, not a second independent test. All 20 kills interrupted the same add, the 32nd, because
+the restarted process never finished it before the next kill: the injected failures cover the other changes. Large repositories stay slow
+on the CPU, and so does the whole memory. One task family, two embedding models, one GPU type; whether an agent then fixes
+more bugs is not measured.

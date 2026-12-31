@@ -19,9 +19,11 @@
   links, code versions and packaging are checked on every push).
 
 **AgentMem Phase 3**
-* C2 built (2026-12-30), its rules fixed first (protocol P3 §2); not yet run on the real data. The memory store gains task
+* C2 done (2026-12-31), its rules fixed first (protocol P3 §2); all six criteria are met. The memory store gains task
   labels and one memory per task (`add(tasks=…)`, `search(distinct=True)`), forgetting (`forget(keep=…)`,
-  `create(when_full="forget")`), and a re-check in C. Stores written before still open; the defaults are unchanged.
+  `create(when_full="forget")`), and a re-check in C. Stores written before still open. How deep the first re-check goes with
+  `distinct` is what C2 chose. At 1/16 of the RAM the store is ahead of 8-bit by 3.6 and 2.6 points of Hit@5 when every
+  format forgets single steps and shows one memory per task.
 * C1 done (2026-12-29): showing one memory per task is worth +3.4 and +3.1 points of Hit@5 (P3-D met). No forgetting policy
   is adopted (P3-F not met): the store will forget single steps at random.
 * Correction from C1: Phase 1's margins over 8-bit and float16 hold when those forget whole attempts. When they forget single

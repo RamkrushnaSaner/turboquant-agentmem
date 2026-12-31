@@ -27,6 +27,7 @@ results/a5/*/units/
 results/c1/corpus/
 results/c1/emb/
 results/c1/*/*.npz
+results/c2/*/
 *.parquet
 *.safetensors
 

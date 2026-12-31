@@ -20,6 +20,9 @@ C1 found that forgetting single steps at random is much cheaper: at the same RAM
 0.416 / 0.418. Keeping everything compressed is still level or ahead, by far less: at 1/16 of the RAM by 0.031 [+0.021, +0.041] /
 0.013 [+0.002, +0.025] over 8-bit on C1's new questions ([RESULTS, C1, point 5](RESULTS.md)). The comparisons below are with whole attempts.*
 
+*Update 2026-12-31: when every format also shows one memory per task, the margin at 1/16 of the RAM is 0.036 [+0.023, +0.048] /
+0.026 [+0.016, +0.036] over 8-bit and 0.074 / 0.058 over fp16, measured with the real store ([RESULTS, C2](RESULTS.md)).*
+
 ## What Phase 1 shows
 **1 · The pre-registered decision is go** (§10, A4). At ⅛ of the fp32 RAM, TurboQuant 3 bits beats 8-bit by +0.047
 [+0.031, +0.063] and fp16 by +0.104 [+0.084, +0.125] on Qwen3; the second model agrees (+0.046 [+0.031, +0.062] vs 8-bit).

@@ -15,23 +15,27 @@
 
 ## Main results
 Measured on Colab's Tesla T4 and its 2-core CPU. The memory is 617,892 past steps of coding agents (SWE-smith);
-the questions are 1,500 held-out bug reports. *Hit@5* is the share of questions whose top 5 contains a step on a file of
-the bug, from an attempt that solved another bug in that file (over the 1,295 questions that have such a step). Times are medians.
+the questions are 9,289 bug reports that have a useful memory. *Hit@5* is the share of them whose top 5 contains a step on a
+file of the bug, from an attempt that solved another bug in that file. Numbers are for two embedding models,
+Qwen3-Embedding-0.6B and gte-modernbert-base. Times are medians.
 
-* **Every memory fits in 1/16 of the RAM, with nothing lost.** 1-bit TurboQuant with a re-check from disk reaches a Hit@5 of
-  0.439 there, the same as exact float32 search over every memory. At the same RAM, 8-bit and float16 must forget
-  memories. If they forget whole attempts they reach 0.328 and 0.258; if they forget single steps at random, 0.416 and 0.385.
-  On 9,289 new questions the last margin over 8-bit is 3.1 points, and 1.3 on the second embedding model (both 95 %
-  intervals above 0).
+* **Every memory fits in 1/16 of the RAM, with nothing lost.** The store at 1 bit, with a re-check from disk, reaches a Hit@5
+  of 0.472 and 0.465, the same as exact search over every memory.
+* **At equal RAM it finds more than the alternatives.** In that RAM, 8-bit has room for a quarter of the memories and
+  reaches at best 0.436 and 0.439; float16 has room for an eighth, 0.398 and 0.407. All 95 % intervals of the margins are
+  above 0. With 1/64 of the RAM the store must forget too, and still reaches 0.442 and 0.449.
 * **Five different tasks beat the five nearest memories.** Showing at most one memory per past task raises Hit@5 by 3.4 and
-  3.1 points on the two models (9,289 new questions).
-* **Search is fast.** 8.09 ms over all memories on a T4 (3 bits, with re-check), against 212.8 ms for the first index
-  and 7.95 ms for exact float16 search, which needs 5.3× more memory. 5.52 ms within one repository on two CPU cores.
-* **The store is reliable.** It gives the same answers as the reference search for 100 % of the questions, and it
-  recovered from 20 of 20 kills and from a failure injected at every file operation.
+  3.1 points.
+* **Search is fast.** With one memory per task at 1 bit: 6.90 ms over all memories on a T4, 4.56 ms within one repository on
+  two CPU cores. Large repositories, and the whole memory, are slower on a CPU.
+* **The store is reliable.** It recovered from 40 of 40 kills, half of them while it was forgetting, and from a failure
+  injected at every file operation.
 * **The paper is reproduced in part.** The theorems and the distortion figures hold. The recall advantage over RaBitQ
   does not appear here. At the paper's 2.5 and 3.5 bits, a compressed KV cache nearly keeps the quality of Llama-3.2-3B, but
   not that of the two Qwen models tested.
+
+![Useful fixes found at equal RAM](results/figures/c2_equal_ram.png)
+*8-bit and float16 at their best: exact search over a random share of the memories. One memory per past task everywhere.*
 
 ## Install
 ```bash
@@ -69,8 +73,7 @@ store = MemoryStore.open("memory/")                                  # after a r
 ```
 
 When not even 1 bit per coordinate fits, the store raises an error, or forgets random single memories if it was created
-with `when_full="forget"`; `store.forget(keep=0.5)` does so at any time. Task labels and forgetting are new and tested; how they
-do on the real memory is being measured (stage C2).
+with `when_full="forget"`; `store.forget(keep=0.5)` does so at any time.
 
 ## Results by stage
 Each number comes from a report in [`results/`](results/README.md) and is explained in [`docs/RESULTS.md`](docs/RESULTS.md).
@@ -95,7 +98,8 @@ Each number comes from a report in [`results/`](results/README.md) and is explai
 | B1 | Can the GPU search the codes in 10 ms? | **Yes:** 6.28–8.97 ms for 1–4 bits, answers unchanged |
 | B2 | Is the store exact, crash-safe and fast? | Exact and crash-safe; 7.93 ms within a repository on the GPU, but 11.99 ms on the CPU: **target of 10 ms missed** |
 | B2b | Was a thread clash the cause? | **Yes:** without it 5.52 ms on the CPU; large repositories stay slow (95th percentile 27.05 ms) |
-| C1 | What to forget, and which five memories to show? | One memory per task: **+3.4 and +3.1 points**. The chosen forgetting rule missed its test, so the store will forget single steps at random: keeping half costs 1.0 and 0.0 points |
+| C1 | What to forget, and which five memories to show? | One memory per task: **+3.4 and +3.1 points**. The chosen forgetting rule missed its test, so the store forgets single steps at random: keeping half costs 1.0 and 0.0 points |
+| C2 | Does the real store do both, and is it still ahead when the others do them too? | **Yes:** answers equal exact search (Recall@5 ≥ 0.9977); at 1/16 of the RAM **+3.6 and +2.6 points** over 8-bit, +7.4 and +5.8 over float16 |
 
 **Limits.** One kind of task (fixing Python bugs), retrieval only (not whether the agent then fixes more bugs), two
 embedding models, one GPU type. The KV cache simulates compression, so its savings are computed, not measured.

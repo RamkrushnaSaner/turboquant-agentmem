@@ -18,8 +18,8 @@ ID_BYTES = 8
 NORM_BYTES = 4
 BITS = (4, 3, 2, 1)
 RECHECK_DEPTH = {1: 80, 2: 40, 3: 20, 4: 10}
-DISTINCT_DEPTH = {0: 80, 1: 640, 2: 320, 3: 160, 4: 80}   # first re-check with one memory per task; 0: exact search.
-#                                                           Provisional (8 × k(b)) until C2 has chosen them.
+DISTINCT_DEPTH = {1: 320, 2: 160, 3: 80, 4: 40, 0: 80}    # with one memory per task: the first re-check, chosen in C2;
+#                                                           0: exact search, where it only sets how many are read at first
 FORGET_TO = 0.9
 
 

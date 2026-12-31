@@ -24,6 +24,7 @@ One report per stage, written by the notebook that ran it on Colab and committed
 | B2 | `Stage_B2_Store` | [`b2/report.json`](b2/report.json) | `7e66b60cc9cefde2` | 22 / 22 |
 | B2b | `Stage_B2b_CPU` | [`b2b/report.json`](b2b/report.json) | `cdc395a28854f357` | 16 / 16 |
 | C1 | `Stage_C1_Forget` | [`c1/report.json`](c1/report.json) | `d5afe0762585d5ea` | 25 / 25 |
+| C2 | `Stage_C2_Store` | [`c2/report.json`](c2/report.json) | `e5967f414fdca68f` | 24 / 24 |
 
 **Checks** say whether the measurement can be trusted. The pass criteria of a stage are separate, and can fail while all
 checks pass (as in B2 and C1).
@@ -40,6 +41,8 @@ edited, and neither are the library and stage files whose current version still 
 * `a5/per_question.npz`: A5's results per question.
 * `c1/per_question.npz`: C1's results per question. `c1/margin.json`: compression's margin with intervals, computed from it
   by `tools/c1_margin.py`.
+* `c2/per_question.npz`: C2's results per question. `c2/followup.json`: two questions asked after the run, answered from it
+  by `tools/c2_followup.py`, which also draws the figure.
 * `b2/cpu_diagnosis.json`: the test that found B2's thread clash, made on another machine by `tools/diagnose_b2_cpu.py`.
 * `figures/`: the figures that the reports name (A1's was not kept; C1's was redrawn from its
   report by the same code).

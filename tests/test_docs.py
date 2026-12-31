@@ -25,7 +25,7 @@ REPORTS = {"1": "stage1_report", "2": "stage2_report", "3": "stage3_report", "4"
            "6": "stage6_report", "7": "stage7_report", "7b": "stage7b_timing", "8a": "stage8a_report",
            "8a2": "stage8a2_report", "8b": "stage8b_t4_report", "A1": "a1/report", "A3": "a3/report", "A4": "a4/report",
            "A5": "a5/report", "B1": "b1/report", "B2": "b2/report", "B2 cause": "b2/cpu_diagnosis", "B2b": "b2b/report",
-           "C1": "c1/report", "C1 margin": "c1/margin"}
+           "C1": "c1/report", "C1 margin": "c1/margin", "C2": "c2/report", "C2 followup": "c2/followup"}
 CONCLUSIONS = "docs/AGENTMEM_P1_CONCLUSIONS.md"
 
 
@@ -105,6 +105,9 @@ def derived(stage: str) -> list:
             at = z[f"{key}/a4/tq3/hit5_repo"][2][z[f"{key}/mask_L1"].astype(bool)].mean()
             out += [*steps.values(), at - steps["1/2"], at - steps["1/4"]]
         return out
+    if stage == "C2":                                         # margins at 1/16 of the RAM and one per task, in points
+        return [100 * b["L1"]["diff"] for m in r["models"].values()
+                for b in (m["distinct_minus_plain"], *(m["margins"]["1/16"][o]["ours_minus_it"] for o in ("8-bit", "float16")))]
     return []
 
 
@@ -129,9 +132,10 @@ SECTIONS = [
     ("docs/RESULTS.md", "## AgentMem B2 ", ("B2", "B2 cause", "B1", "A5"), {}),
     ("docs/RESULTS.md", "## AgentMem B2b ", ("B2b", "B2"), {"1.05": "bar fixed in the protocol, P2 §3"}),
     ("docs/RESULTS.md", "## AgentMem C1 ", ("C1", "C1 margin", "A4", "A5"), {}),
-    (CONCLUSIONS, None, ("A3", "A4", "A5", "B1", "C1", "C1 margin"), {"2.5": "quantile", "97.5": "quantile"}),
-    ("README.md", "## Main results", ("A4", "A5", "B1", "B2", "B2b", "C1", "C1 margin"), {
-        "3.2": "model name", "2.5": "bits", "3.5": "bits"}),
+    ("docs/RESULTS.md", "## AgentMem C2 ", ("C2", "C2 followup", "C1", "C1 margin"), {}),
+    (CONCLUSIONS, None, ("A3", "A4", "A5", "B1", "C1", "C1 margin", "C2"), {"2.5": "quantile", "97.5": "quantile"}),
+    ("README.md", "## Main results", ("C2",), {
+        "0.6": "model name", "3.2": "model name", "2.5": "bits", "3.5": "bits"}),
     ("README.md", "| 6 |", ("6",), {}),
     ("README.md", "| 7 |", ("7",), {}),
     ("README.md", "| 8a, 8a2 |", ("8a",), {"2.5": "model name"}),
@@ -142,6 +146,7 @@ SECTIONS = [
     ("README.md", "| B2 |", ("B2",), {}),
     ("README.md", "| B2b |", ("B2b",), {}),
     ("README.md", "| C1 |", ("C1",), {}),
+    ("README.md", "| C2 |", ("C2",), {}),
 ]
 NUMBER = re.compile(r"(?<![\w.,§])[+−-]?(\d{1,3}(?:,\d{3})+|\d+\.\d+)(?:e-(\d+))?(?!\w|\.\d)(?:\s?(%|MB|GB|ms|minutes|h\b))?")
 SCALES = {"%": 100, "MB": 1e-6, "GB": 1e-9, "ms": 1000, "minutes": 1 / 60, "h": 1 / 3600}
@@ -220,7 +225,7 @@ def test_check_counts():
     """Passed checks, as published in results/README.md (every stage), RESULTS and the README."""
     counts = {}
     for stage in REPORTS:
-        if stage not in ("B2 cause", "C1 margin"):
+        if stage not in ("B2 cause", "C1 margin", "C2 followup"):
             checks = report(stage)["checks"]
             counts[stage] = (sum(bool(c["pass"]) for c in checks), len(checks))
     rows = {r[0]: r for r in table("results/README.md")}
@@ -243,7 +248,7 @@ def table(doc: str) -> list:
 
 VERSION_CODE = {"8a": "stage8a_report", "8a2": "stage8a2_report", "8b": "stage8b_report", "A1": "stage_a1_audit",
                 "A3": "stage_a3", "A4": "stage_a4", "A5": "stage_a5", "B1": "stage_b1", "B2": "stage_b2", "B2b": "stage_b2b",
-                "C1": "stage_c1"}
+                "C1": "stage_c1", "C2": "stage_c2"}
 
 
 def reported_version(stage: str) -> str:
